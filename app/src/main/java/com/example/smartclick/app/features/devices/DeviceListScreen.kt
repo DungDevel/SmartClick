@@ -36,6 +36,10 @@ import com.example.smartclick.app.domain.connection.PairingStep
 import com.example.smartclick.app.features.onboarding.PairingDialogs
 import com.example.smartclick.app.features.onboarding.ConnectionMessageMapper
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
+import com.example.smartclick.app.ads.InterstitialAdManager
+import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.ads.findActivity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +53,8 @@ fun DeviceListScreen(
     val combinedDevices by viewModel.combinedDevices.collectAsState()
     val pairingStep by viewModel.pairingStep.collectAsState()
     val scanState by viewModel.scanState.collectAsState()
+    val isPremium by viewModel.isPremium.collectAsState()
+    val adContext = LocalContext.current
     var refreshRequested by remember { mutableStateOf(false) }
 
     var showManualIpDialog by remember { mutableStateOf(false) }
@@ -124,13 +130,17 @@ fun DeviceListScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (manualIpInput.isNotBlank()) {
-                        viewModel.connectToManualIp(manualIpInput.trim())
-                        manualIpInput = ""
-                        showManualIpDialog = false
+                    viewModel.removeDevice(deviceToDelete!!)
+                    deviceToDelete = null
+                    adContext.findActivity()?.let { activity ->
+                        InterstitialAdManager.showIfEligible(
+                            activity = activity,
+                            placement = InterstitialPlacement.DISCONNECT,
+                            isPremium = isPremium
+                        )
                     }
                 }) {
-                    Text(stringResource(R.string.connect_tv), color = colors.acc, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.yes), color = Color.Red, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

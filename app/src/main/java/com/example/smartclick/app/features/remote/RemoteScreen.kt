@@ -54,6 +54,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.core.ui.components.ProBadge
+import com.example.smartclick.app.ads.InterstitialAdManager
+import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.ads.findActivity
 
 // TẠM THỜI: true = bỏ qua yêu cầu Premium để test micro. Nhớ đặt lại false trước khi phát hành.
 private const val VOICE_TEST_UNLOCK = false
@@ -689,7 +692,16 @@ fun RemoteScreen(
                                     viewModel.cancelVoiceSession()
                                     showVoiceSheet = false
                                 },
-                                onFinished = { showVoiceSheet = false },
+                                onFinished = {
+                                    showVoiceSheet = false
+                                    context.findActivity()?.let { activity ->
+                                        InterstitialAdManager.showIfEligible(
+                                            activity = activity,
+                                            placement = InterstitialPlacement.VOICE_RESULT,
+                                            isPremium = isPremium
+                                        )
+                                    }
+                                },
                                 onRetry = { startVoice() }
                             )
                         }
