@@ -34,6 +34,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.example.smartclick.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
+import com.example.smartclick.app.ads.InterstitialAdManager
+import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.ads.findActivity
 
 @Composable
 fun CastScreen(
@@ -47,7 +50,19 @@ fun CastScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val connectionState by viewModel.connectionState.collectAsState()
+    val isPremium by viewModel.isPremium.collectAsState()
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
+    val showCastStopAd = {
+        context.findActivity()?.let { activity ->
+            InterstitialAdManager.showIfEligible(
+                activity = activity,
+                placement = InterstitialPlacement.CAST_STOP,
+                isPremium = isPremium
+            )
+        }
+        Unit
+    }
     var errorAction by remember { mutableStateOf<CastErrorAction?>(null) }
     val pickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(30)
@@ -155,7 +170,10 @@ fun CastScreen(
                     }
                     if (uiState.isCasting || uiState.playlist.status != com.example.smartclick.app.domain.model.PlaylistStatus.IDLE) {
                         Button(
-                            onClick = viewModel::stopPlaylist,
+                            onClick = {
+                                viewModel.stopPlaylist()
+                                showCastStopAd()
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = colors.red)
                         ) {
                             Text("⏹ " + stringResource(R.string.stop))
@@ -222,7 +240,10 @@ fun CastScreen(
                             text = stringResource(R.string.stop),
                             color = colors.red,
                             fontSize = 12.sp,
-                            modifier = Modifier.clickable { viewModel.stopCasting() }
+                            modifier = Modifier.clickable {
+                                viewModel.stopCasting()
+                                showCastStopAd()
+                            }
                         )
                     }
 
@@ -268,7 +289,10 @@ fun CastScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Button(
-                            onClick = { viewModel.stop() },
+                            onClick = {
+                                viewModel.stop()
+                                showCastStopAd()
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = colors.red)
                         ) {
                             Text("⏹ " + stringResource(R.string.cast_stop), color = Color.White, fontSize = 12.sp)
@@ -285,7 +309,7 @@ fun CastScreen(
                 .padding(12.dp)
         ) {
             val chunkedMedia = uiState.mediaItems.chunked(3)
-            chunkedMedia.forEach { rowMedia ->
+            chunkedMedia.forEachIndexed { index, rowMedia ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -356,6 +380,16 @@ fun CastScreen(
                             Spacer(modifier = Modifier.weight(1f))
                         }
                     }
+                }
+                if (index == 1) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    com.example.smartclick.app.ads.NativeAdCard(
+                        unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
+                        isPremium = isPremium,
+                        isCasting = uiState.isCasting,
+                        lastPairedAt = lastPairedAt
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }

@@ -8,4 +8,5 @@ data class AppSettings(
     val languageTag: String? = null,
     val onboardingCompleted: Boolean = false,
     val remoteMode: String = "DPAD",
+    val lastPairedAt: Long = 0L,
 )

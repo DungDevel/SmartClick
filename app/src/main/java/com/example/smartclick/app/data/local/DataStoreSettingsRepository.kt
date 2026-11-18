@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.smartclick.app.domain.model.AppSettings
@@ -34,6 +35,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val REMOTE_MODE = stringPreferencesKey("remote_mode")
+        val LAST_PAIRED_AT = longPreferencesKey("last_paired_at")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -57,7 +59,8 @@ class DataStoreSettingsRepository @Inject constructor(
                 hapticEnabled = preferences[PreferencesKeys.HAPTIC_ENABLED] ?: true,
                 languageTag = preferences[PreferencesKeys.LANGUAGE_TAG],
                 onboardingCompleted = preferences[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
-                remoteMode = preferences[PreferencesKeys.REMOTE_MODE] ?: "DPAD"
+                remoteMode = preferences[PreferencesKeys.REMOTE_MODE] ?: "DPAD",
+                lastPairedAt = preferences[PreferencesKeys.LAST_PAIRED_AT] ?: 0L
             )
         }
 
@@ -92,6 +95,12 @@ class DataStoreSettingsRepository @Inject constructor(
     override suspend fun setRemoteMode(mode: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.REMOTE_MODE] = mode
+        }
+    }
+
+    override suspend fun setLastPairedAt(timestamp: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_PAIRED_AT] = timestamp
         }
     }
 

@@ -78,6 +78,7 @@ fun ChannelsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val connectionState by viewModel.connectionState.collectAsState()
     val isPremium by viewModel.isPremium.collectAsState()
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
 
     Column(
         modifier = Modifier
@@ -189,6 +190,15 @@ fun ChannelsScreen(
                         color = colors.tx2
                     )
                 }
+            }
+
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                com.example.smartclick.app.ads.NativeAdCard(
+                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
+                    isPremium = isPremium,
+                    isCasting = false,
+                    lastPairedAt = lastPairedAt
+                )
             }
 
             // Channels Section

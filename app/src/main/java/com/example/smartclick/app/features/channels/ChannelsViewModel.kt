@@ -7,6 +7,7 @@ import com.example.smartclick.app.domain.model.ChannelCategory
 import com.example.smartclick.app.domain.model.TvChannel
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.repository.IChannelRegistryRepository
+import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import com.example.smartclick.app.domain.usecase.LaunchAppOnTvUseCase
@@ -32,7 +33,8 @@ class ChannelsViewModel @Inject constructor(
     private val channelRepository: IChannelRegistryRepository,
     private val activeTvSession: IActiveTvSession,
     private val launchAppOnTvUseCase: LaunchAppOnTvUseCase,
-    private val subscriptionRepository: ISubscriptionRepository
+    private val subscriptionRepository: ISubscriptionRepository,
+    private val settingsRepository: ISettingsRepository
 ) : ViewModel() {
 
     private val _selectedTab = MutableStateFlow(ChannelCategory.POPULAR)
@@ -63,6 +65,10 @@ class ChannelsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false
         )
+
+    val lastPairedAt: StateFlow<Long> = settingsRepository.settings
+        .map { it.lastPairedAt }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<ChannelsUiState> = combine(
