@@ -41,6 +41,18 @@ fun AppNavigation(
 ) {
     val navController = rememberNavController()
 
+    androidx.compose.runtime.DisposableEffect(navController, onboardingCompleted) {
+        val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+            val route = destination.route ?: ""
+            val onboardingRoutes = listOf(NavRoutes.SPLASH, NavRoutes.WELCOME, NavRoutes.LANGUAGE, NavRoutes.BRAND, NavRoutes.SCANNING, NavRoutes.DEVICE_FOUND, NavRoutes.NOT_FOUND, NavRoutes.LOGIN, "scan_flow")
+            com.example.smartclick.app.ads.AppOpenAdManager.isInOnboardingOrPairing = !onboardingCompleted || onboardingRoutes.any { route.contains(it) }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
+
     // Map "onboarding" string alias from MainActivity to SPLASH route
     val initialRoute = if (startDestination == "onboarding") NavRoutes.SPLASH else startDestination
 

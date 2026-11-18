@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.Typography
+import com.example.smartclick.app.ads.findActivity
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
@@ -57,10 +58,27 @@ fun SplashScreen(
         label = "IconScale"
     )
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+
     LaunchedEffect(Unit) {
         visible = true
-        delay(delayMs)
-        onNext()
+        val application = context.applicationContext as android.app.Application
+        val entryPoint = dagger.hilt.android.EntryPointAccessors.fromApplication(application, com.example.smartclick.app.SmartClickApplication.ApplicationEntryPoint::class.java)
+        val activity = context.findActivity()
+        if (activity != null) {
+            com.example.smartclick.app.ads.AppOpenAdManager.showOnSplashIfEligible(
+                activity = activity,
+                settingsRepository = entryPoint.settingsRepository,
+                subscriptionRepository = entryPoint.subscriptionRepository,
+                maxWaitMs = 2500L,
+                onFinished = {
+                    onNext()
+                }
+            )
+        } else {
+            delay(delayMs)
+            onNext()
+        }
     }
 
     Box(

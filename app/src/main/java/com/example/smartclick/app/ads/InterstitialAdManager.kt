@@ -86,6 +86,7 @@ object InterstitialAdManager {
         }
         markShown(placement)
         isShowing = true
+        recordShown()
         ad = null
         interstitial.show(activity)
     }
@@ -112,6 +113,19 @@ object InterstitialAdManager {
             InterstitialPlacement.DISCONNECT -> disconnectShown = true
             InterstitialPlacement.VOICE_RESULT -> Unit
         }
+    }
+
+    fun isRecentlyShownOrShowing(): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (isShowing) return true
+        lastShownAt?.let { if (now - it < GLOBAL_GAP_MS) return true }
+        return false
+    }
+
+    fun recordShown() {
+        val now = SystemClock.elapsedRealtime()
+        isShowing = true
+        lastShownAt = now
     }
 }
 

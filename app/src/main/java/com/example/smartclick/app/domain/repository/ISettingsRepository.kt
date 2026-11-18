@@ -12,6 +12,7 @@ interface ISettingsRepository {
     suspend fun setOnboardingCompleted(done: Boolean)
     suspend fun setRemoteMode(mode: String)
     suspend fun setLastPairedAt(timestamp: Long)
+    suspend fun setLastAppOpenDate(dateStr: String)
     suspend fun setMuteState(deviceId: String, state: Int)
     suspend fun getMuteState(deviceId: String): Int?
 }

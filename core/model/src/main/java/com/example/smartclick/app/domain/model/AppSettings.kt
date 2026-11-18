@@ -9,4 +9,5 @@ data class AppSettings(
     val onboardingCompleted: Boolean = false,
     val remoteMode: String = "DPAD",
     val lastPairedAt: Long = 0L,
+    val lastAppOpenDate: String = "",
 )
