@@ -111,10 +111,12 @@ class AndroidSpeechToText @Inject constructor(
         private fun active() = id == sessionId
 
         override fun onReadyForSpeech(params: Bundle?) {
+            android.util.Log.d("SpeechToText", "onReadyForSpeech")
             if (active()) _state.value = SpeechState.Listening
         }
 
         override fun onBeginningOfSpeech() {
+            android.util.Log.d("SpeechToText", "onBeginningOfSpeech")
             // Keep state as Listening when speech starts; avoid premature Processing("") before partial text arrives.
             if (active()) {
                 _state.value = SpeechState.Listening
@@ -127,6 +129,7 @@ class AndroidSpeechToText @Inject constructor(
 
         override fun onError(error: Int) {
             if (!active()) return
+            android.util.Log.e("SpeechToText", "onError code=$error")
             val messageRes = when (error) {
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.voice_error_permission_denied
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,

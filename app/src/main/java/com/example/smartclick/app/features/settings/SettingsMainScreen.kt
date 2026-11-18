@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
-
+import com.example.smartclick.app.ads.AdBanner
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.domain.model.ThemeMode
 import androidx.compose.ui.res.stringResource
@@ -203,6 +203,10 @@ fun SettingsMainScreen(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             textAlign = TextAlign.Center
         )
+        if (!isPremium) {
+            Spacer(modifier = Modifier.height(12.dp))
+            AdBanner()
+        }
     }
 }
 

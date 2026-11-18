@@ -48,6 +48,8 @@ fun DeviceListScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val combinedDevices by viewModel.combinedDevices.collectAsState()
     val pairingStep by viewModel.pairingStep.collectAsState()
+    val scanState by viewModel.scanState.collectAsState()
+    var refreshRequested by remember { mutableStateOf(false) }
 
     var showManualIpDialog by remember { mutableStateOf(false) }
     var manualIpInput by remember { mutableStateOf("") }
@@ -88,6 +90,15 @@ fun DeviceListScreen(
                 }
             }
             viewModel.cancelPairing()
+        }
+    }
+
+    LaunchedEffect(scanState) {
+        if (refreshRequested && scanState is ScanState.NotFound) {
+            refreshRequested = false
+            snackbarHostState.showSnackbar(context.getString(R.string.no_network_tv))
+        } else if (refreshRequested && scanState is ScanState.Found) {
+            refreshRequested = false
         }
     }
 
@@ -193,12 +204,23 @@ fun DeviceListScreen(
                 }
 
                 Row {
-                    IconButton(onClick = { viewModel.refreshScan() }) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.refresh),
-                            tint = colors.acc
-                        )
+                    IconButton(onClick = {
+                        refreshRequested = true
+                        viewModel.refreshScan()
+                    }) {
+                        if (scanState is ScanState.Scanning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.acc
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.refresh),
+                                tint = colors.acc
+                            )
+                        }
                     }
                 }
             }

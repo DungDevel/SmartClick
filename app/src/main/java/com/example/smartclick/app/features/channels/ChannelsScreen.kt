@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
 import com.example.smartclick.app.domain.usecase.ErrorReason
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
+import com.example.smartclick.app.ads.AdBanner
 
 // UI helper to generate placeholder colors/labels for apps
 private fun getAppIconStyle(appId: String): Pair<Color, Color> {
@@ -306,6 +307,10 @@ fun ChannelsScreen(
                         }
                     }
                 }
+            }
+            if (!isPremium) {
+                AdBanner()
+                Spacer(modifier = Modifier.height(80.dp))
             }
         }
     }

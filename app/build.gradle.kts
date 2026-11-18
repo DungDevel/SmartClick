@@ -146,6 +146,7 @@ dependencies {
     implementation(libs.play.billing)
     implementation(libs.androidx.security.crypto)
     implementation(libs.protobuf.lite)
+    implementation(libs.play.services.ads)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
