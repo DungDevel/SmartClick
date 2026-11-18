@@ -1,5 +1,12 @@
 import java.util.Properties
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,15 +16,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val supportEmailFromLocalProperties = rootProject.file("local.properties").let { file ->
-    if (file.isFile) {
-        val localProperties = Properties()
-        file.inputStream().use { localProperties.load(it) }
-        localProperties.getProperty("supportEmail").orEmpty()
-    } else {
-        ""
-    }
-}
+val supportEmailFromLocalProperties = localProperties.getProperty("supportEmail").orEmpty()
 val supportEmail = providers.gradleProperty("supportEmail")
     .orElse(supportEmailFromLocalProperties)
     .get()
@@ -52,6 +51,53 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"ca-app-pub-3940256099942544/9257395921\"")
+            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
+            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
+            manifestPlaceholders["ADMOB_APP_ID"] = "ca-app-pub-3940256099942544~3347511713"
+        }
+        release {
+            isMinifyEnabled = false
+            val admobAppId = localProperties.getProperty("ADMOB_APP_ID") ?: providers.gradleProperty("ADMOB_APP_ID").orNull
+            val bannerId = localProperties.getProperty("ADMOB_BANNER_ID") ?: providers.gradleProperty("ADMOB_BANNER_ID").orNull
+            val interstitialId = localProperties.getProperty("ADMOB_INTERSTITIAL_ID") ?: providers.gradleProperty("ADMOB_INTERSTITIAL_ID").orNull
+            val appOpenId = localProperties.getProperty("ADMOB_APP_OPEN_ID") ?: providers.gradleProperty("ADMOB_APP_OPEN_ID").orNull
+            val nativeAppsId = localProperties.getProperty("ADMOB_NATIVE_APPS_ID") ?: providers.gradleProperty("ADMOB_NATIVE_APPS_ID").orNull
+            val nativeCastId = localProperties.getProperty("ADMOB_NATIVE_CAST_ID") ?: providers.gradleProperty("ADMOB_NATIVE_CAST_ID").orNull
+
+            val testAppId = "ca-app-pub-3940256099942544~3347511713"
+            val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+            val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+            val testAppOpenId = "ca-app-pub-3940256099942544/9257395921"
+            val testNativeId = "ca-app-pub-3940256099942544/2247696110"
+
+            val missing = mutableListOf<String>()
+            if (admobAppId.isNullOrBlank() || admobAppId == testAppId) missing.add("ADMOB_APP_ID")
+            if (bannerId.isNullOrBlank() || bannerId == testBannerId) missing.add("ADMOB_BANNER_ID")
+            if (interstitialId.isNullOrBlank() || interstitialId == testInterstitialId) missing.add("ADMOB_INTERSTITIAL_ID")
+            if (appOpenId.isNullOrBlank() || appOpenId == testAppOpenId) missing.add("ADMOB_APP_OPEN_ID")
+            if (nativeAppsId.isNullOrBlank() || nativeAppsId == testNativeId) missing.add("ADMOB_NATIVE_APPS_ID")
+            if (nativeCastId.isNullOrBlank() || nativeCastId == testNativeId) missing.add("ADMOB_NATIVE_CAST_ID")
+
+            val isBuildingRelease = gradle.startParameter.taskNames.any { it.lowercase().contains("release") }
+            if (isBuildingRelease && missing.isNotEmpty()) {
+                throw GradleException("Release build failed: Missing or test AdMob IDs for release: ${missing.joinToString(", ")}. Please configure them in local.properties.")
+            }
+
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${bannerId ?: testBannerId}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${interstitialId ?: testInterstitialId}\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${appOpenId ?: testAppOpenId}\"")
+            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"${nativeAppsId ?: testNativeId}\"")
+            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"${nativeCastId ?: testNativeId}\"")
+            manifestPlaceholders["ADMOB_APP_ID"] = admobAppId ?: testAppId
+        }
     }
 }
 
