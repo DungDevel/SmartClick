@@ -23,8 +23,8 @@ class FeatureGate @Inject constructor() {
             PremiumFeature.CHANNELS -> isChannelsFeatureFree
             PremiumFeature.MULTI_DEVICE -> false
             PremiumFeature.REMOVE_ADS -> false
-            PremiumFeature.VOICE -> false
-            PremiumFeature.CAST -> false
+            PremiumFeature.VOICE -> true
+            PremiumFeature.CAST -> true
         }
     }
 }
