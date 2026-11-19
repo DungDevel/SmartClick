@@ -68,9 +68,11 @@ object InterstitialAdManager {
         activity: Activity,
         placement: InterstitialPlacement,
         isPremium: Boolean,
+        lastPairedAt: Long = 0L,
         onFinished: () -> Unit = {}
     ) {
         if (isPremium || isShowing) { onFinished(); return }
+        if (AdGuard.shouldSuppress(lastPairedAt)) { onFinished(); return }
 
         if (placement == InterstitialPlacement.VOICE_RESULT) {
             voiceCount++

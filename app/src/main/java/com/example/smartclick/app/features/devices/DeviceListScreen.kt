@@ -31,6 +31,7 @@ import com.example.smartclick.app.core.ui.theme.SmartClickColors
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.domain.connection.ConnectOutcome
+import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.connection.PairingFailure
 import com.example.smartclick.app.domain.connection.PairingStep
 import com.example.smartclick.app.features.onboarding.PairingDialogs
@@ -54,6 +55,16 @@ fun DeviceListScreen(
     val pairingStep by viewModel.pairingStep.collectAsState()
     val scanState by viewModel.scanState.collectAsState()
     val isPremium by viewModel.isPremium.collectAsState()
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
+    var previousActiveDeviceId by remember { mutableStateOf<String?>(null) }
+    var connectingDeviceId by remember { mutableStateOf<String?>(null) }
+
+    val handleConnect: (TvDevice) -> Unit = { device ->
+        previousActiveDeviceId = combinedDevices.firstOrNull { it.isActive }?.device?.id
+        connectingDeviceId = device.id
+        viewModel.connectToDevice(device)
+    }
+
     val adContext = LocalContext.current
     var refreshRequested by remember { mutableStateOf(false) }
 
@@ -70,13 +81,19 @@ fun DeviceListScreen(
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(context.getString(R.string.channels_app_launch_success))
                     }
-                    adContext.findActivity()?.let { activity ->
-                        InterstitialAdManager.showIfEligible(
-                            activity = activity,
-                            placement = InterstitialPlacement.DISCONNECT,
-                            isPremium = isPremium
-                        )
+                    val isSwitchingDevice = previousActiveDeviceId != null && previousActiveDeviceId != connectingDeviceId
+                    if (isSwitchingDevice) {
+                        adContext.findActivity()?.let { activity ->
+                            InterstitialAdManager.showIfEligible(
+                                activity = activity,
+                                placement = InterstitialPlacement.DISCONNECT,
+                                isPremium = isPremium,
+                                lastPairedAt = lastPairedAt
+                            )
+                        }
                     }
+                    previousActiveDeviceId = null
+                    connectingDeviceId = null
                 }
                 is ConnectOutcome.PaywallRequired -> {
                     onNavigateToPremium()
@@ -169,7 +186,8 @@ fun DeviceListScreen(
                         InterstitialAdManager.showIfEligible(
                             activity = activity,
                             placement = InterstitialPlacement.DISCONNECT,
-                            isPremium = isPremium
+                            isPremium = isPremium,
+                            lastPairedAt = lastPairedAt
                         )
                     }
                 }) {
@@ -286,7 +304,7 @@ fun DeviceListScreen(
                         DeviceCard(
                             row = connectedDevice,
                             colors = colors,
-                            onConnectClick = { viewModel.connectToDevice(connectedDevice.device) },
+                            onConnectClick = { handleConnect(connectedDevice.device) },
                             onDeleteClick = { deviceToDelete = connectedDevice.device.id }
                         )
                     } else {
@@ -328,7 +346,7 @@ fun DeviceListScreen(
                         DeviceCard(
                             row = row,
                             colors = colors,
-                            onConnectClick = { viewModel.connectToDevice(row.device) },
+                            onConnectClick = { handleConnect(row.device) },
                             onDeleteClick = { deviceToDelete = row.device.id }
                         )
                     }
@@ -350,7 +368,7 @@ fun DeviceListScreen(
                         DeviceCard(
                             row = row,
                             colors = colors,
-                            onConnectClick = { viewModel.connectToDevice(row.device) },
+                            onConnectClick = { handleConnect(row.device) },
                             onDeleteClick = null
                         )
                     }

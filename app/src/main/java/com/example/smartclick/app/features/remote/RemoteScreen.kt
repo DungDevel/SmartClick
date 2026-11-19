@@ -748,7 +748,8 @@ fun RemoteScreen(
                                         InterstitialAdManager.showIfEligible(
                                             activity = activity,
                                             placement = InterstitialPlacement.VOICE_RESULT,
-                                            isPremium = isPremium
+                                            isPremium = isPremium,
+                                            lastPairedAt = lastPairedAt
                                         )
                                     }
                                 },

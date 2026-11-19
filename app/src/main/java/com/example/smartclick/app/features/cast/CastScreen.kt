@@ -58,7 +58,8 @@ fun CastScreen(
             InterstitialAdManager.showIfEligible(
                 activity = activity,
                 placement = InterstitialPlacement.CAST_STOP,
-                isPremium = isPremium
+                isPremium = isPremium,
+                lastPairedAt = lastPairedAt
             )
         }
         Unit

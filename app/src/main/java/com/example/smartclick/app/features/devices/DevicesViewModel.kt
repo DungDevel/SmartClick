@@ -69,6 +69,10 @@ class DevicesViewModel @Inject constructor(
             .map { it == SubscriptionPlan.PREMIUM }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     }
+
+    val lastPairedAt: StateFlow<Long> = settingsRepository.settings
+        .map { it.lastPairedAt }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
     private val _pairingStep = MutableStateFlow<PairingStep?>(null)
     val pairingStep: StateFlow<PairingStep?> = _pairingStep.asStateFlow()
 
