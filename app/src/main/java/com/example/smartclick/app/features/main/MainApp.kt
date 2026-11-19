@@ -40,6 +40,7 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
     var currentTabName by rememberSaveable { mutableStateOf(AppTab.Remote.javaClass.simpleName) }
     var showDeviceFound by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors
+    val isOverlayVisible by com.example.smartclick.app.ads.AppOpenAdManager.isOverlayVisible.collectAsState()
 
     val tabs = listOf(
         AppTab.Remote,
@@ -167,6 +168,52 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
                     }
                 )
             }
+        }
+
+        if (isOverlayVisible) {
+            AppOpenLoadingOverlay()
+        }
+    }
+}
+
+@Composable
+fun AppOpenLoadingOverlay() {
+    val colors = SmartClickThemeTokens.colors
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.bg)
+            .clickable(enabled = false) {},
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(100.dp)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                color = colors.tx1,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.app_open_loading_message),
+                color = colors.tx2,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(36.dp),
+                color = colors.acc,
+                strokeWidth = 3.dp
+            )
         }
     }
 }

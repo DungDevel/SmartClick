@@ -36,7 +36,8 @@ class DataStoreSettingsRepository @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val REMOTE_MODE = stringPreferencesKey("remote_mode")
         val LAST_PAIRED_AT = longPreferencesKey("last_paired_at")
-        val LAST_APP_OPEN_DATE = stringPreferencesKey("last_app_open_date")
+        val LAST_SCANNING_APP_OPEN_DATE = stringPreferencesKey("last_scanning_app_open_date")
+        val LAST_EXIT_AT = longPreferencesKey("last_exit_at")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -62,7 +63,8 @@ class DataStoreSettingsRepository @Inject constructor(
                 onboardingCompleted = preferences[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
                 remoteMode = preferences[PreferencesKeys.REMOTE_MODE] ?: "DPAD",
                 lastPairedAt = preferences[PreferencesKeys.LAST_PAIRED_AT] ?: 0L,
-                lastAppOpenDate = preferences[PreferencesKeys.LAST_APP_OPEN_DATE] ?: ""
+                lastScanningAppOpenDate = preferences[PreferencesKeys.LAST_SCANNING_APP_OPEN_DATE] ?: "",
+                lastExitAt = preferences[PreferencesKeys.LAST_EXIT_AT] ?: 0L
             )
         }
 
@@ -106,9 +108,15 @@ class DataStoreSettingsRepository @Inject constructor(
         }
     }
 
-    override suspend fun setLastAppOpenDate(dateStr: String) {
+    override suspend fun setLastScanningAppOpenDate(dateStr: String) {
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.LAST_APP_OPEN_DATE] = dateStr
+            preferences[PreferencesKeys.LAST_SCANNING_APP_OPEN_DATE] = dateStr
+        }
+    }
+
+    override suspend fun setLastExitAt(timestamp: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_EXIT_AT] = timestamp
         }
     }
 
