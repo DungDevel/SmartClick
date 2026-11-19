@@ -31,6 +31,12 @@ object InterstitialAdManager {
     private var voicePendingAd = false
     private var disconnectShown = false   // 1 lần / phiên sử dụng (đến khi app bị tắt hẳn)
 
+    fun hasAd(): Boolean = ad != null
+
+    fun setPreloadedAd(loaded: InterstitialAd) {
+        ad = loaded
+    }
+
     /** Gọi trên luồng chính. An toàn khi gọi nhiều lần. */
     fun load(context: Context) {
         if (ad != null || loading) return

@@ -48,22 +48,30 @@ fun NativeAdCard(
     var loadFailed by remember { mutableStateOf(false) }
 
     DisposableEffect(unitId) {
-        val adLoader = AdLoader.Builder(context, unitId)
-            .forNativeAd { ad ->
-                nativeAd?.destroy()
-                nativeAd = ad
-                loadFailed = false
-            }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    loadFailed = true
+        val cached = AdPreloader.getCachedNativeAd(unitId)
+        if (cached != null) {
+            nativeAd = cached
+            loadFailed = false
+        } else {
+            val adLoader = AdLoader.Builder(context, unitId)
+                .forNativeAd { ad ->
+                    nativeAd?.let { AdPreloader.returnNativeAdToCache(unitId, it) }
+                    nativeAd = ad
+                    loadFailed = false
                 }
-            })
-            .build()
-        adLoader.loadAd(AdRequest.Builder().build())
+                .withAdListener(object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        loadFailed = true
+                    }
+                })
+                .build()
+            adLoader.loadAd(AdRequest.Builder().build())
+        }
 
         onDispose {
-            nativeAd?.destroy()
+            nativeAd?.let { ad ->
+                AdPreloader.returnNativeAdToCache(unitId, ad)
+            }
             nativeAd = null
         }
     }

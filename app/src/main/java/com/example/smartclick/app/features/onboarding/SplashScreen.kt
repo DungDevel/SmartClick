@@ -34,13 +34,18 @@ import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.Typography
 import com.example.smartclick.app.ads.findActivity
+import com.example.smartclick.app.ads.AdPreloader
+import com.example.smartclick.app.ads.AppOpenAdManager
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.example.smartclick.app.core.ui.theme.onboardingBackground
 
 @Composable
-
 fun SplashScreen(
     delayMs: Long = 2200L,
     onNext: () -> Unit
@@ -59,26 +64,59 @@ fun SplashScreen(
     )
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    var step1Done by remember { mutableStateOf(false) }
+    var step2Done by remember { mutableStateOf(false) }
+    var step3Done by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         visible = true
+        val startTime = System.currentTimeMillis()
         val application = context.applicationContext as android.app.Application
         val entryPoint = dagger.hilt.android.EntryPointAccessors.fromApplication(application, com.example.smartclick.app.SmartClickApplication.ApplicationEntryPoint::class.java)
         val activity = context.findActivity()
-        if (activity != null) {
-            com.example.smartclick.app.ads.AppOpenAdManager.showOnSplashIfEligible(
-                activity = activity,
-                settingsRepository = entryPoint.settingsRepository,
-                subscriptionRepository = entryPoint.subscriptionRepository,
-                maxWaitMs = 2500L,
-                onFinished = {
-                    onNext()
-                }
-            )
-        } else {
-            delay(delayMs)
-            onNext()
+
+        // Step 1: DataStore settings loaded
+        val settings = withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+            entryPoint.settingsRepository.settings.first()
         }
+        step1Done = true
+
+        val isOnboarded = settings?.onboardingCompleted == true
+        val minDisplayTime = if (isOnboarded) 1000L else delayMs
+
+        // Step 2: Ad SDK initialized
+        step2Done = true
+
+        // Step 3: Ad preloading or App Open wait (up to AdPreloader.APP_PRELOAD_MAX_WAIT_MS total)
+        if (activity != null) {
+            withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+                val preloadJob = async {
+                    while (!AdPreloader.isPreloadFinished) {
+                        delay(50)
+                    }
+                }
+                val appOpenJob = async {
+                    AppOpenAdManager.showOnSplashIfEligible(
+                        activity = activity,
+                        settingsRepository = entryPoint.settingsRepository,
+                        subscriptionRepository = entryPoint.subscriptionRepository,
+                        maxWaitMs = AdPreloader.APP_PRELOAD_MAX_WAIT_MS,
+                        onFinished = {}
+                    )
+                }
+                awaitAll(preloadJob, appOpenJob)
+            }
+        } else {
+            delay(AdPreloader.APP_PRELOAD_MAX_WAIT_MS)
+        }
+        step3Done = true
+
+        // Ensure minimum display time is respected even when App Open is skipped / ineligible
+        val elapsed = System.currentTimeMillis() - startTime
+        if (elapsed < minDisplayTime) {
+            delay(minDisplayTime - elapsed)
+        }
+        onNext()
     }
 
     Box(
@@ -125,14 +163,15 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val progressStates = listOf(step1Done, step2Done, step3Done)
                 repeat(3) { i ->
-                    val isFirst = i == 0
+                    val isActive = progressStates[i]
                     Box(
                         modifier = Modifier
                             .height(6.dp)
-                            .width(if (isFirst) 24.dp else 6.dp)
+                            .width(if (isActive) 24.dp else 6.dp)
                             .clip(CircleShape)
-                            .background(if (isFirst) colors.acc else colors.tx3)
+                            .background(if (isActive) colors.acc else colors.tx3)
                     )
                 }
             }

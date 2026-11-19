@@ -95,6 +95,13 @@ object AppOpenAdManager {
         return name.contains("AdActivity") || name.contains("com.google.android.gms.ads")
     }
 
+    fun hasAd(): Boolean = isAdAvailable()
+
+    fun setPreloadedAd(ad: AppOpenAd) {
+        appOpenAd = ad
+        loadTime = System.currentTimeMillis()
+    }
+
     fun load(context: android.content.Context) {
         if (isLoading || isAdAvailable()) return
         isLoading = true
