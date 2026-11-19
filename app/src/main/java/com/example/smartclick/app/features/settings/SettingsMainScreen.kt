@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.ads.AdBanner
+import kotlinx.coroutines.delay
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.domain.model.ThemeMode
 import androidx.compose.ui.res.stringResource
@@ -203,7 +204,20 @@ fun SettingsMainScreen(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             textAlign = TextAlign.Center
         )
-        if (!isPremium) {
+        val lastPairedAt = settings?.lastPairedAt ?: 0L
+        var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(lastPairedAt) {
+            val diff = System.currentTimeMillis() - lastPairedAt
+            if (diff >= 0 && diff < 60_000L) {
+                delay(60_000L - diff)
+                clockTrigger = System.currentTimeMillis()
+            }
+        }
+        val shouldSuppress = remember(lastPairedAt, clockTrigger) {
+            com.example.smartclick.app.ads.AdGuard.shouldSuppress(lastPairedAt)
+        }
+
+        if (!isPremium && !shouldSuppress) {
             Spacer(modifier = Modifier.height(12.dp))
             AdBanner()
         }

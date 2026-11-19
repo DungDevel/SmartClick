@@ -37,6 +37,7 @@ import com.example.smartclick.R
 import com.example.smartclick.app.domain.usecase.ErrorReason
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import com.example.smartclick.app.ads.AdBanner
+import kotlinx.coroutines.delay
 
 // UI helper to generate placeholder colors/labels for apps
 private fun getAppIconStyle(appId: String): Pair<Color, Color> {
@@ -329,7 +330,19 @@ fun ChannelsScreen(
                     }
                 }
             }
-            if (!isPremium) {
+            var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(lastPairedAt) {
+                val diff = System.currentTimeMillis() - lastPairedAt
+                if (diff >= 0 && diff < 60_000L) {
+                    delay(60_000L - diff)
+                    clockTrigger = System.currentTimeMillis()
+                }
+            }
+            val shouldSuppress = remember(lastPairedAt, clockTrigger) {
+                com.example.smartclick.app.ads.AdGuard.shouldSuppress(lastPairedAt)
+            }
+
+            if (!isPremium && !shouldSuppress) {
                 AdBanner()
                 Spacer(modifier = Modifier.height(80.dp))
             }
