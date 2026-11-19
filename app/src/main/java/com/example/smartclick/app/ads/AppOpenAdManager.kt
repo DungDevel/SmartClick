@@ -65,13 +65,19 @@ object AppOpenAdManager {
                 if (activityCount == 1) {
                     val exitTime = cachedLastExitAt
                     if (exitTime > 0L) {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            settingsRepository.setLastExitAt(0L)
-                        }
-                        cachedLastExitAt = 0L
                         val now = System.currentTimeMillis()
                         val bgDuration = now - exitTime
-                        if (bgDuration >= 0L && bgDuration >= MIN_BACKGROUND_MS) {
+                        if (bgDuration < 0L) {
+                            CoroutineScope(Dispatchers.IO).launch {
+                                settingsRepository.setLastExitAt(0L)
+                            }
+                            cachedLastExitAt = 0L
+                        } else if (bgDuration >= MIN_BACKGROUND_MS) {
+                            // Warm resume (app already in memory)
+                            CoroutineScope(Dispatchers.IO).launch {
+                                settingsRepository.setLastExitAt(0L)
+                            }
+                            cachedLastExitAt = 0L
                             currentActivity?.let { act ->
                                 if (!isInOnboardingOrPairing) {
                                     showReopenIfEligible(act)
@@ -152,7 +158,7 @@ object AppOpenAdManager {
         if (InterstitialAdManager.isRecentlyShownOrShowing()) return
 
         val ad = appOpenAd
-        if (ad == null || !isAdAvailable()) return // If not ready, skip immediately without waiting or showing overlay
+        if (ad == null || !isAdAvailable()) return // Warm resume doesn't wait
 
         _isOverlayVisible.value = true
 
@@ -177,6 +183,60 @@ object AppOpenAdManager {
         }
         isShowing = true
         ad.show(activity)
+    }
+
+    suspend fun tryShowColdStartReopen(
+        activity: Activity,
+        settingsRepository: ISettingsRepository,
+        subscriptionRepository: ISubscriptionRepository
+    ): Boolean {
+        val premium = withTimeoutOrNull(1000L) { subscriptionRepository.isPremium.first() } ?: cachedIsPremium
+        if (premium) return false
+        if (AdGuard.shouldSuppress(cachedLastPairedAt)) return false
+        if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
+
+        val settings = withTimeoutOrNull(1000L) { settingsRepository.settings.first() }
+        val exitTime = settings?.lastExitAt ?: cachedLastExitAt
+        if (exitTime <= 0L) return false
+
+        val now = System.currentTimeMillis()
+        val bgDuration = now - exitTime
+        if (bgDuration < 0L || bgDuration < MIN_BACKGROUND_MS) return false
+
+        // Final decision reached: clear lastExitAt now before waiting/showing
+        settingsRepository.setLastExitAt(0L)
+        cachedLastExitAt = 0L
+
+        val startTime = System.currentTimeMillis()
+        while (!isAdAvailable() && System.currentTimeMillis() - startTime < AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+            delay(100)
+        }
+
+        val ad = appOpenAd
+        if (ad == null || !isAdAvailable()) return false
+
+        return suspendCancellableCoroutine { continuation ->
+            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                override fun onAdDismissedFullScreenContent() {
+                    isShowing = false
+                    appOpenAd = null
+                    load(activity)
+                    if (continuation.isActive) continuation.resume(true) {}
+                }
+                override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                    isShowing = false
+                    appOpenAd = null
+                    load(activity)
+                    if (continuation.isActive) continuation.resume(false) {}
+                }
+                override fun onAdShowedFullScreenContent() {
+                    isShowing = true
+                    InterstitialAdManager.recordShown()
+                }
+            }
+            isShowing = true
+            ad.show(activity)
+        }
     }
 
     suspend fun showOnScanningIfEligible(

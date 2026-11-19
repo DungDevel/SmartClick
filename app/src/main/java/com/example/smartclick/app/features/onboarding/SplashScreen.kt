@@ -87,10 +87,28 @@ fun SplashScreen(
         // Step 2: Ad SDK initialized
         step2Done = true
 
-        // Step 3: Ad preloading wait (up to AdPreloader.APP_PRELOAD_MAX_WAIT_MS total)
-        withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
-            while (!AdPreloader.isPreloadFinished) {
-                delay(50)
+        // Step 3: Ad preloading and cold-start reopen wait (up to AdPreloader.APP_PRELOAD_MAX_WAIT_MS total)
+        if (activity != null) {
+            withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+                val preloadJob = async {
+                    while (!AdPreloader.isPreloadFinished && !AppOpenAdManager.hasAd()) {
+                        delay(50)
+                    }
+                }
+                val reopenJob = async {
+                    AppOpenAdManager.tryShowColdStartReopen(
+                        activity = activity,
+                        settingsRepository = entryPoint.settingsRepository,
+                        subscriptionRepository = entryPoint.subscriptionRepository
+                    )
+                }
+                awaitAll(preloadJob, reopenJob)
+            }
+        } else {
+            withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+                while (!AdPreloader.isPreloadFinished) {
+                    delay(50)
+                }
             }
         }
         step3Done = true
