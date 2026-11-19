@@ -28,6 +28,7 @@ object InterstitialAdManager {
     private var lastShownAt: Long? = null
     private var lastCastShownAt: Long? = null
     private var voiceCount = 0
+    private var voicePendingAd = false
     private var disconnectShown = false   // 1 lần / phiên sử dụng (đến khi app bị tắt hẳn)
 
     /** Gọi trên luồng chính. An toàn khi gọi nhiều lần. */
@@ -65,7 +66,14 @@ object InterstitialAdManager {
     ) {
         if (isPremium || isShowing) { onFinished(); return }
 
-        val eligible = isEligible(placement)   // lưu ý: VOICE_RESULT tăng bộ đếm ở đây
+        if (placement == InterstitialPlacement.VOICE_RESULT) {
+            voiceCount++
+            if (voiceCount % VOICE_EVERY_N == 0) {
+                voicePendingAd = true
+            }
+        }
+
+        val eligible = isEligible(placement)
         val interstitial = ad
         if (!eligible) { onFinished(); return }
         if (interstitial == null) { load(activity); onFinished(); return }
@@ -74,6 +82,10 @@ object InterstitialAdManager {
             override fun onAdDismissedFullScreenContent() {
                 isShowing = false
                 load(activity)
+                if (placement == InterstitialPlacement.VOICE_RESULT) {
+                    voicePendingAd = false
+                    voiceCount = 0
+                }
                 onFinished()
             }
 
@@ -93,14 +105,12 @@ object InterstitialAdManager {
 
     private fun isEligible(placement: InterstitialPlacement): Boolean {
         val now = SystemClock.elapsedRealtime()
-        if (placement == InterstitialPlacement.VOICE_RESULT) voiceCount++
-
         lastShownAt?.let { if (now - it < GLOBAL_GAP_MS) return false }
 
         return when (placement) {
             InterstitialPlacement.CAST_STOP ->
                 lastCastShownAt?.let { now - it >= CAST_COOLDOWN_MS } ?: true
-            InterstitialPlacement.VOICE_RESULT -> voiceCount % VOICE_EVERY_N == 0
+            InterstitialPlacement.VOICE_RESULT -> voicePendingAd
             InterstitialPlacement.DISCONNECT -> !disconnectShown
         }
     }
