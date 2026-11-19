@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -57,6 +58,12 @@ import com.example.smartclick.app.core.ui.components.ProBadge
 import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.InterstitialPlacement
 import com.example.smartclick.app.ads.findActivity
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdRequest
+import com.example.smartclick.app.ads.AdUnitIds
+import com.example.smartclick.app.ads.AdGuard
+import androidx.compose.ui.viewinterop.AndroidView
 
 // TẠM THỜI: true = bỏ qua yêu cầu Premium để test micro. Nhớ đặt lại false trước khi phát hành.
 private const val VOICE_TEST_UNLOCK = false
@@ -89,6 +96,49 @@ fun RemoteScreen(
     var showPowerOffDialog by remember { mutableStateOf(false) }
     var showVoiceSheet by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
+
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
+    var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lastPairedAt) {
+        val diff = System.currentTimeMillis() - lastPairedAt
+        if (diff >= 0 && diff < 60_000L) {
+            delay(60_000L - diff)
+            clockTrigger = System.currentTimeMillis()
+        }
+    }
+    val shouldSuppress = remember(lastPairedAt, clockTrigger) {
+        AdGuard.shouldSuppress(lastPairedAt)
+    }
+
+    val isTouchpadOrNumpad = activeMode == RemoteMode.TOUCHPAD || activeMode == RemoteMode.NUMPAD
+    val showBanner = !isPremium && isTouchpadOrNumpad && !shouldSuppress
+
+    val adView = remember {
+        AdView(context).apply {
+            setAdSize(AdSize.BANNER)
+            adUnitId = AdUnitIds.BANNER
+        }
+    }
+
+    var hasLoadedAd by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showBanner) {
+        if (showBanner && !hasLoadedAd) {
+            hasLoadedAd = true
+            adView.loadAd(AdRequest.Builder().build())
+        }
+        if (showBanner) {
+            adView.resume()
+        } else {
+            adView.pause()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            adView.destroy()
+        }
+    }
 
     val recordAudioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -587,7 +637,7 @@ fun RemoteScreen(
                     Column(
                         modifier = Modifier
                             .alpha(controlsAlpha)
-                            .fillMaxSize()
+                            .weight(1f)
                             .verticalScroll(scrollState)
                             .padding(horizontal = 16.dp, vertical = 16.dp)
                     ) {
@@ -703,6 +753,23 @@ fun RemoteScreen(
                                     }
                                 },
                                 onRetry = { startVoice() }
+                            )
+                        }
+                    }
+
+                    if (showBanner) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AndroidView(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .height(50.dp),
+                                factory = { adView }
                             )
                         }
                     }

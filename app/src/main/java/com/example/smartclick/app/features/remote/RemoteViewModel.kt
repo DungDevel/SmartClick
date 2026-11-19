@@ -70,6 +70,10 @@ class RemoteViewModel @Inject constructor(
     val isPremium: StateFlow<Boolean> = subscriptionRepository.isPremium
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val lastPairedAt: StateFlow<Long> = settingsRepository.settings
+        .map { it.lastPairedAt }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
     private val _uiEvents = MutableSharedFlow<RemoteUiEvent>(
         replay = 0,
         extraBufferCapacity = 64,
