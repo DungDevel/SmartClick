@@ -143,7 +143,11 @@ fun ChannelsScreen(
                 when (val appsState = uiState.appsState) {
                     InstalledChannelsState.Loading -> Text(stringResource(R.string.channels_apps_loading), color = colors.tx2)
                     is InstalledChannelsState.Success -> {
-                        appsState.apps.chunked(3).forEach { rowApps ->
+                        val chunkedRows = appsState.apps.chunked(3)
+                        val totalRows = chunkedRows.size
+                        val showExtraCard = appsState.apps.size < 9 || (appsState.apps.size % 9 != 0)
+
+                        chunkedRows.forEachIndexed { rowIndex, rowApps ->
                             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 rowApps.forEach { app ->
                                     val (bg, fg) = getAppIconStyle(app.appId)
@@ -164,6 +168,22 @@ fun ChannelsScreen(
                                     }
                                 }
                                 if (rowApps.size < 3) repeat(3 - rowApps.size) { Spacer(Modifier.weight(1f)) }
+                            }
+
+                            val rowNum = rowIndex + 1
+                            val isMultipleOf3 = rowNum % 3 == 0
+                            val isLastRow = rowIndex == totalRows - 1
+                            val shouldShowAd = (isMultipleOf3 || (isLastRow && showExtraCard)) && (rowNum / 3 <= 3)
+
+                            if (shouldShowAd) {
+                                Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                                    com.example.smartclick.app.ads.NativeAdCard(
+                                        unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
+                                        isPremium = isPremium,
+                                        isCasting = false,
+                                        lastPairedAt = lastPairedAt
+                                    )
+                                }
                             }
                         }
                     }
@@ -190,15 +210,6 @@ fun ChannelsScreen(
                         color = colors.tx2
                     )
                 }
-            }
-
-            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                com.example.smartclick.app.ads.NativeAdCard(
-                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
-                    isPremium = isPremium,
-                    isCasting = false,
-                    lastPairedAt = lastPairedAt
-                )
             }
 
             // Channels Section

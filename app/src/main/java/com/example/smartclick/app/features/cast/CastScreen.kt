@@ -309,7 +309,7 @@ fun CastScreen(
                 .padding(12.dp)
         ) {
             val chunkedMedia = uiState.mediaItems.chunked(3)
-            chunkedMedia.forEachIndexed { index, rowMedia ->
+            chunkedMedia.forEach { rowMedia ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -381,27 +381,17 @@ fun CastScreen(
                         }
                     }
                 }
-                if (index == 1) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    com.example.smartclick.app.ads.NativeAdCard(
-                        unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
-                        isPremium = isPremium,
-                        isCasting = uiState.isCasting,
-                        lastPairedAt = lastPairedAt
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
             }
         }
 
-        // Bottom Target Action
-        if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.surf)
-            ) {
-                HorizontalDivider(color = colors.bord)
+        // Bottom Target Action & Pinned Native Ad
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.surf)
+        ) {
+            HorizontalDivider(color = colors.bord)
+            if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
                 Box(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
@@ -424,8 +414,24 @@ fun CastScreen(
                         )
                     }
                 }
+            } else {
+                Spacer(modifier = Modifier.height(12.dp))
             }
-        } // else block
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 12.dp)
+            ) {
+                com.example.smartclick.app.ads.NativeAdCard(
+                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
+                    isPremium = isPremium,
+                    isCasting = uiState.isCasting,
+                    lastPairedAt = lastPairedAt
+                )
+            }
+        }
     }
 }
 
