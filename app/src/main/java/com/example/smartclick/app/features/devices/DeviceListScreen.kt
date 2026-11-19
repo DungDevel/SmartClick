@@ -70,6 +70,13 @@ fun DeviceListScreen(
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(context.getString(R.string.channels_app_launch_success))
                     }
+                    adContext.findActivity()?.let { activity ->
+                        InterstitialAdManager.showIfEligible(
+                            activity = activity,
+                            placement = InterstitialPlacement.DISCONNECT,
+                            isPremium = isPremium
+                        )
+                    }
                 }
                 is ConnectOutcome.PaywallRequired -> {
                     onNavigateToPremium()
@@ -130,17 +137,14 @@ fun DeviceListScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.removeDevice(deviceToDelete!!)
-                    deviceToDelete = null
-                    adContext.findActivity()?.let { activity ->
-                        InterstitialAdManager.showIfEligible(
-                            activity = activity,
-                            placement = InterstitialPlacement.DISCONNECT,
-                            isPremium = isPremium
-                        )
+                    val ip = manualIpInput.trim()
+                    showManualIpDialog = false
+                    manualIpInput = ""
+                    if (ip.isNotEmpty()) {
+                        viewModel.connectToManualIp(ip)
                     }
                 }) {
-                    Text(stringResource(R.string.yes), color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.connect_ip), color = colors.acc, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -161,6 +165,13 @@ fun DeviceListScreen(
                 TextButton(onClick = {
                     viewModel.removeDevice(deviceToDelete!!)
                     deviceToDelete = null
+                    adContext.findActivity()?.let { activity ->
+                        InterstitialAdManager.showIfEligible(
+                            activity = activity,
+                            placement = InterstitialPlacement.DISCONNECT,
+                            isPremium = isPremium
+                        )
+                    }
                 }) {
                     Text(stringResource(R.string.yes), color = Color.Red, fontWeight = FontWeight.Bold)
                 }
