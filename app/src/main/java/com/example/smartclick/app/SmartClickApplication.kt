@@ -34,6 +34,12 @@ class SmartClickApplication : Application() {
         AppOpenAdManager.init(this, entryPoint.subscriptionRepository, entryPoint.settingsRepository)
 
         CoroutineScope(Dispatchers.IO).launch {
+            entryPoint.subscriptionRepository.isPremium.collect { premium ->
+                AdPreloader.setCachedPremium(premium)
+            }
+        }
+
+        CoroutineScope(Dispatchers.IO).launch {
             Log.d("AdsDebug", "MobileAds initialize started")
             MobileAds.initialize(this@SmartClickApplication) { status ->
                 Log.d("AdsDebug", "MobileAds initialized: adapter status count = ${status.adapterStatusMap.size}")

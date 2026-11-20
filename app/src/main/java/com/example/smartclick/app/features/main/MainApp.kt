@@ -27,6 +27,7 @@ import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.features.devices.DeviceListScreen
 import com.example.smartclick.app.features.remote.RemoteScreen
+import com.example.smartclick.app.ads.findActivity
 
 sealed class AppTab(val titleResId: Int, val icon: Int) {
     object Remote : AppTab(R.string.tab_remote, R.drawable.lists)
@@ -43,8 +44,17 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
     val isOverlayVisible by com.example.smartclick.app.ads.AppOpenAdManager.isOverlayVisible.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    LaunchedEffect(Unit) {
-        com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
+    val activity = context.findActivity() as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(activity) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
+            }
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose {
+            activity?.lifecycle?.removeObserver(observer)
+        }
     }
 
     val tabs = listOf(

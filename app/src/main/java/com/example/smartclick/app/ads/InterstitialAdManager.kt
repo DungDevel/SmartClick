@@ -37,6 +37,7 @@ object InterstitialAdManager {
 
     fun setPreloadedAd(loaded: InterstitialAd) {
         ad = loaded
+        loading = false
     }
 
     /** Gọi trên luồng chính. An toàn khi gọi nhiều lần. */
@@ -100,13 +101,17 @@ object InterstitialAdManager {
         val eligible = isEligible(placement)
         val interstitial = ad
         if (!eligible) { onFinished(); return }
-        if (interstitial == null) { load(activity); onFinished(); return }
+        if (interstitial == null) {
+            AdPreloader.tryRetryMissingAds(activity)
+            onFinished()
+            return
+        }
 
         interstitial.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 Log.d(TAG, "Interstitial dismissed")
                 isShowing = false
-                load(activity)
+                AdPreloader.tryRetryMissingAds(activity)
                 if (placement == InterstitialPlacement.VOICE_RESULT) {
                     voicePendingAd = false
                     voiceCount = 0
@@ -117,7 +122,7 @@ object InterstitialAdManager {
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                 Log.d(TAG, "Interstitial failed to show: code=${error.code}, msg=${error.message}")
                 isShowing = false
-                load(activity)
+                AdPreloader.tryRetryMissingAds(activity)
                 onFinished()
             }
 

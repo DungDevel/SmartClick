@@ -52,6 +52,7 @@ object AppOpenAdManager {
             launch {
                 subscriptionRepository.isPremium.collect { premium ->
                     cachedIsPremium = premium
+                    AdPreloader.setCachedPremium(premium)
                 }
             }
             launch {
@@ -127,6 +128,7 @@ object AppOpenAdManager {
 
     fun setPreloadedAd(ad: AppOpenAd) {
         appOpenAd = ad
+        isLoading = false
         loadTime = System.currentTimeMillis()
     }
 
@@ -179,7 +181,10 @@ object AppOpenAdManager {
         if (InterstitialAdManager.isRecentlyShownOrShowing()) return
 
         val ad = appOpenAd
-        if (ad == null || !isAdAvailable()) return // Warm resume doesn't wait
+        if (ad == null || !isAdAvailable()) {
+            AdPreloader.tryRetryMissingAds(activity)
+            return
+        }
 
         _isOverlayVisible.value = true
 
@@ -189,14 +194,14 @@ object AppOpenAdManager {
                 isShowing = false
                 appOpenAd = null
                 _isOverlayVisible.value = false
-                load(activity)
+                AdPreloader.tryRetryMissingAds(activity)
             }
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                 Log.d(TAG, "AppOpen failed to show: code=${error.code}, msg=${error.message}")
                 isShowing = false
                 appOpenAd = null
                 _isOverlayVisible.value = false
-                load(activity)
+                AdPreloader.tryRetryMissingAds(activity)
             }
             override fun onAdShowedFullScreenContent() {
                 Log.d(TAG, "AppOpen showed")
@@ -238,20 +243,23 @@ object AppOpenAdManager {
         }
 
         val ad = appOpenAd
-        if (ad == null || !isAdAvailable()) return false
+        if (ad == null || !isAdAvailable()) {
+            AdPreloader.tryRetryMissingAds(activity)
+            return false
+        }
 
         return suspendCancellableCoroutine { continuation ->
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     isShowing = false
                     appOpenAd = null
-                    load(activity)
+                    AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(true) {}
                 }
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
                     isShowing = false
                     appOpenAd = null
-                    load(activity)
+                    AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(false) {}
                 }
                 override fun onAdShowedFullScreenContent() {
@@ -282,20 +290,23 @@ object AppOpenAdManager {
         if (lastScanningDate == todayStr) return false
 
         val ad = appOpenAd
-        if (ad == null || !isAdAvailable()) return false // skip immediately if not ready
+        if (ad == null || !isAdAvailable()) {
+            AdPreloader.tryRetryMissingAds(activity)
+            return false
+        }
 
         return suspendCancellableCoroutine { continuation ->
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     isShowing = false
                     appOpenAd = null
-                    load(activity)
+                    AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(true) {}
                 }
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
                     isShowing = false
                     appOpenAd = null
-                    load(activity)
+                    AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(false) {}
                 }
                 override fun onAdShowedFullScreenContent() {

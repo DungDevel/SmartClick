@@ -37,8 +37,14 @@ object AdPreloader {
     private val lastRetryMap = ConcurrentHashMap<String, Long>()
     private const val RETRY_COOLDOWN_MS = 30_000L
 
+    private var cachedIsPremium = false
+
     var isPreloadFinished = false
         private set
+
+    fun setCachedPremium(isPremium: Boolean) {
+        cachedIsPremium = isPremium
+    }
 
     fun getCachedNativeAd(unitId: String): NativeAd? {
         val list = nativeCache[unitId] ?: return null
@@ -72,6 +78,7 @@ object AdPreloader {
     }
 
     fun tryRetryMissingAds(context: Context) {
+        if (cachedIsPremium) return
         val appContext = context.applicationContext
         val now = SystemClock.elapsedRealtime()
 
@@ -101,6 +108,7 @@ object AdPreloader {
     }
 
     private fun tryLoadNativeIfMissing(context: Context, unitId: String, maxCount: Int) {
+        if (cachedIsPremium) return
         val list = nativeCache[unitId]
         val size = list?.size ?: 0
         if (size < maxCount) {
@@ -122,6 +130,7 @@ object AdPreloader {
                 subscriptionRepository.isPremium.first()
             } ?: false
 
+            cachedIsPremium = isPremium
             if (isPremium) {
                 Log.d(TAG, "Preload skipped: User is Premium")
                 isPreloadFinished = true
@@ -157,7 +166,7 @@ object AdPreloader {
     }
 
     private suspend fun preloadAppOpen(context: Context) {
-        if (AppOpenAdManager.hasAd()) return
+        if (cachedIsPremium || AppOpenAdManager.hasAd()) return
         val startTime = SystemClock.elapsedRealtime()
         Log.d(TAG, "AppOpen load started (AdPreloader)")
         val appContext = context.applicationContext
@@ -209,7 +218,7 @@ object AdPreloader {
     }
 
     private suspend fun preloadInterstitial(context: Context) {
-        if (InterstitialAdManager.hasAd()) return
+        if (cachedIsPremium || InterstitialAdManager.hasAd()) return
         val startTime = SystemClock.elapsedRealtime()
         Log.d(TAG, "Interstitial load started (AdPreloader)")
         val appContext = context.applicationContext
@@ -260,6 +269,7 @@ object AdPreloader {
     }
 
     private suspend fun preloadNativeBatch(context: Context, unitId: String, targetCount: Int) {
+        if (cachedIsPremium) return
         val list = nativeCache.getOrPut(unitId) { mutableListOf() }
         val needed = targetCount - list.size
         if (needed <= 0) return
@@ -273,6 +283,7 @@ object AdPreloader {
     }
 
     private suspend fun loadSingleNative(context: Context, unitId: String) {
+        if (cachedIsPremium) return
         val startTime = SystemClock.elapsedRealtime()
         Log.d(TAG, "Native ($unitId) load started (AdPreloader)")
         val appContext = context.applicationContext
