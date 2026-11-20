@@ -41,6 +41,11 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
     var showDeviceFound by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors
     val isOverlayVisible by com.example.smartclick.app.ads.AppOpenAdManager.isOverlayVisible.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(Unit) {
+        com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
+    }
 
     val tabs = listOf(
         AppTab.Remote,

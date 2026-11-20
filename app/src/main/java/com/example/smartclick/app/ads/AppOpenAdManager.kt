@@ -68,6 +68,7 @@ object AppOpenAdManager {
                 if (isAdActivity(activity)) return
                 activityCount++
                 if (activityCount == 1) {
+                    AdPreloader.tryRetryMissingAds(activity)
                     val exitTime = cachedLastExitAt
                     if (exitTime > 0L) {
                         val now = System.currentTimeMillis()

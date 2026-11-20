@@ -27,12 +27,15 @@ data class CachedNativeAd(
 @OptIn(ExperimentalCoroutinesApi::class)
 object AdPreloader {
     private const val TAG = "AdsDebug"
-    const val APP_PRELOAD_MAX_WAIT_MS = 5000L
+    const val APP_PRELOAD_MAX_WAIT_MS = 3000L
     private const val NATIVE_APPS_MAX = 3
     private const val NATIVE_CAST_MAX = 1
 
     private val nativeCache = ConcurrentHashMap<String, MutableList<CachedNativeAd>>()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    private val lastRetryMap = ConcurrentHashMap<String, Long>()
+    private const val RETRY_COOLDOWN_MS = 30_000L
 
     var isPreloadFinished = false
         private set
@@ -68,6 +71,50 @@ object AdPreloader {
         }
     }
 
+    fun tryRetryMissingAds(context: Context) {
+        val appContext = context.applicationContext
+        val now = SystemClock.elapsedRealtime()
+
+        // 1. App Open
+        if (!AppOpenAdManager.hasAd()) {
+            val last = lastRetryMap["app_open"] ?: 0L
+            if (now - last >= RETRY_COOLDOWN_MS) {
+                lastRetryMap["app_open"] = now
+                AppOpenAdManager.load(appContext)
+            }
+        }
+
+        // 2. Interstitial
+        if (!InterstitialAdManager.hasAd()) {
+            val last = lastRetryMap["interstitial"] ?: 0L
+            if (now - last >= RETRY_COOLDOWN_MS) {
+                lastRetryMap["interstitial"] = now
+                InterstitialAdManager.load(appContext)
+            }
+        }
+
+        // 3. Native Apps
+        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_APPS, NATIVE_APPS_MAX)
+
+        // 4. Native Cast
+        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_CAST, NATIVE_CAST_MAX)
+    }
+
+    private fun tryLoadNativeIfMissing(context: Context, unitId: String, maxCount: Int) {
+        val list = nativeCache[unitId]
+        val size = list?.size ?: 0
+        if (size < maxCount) {
+            val now = SystemClock.elapsedRealtime()
+            val last = lastRetryMap[unitId] ?: 0L
+            if (now - last >= RETRY_COOLDOWN_MS) {
+                lastRetryMap[unitId] = now
+                scope.launch {
+                    loadSingleNative(context, unitId)
+                }
+            }
+        }
+    }
+
     fun preload(context: Context, subscriptionRepository: ISubscriptionRepository, onFinished: () -> Unit = {}) {
         scope.launch {
             val startTime = SystemClock.elapsedRealtime()
@@ -96,7 +143,15 @@ object AdPreloader {
             }
             isPreloadFinished = true
             val duration = SystemClock.elapsedRealtime() - startTime
-            Log.d(TAG, "All ads preloaded in ${duration}ms")
+
+            val appOpenLoaded = AppOpenAdManager.hasAd()
+            val interstitialLoaded = InterstitialAdManager.hasAd()
+            val nativeAppsCount = nativeCache[AdUnitIds.NATIVE_APPS]?.size ?: 0
+            val nativeCastCount = nativeCache[AdUnitIds.NATIVE_CAST]?.size ?: 0
+            val loadedCount = (if (appOpenLoaded) 1 else 0) + (if (interstitialLoaded) 1 else 0) + (if (nativeAppsCount > 0) 1 else 0) + (if (nativeCastCount > 0) 1 else 0)
+            val pendingCount = 4 - loadedCount
+
+            Log.d(TAG, "Preload wait ended: $loadedCount loaded, $pendingCount pending (${duration}ms)")
             withContext(Dispatchers.Main) { onFinished() }
         }
     }
