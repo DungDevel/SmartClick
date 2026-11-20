@@ -277,6 +277,7 @@ Facilement
     <string name="voice_result">Résultat : %1$s</string>
     <string name="voice_error_display">Erreur : %1$s</string>
     <string name="voice_error_service_unavailable">Aucun service de reconnaissance vocale disponible.</string>
+    <string name="voice_error_ready_timeout">Le service vocal n\'est pas prêt, vérifiez la connexion ou le microphone.</string>
     <string name="voice_error_permission_denied">Autorisation du microphone refusée.</string>
     <string name="voice_error_network">Erreur réseau de reconnaissance vocale.</string>
     <string name="voice_error_no_speech">Aucune voix détectée. Réessayez.</string>

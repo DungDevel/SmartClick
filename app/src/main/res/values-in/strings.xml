@@ -274,6 +274,7 @@ Dengan Mudah</string>
     <string name="voice_result">Hasil: %1$s</string>
     <string name="voice_error_display">Galat: %1$s</string>
     <string name="voice_error_service_unavailable">Tidak ada layanan pengenalan suara yang tersedia.</string>
+    <string name="voice_error_ready_timeout">Layanan suara belum siap, periksa koneksi atau mikrofon.</string>
     <string name="voice_error_permission_denied">Izin mikrofon ditolak.</string>
     <string name="voice_error_network">Galat jaringan pengenalan suara.</string>
     <string name="voice_error_no_speech">Tidak ada suara terdeteksi. Coba lagi.</string>

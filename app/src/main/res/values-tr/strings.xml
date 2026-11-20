@@ -274,6 +274,7 @@
     <string name="voice_result">Sonuç: %1$s</string>
     <string name="voice_error_display">Hata: %1$s</string>
     <string name="voice_error_service_unavailable">Ses tanıma hizmeti kullanılabilir değil.</string>
+    <string name="voice_error_ready_timeout">Ses servisi hazır değil, bağlantıyı veya mikrofonu kontrol edin.</string>
     <string name="voice_error_permission_denied">Mikrofon izni reddedildi.</string>
     <string name="voice_error_network">Ses tanıma ağ hatası.</string>
     <string name="voice_error_no_speech">Ses algılanamadı. Tekrar deneyin.</string>

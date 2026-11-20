@@ -276,6 +276,7 @@
     <string name="voice_result">Результат: %1$s</string>
     <string name="voice_error_display">Ошибка: %1$s</string>
     <string name="voice_error_service_unavailable">Служба распознавания речи недоступна.</string>
+    <string name="voice_error_ready_timeout">Голосовой сервис не готов, проверьте подключение или микрофон.</string>
     <string name="voice_error_permission_denied">Разрешение на использование микрофона отклонено.</string>
     <string name="voice_error_network">Ошибка сети распознавания речи.</string>
     <string name="voice_error_no_speech">Речь не обнаружена. Повторите попытку.</string>

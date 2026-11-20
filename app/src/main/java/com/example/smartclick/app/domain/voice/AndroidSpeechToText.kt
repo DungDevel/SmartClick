@@ -5,10 +5,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
+import com.example.smartclick.BuildConfig
 import com.example.smartclick.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,20 +25,48 @@ class AndroidSpeechToText @Inject constructor(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow<SpeechState>(SpeechState.Idle)
     override val state: StateFlow<SpeechState> = _state.asStateFlow()
-    override val isAvailable: Boolean get() {
+
+    private val cachedIsAvailable: Boolean by lazy {
         val available = SpeechRecognizer.isRecognitionAvailable(context)
-        Log.d("VoiceDebug", "isRecognitionAvailable = $available")
-        return available
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "isRecognitionAvailable = $available")
+        }
+        available
     }
+
+    override val isAvailable: Boolean
+        get() = cachedIsAvailable
 
     private var recognizer: SpeechRecognizer? = null
     private var sessionId = 0L
     private var timeout: Runnable? = null
     private var hasRetried = false
+    private var hasReceivedReady = false
+    private var startListeningTimestamp = 0L
 
     override fun startListening() {
-        Log.d("VoiceDebug", "startListening requested")
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "startListening requested")
+        }
         mainHandler.post { beginSession() }
+    }
+
+    private fun getVoiceRecognitionServiceInfo(): String {
+        try {
+            val setting = Settings.Secure.getString(context.contentResolver, "voice_recognition_service")
+            if (!setting.isNullOrBlank()) return setting
+            val intent = Intent("android.speech.RecognitionService")
+            val resolveInfos = context.packageManager.queryIntentServices(intent, 0)
+            val serviceInfo = resolveInfos.firstOrNull()?.serviceInfo
+            if (serviceInfo != null) {
+                return "${serviceInfo.packageName}/${serviceInfo.name}"
+            }
+        } catch (e: Exception) {
+            if (BuildConfig.DEBUG) {
+                Log.e("VoiceDebug", "Error getting voice recognition service: ${e.message}")
+            }
+        }
+        return "unknown"
     }
 
     private fun beginSession() {
@@ -44,10 +74,18 @@ class AndroidSpeechToText @Inject constructor(
         _state.value = SpeechState.Idle
         val id = ++sessionId
         hasRetried = false
-        Log.d("VoiceDebug", "beginSession id=$id")
+        hasReceivedReady = false
+        startListeningTimestamp = System.currentTimeMillis()
 
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
-            Log.e("VoiceDebug", "Speech recognition service unavailable")
+        if (BuildConfig.DEBUG) {
+            val serviceInfo = getVoiceRecognitionServiceInfo()
+            Log.d("VoiceDebug", "beginSession id=$id, service=$serviceInfo, timestamp=$startListeningTimestamp")
+        }
+
+        if (!isAvailable) {
+            if (BuildConfig.DEBUG) {
+                Log.e("VoiceDebug", "Speech recognition service unavailable")
+            }
             _state.value = SpeechState.Error(context.getString(R.string.voice_error_service_unavailable))
             return
         }
@@ -60,41 +98,55 @@ class AndroidSpeechToText @Inject constructor(
             val locale = SpeechLocaleSelector.forLanguageTag(
                 context.resources.configuration.locales[0]?.toLanguageTag().orEmpty()
             )
-            Log.d("VoiceDebug", "Using locale tag: $locale")
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "Using locale tag: $locale")
+            }
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
             _state.value = SpeechState.Listening
-            scheduleTimeout(id)
+            scheduleReadyTimeout(id)
             recognizer?.startListening(intent)
-            Log.d("VoiceDebug", "recognizer.startListening called")
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "recognizer.startListening called")
+            }
         } catch (e: SecurityException) {
-            Log.e("VoiceDebug", "SecurityException starting speech: ${e.message}")
+            if (BuildConfig.DEBUG) {
+                Log.e("VoiceDebug", "SecurityException starting speech: ${e.message}")
+            }
             finishSession(id, SpeechState.Error(context.getString(R.string.voice_error_permission_denied)))
         } catch (e: Exception) {
-            Log.e("VoiceDebug", "Exception starting speech: ${e.message}")
+            if (BuildConfig.DEBUG) {
+                Log.e("VoiceDebug", "Exception starting speech: ${e.message}")
+            }
             finishSession(id, SpeechState.Error(context.getString(R.string.voice_error_generic)))
         }
     }
 
     override fun stopListening() {
-        Log.d("VoiceDebug", "stopListening requested")
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "stopListening requested")
+        }
         mainHandler.post {
             val current = recognizer ?: return@post
             try {
                 current.stopListening()
                 scheduleTimeout(sessionId, STOP_TIMEOUT_MS)
             } catch (e: Exception) {
-                Log.e("VoiceDebug", "Exception in stopListening: ${e.message}")
+                if (BuildConfig.DEBUG) {
+                    Log.e("VoiceDebug", "Exception in stopListening: ${e.message}")
+                }
                 finishSession(sessionId, SpeechState.Error(context.getString(R.string.voice_error_generic)))
             }
         }
     }
 
     override fun destroy() {
-        Log.d("VoiceDebug", "destroy requested / cancel called")
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "destroy requested / cancel called")
+        }
         mainHandler.post {
             sessionId++
             destroyRecognizer()
@@ -102,11 +154,37 @@ class AndroidSpeechToText @Inject constructor(
         }
     }
 
+    private fun scheduleReadyTimeout(id: Long) {
+        timeout?.let(mainHandler::removeCallbacks)
+        timeout = Runnable {
+            if (id == sessionId && !hasReceivedReady) {
+                if (BuildConfig.DEBUG) {
+                    Log.w("VoiceDebug", "ready timeout")
+                }
+                finishSession(id, SpeechState.Error(context.getString(R.string.voice_error_ready_timeout)))
+            }
+        }.also { mainHandler.postDelayed(it, READY_TIMEOUT_MS) }
+    }
+
+    private fun scheduleListeningTimeout(id: Long) {
+        timeout?.let(mainHandler::removeCallbacks)
+        timeout = Runnable {
+            if (id == sessionId) {
+                if (BuildConfig.DEBUG) {
+                    Log.w("VoiceDebug", "Listening timeout reached (delayMs=$LISTENING_TIMEOUT_MS)")
+                }
+                finishSession(id, SpeechState.Error(context.getString(R.string.voice_error_no_speech)))
+            }
+        }.also { mainHandler.postDelayed(it, LISTENING_TIMEOUT_MS) }
+    }
+
     private fun scheduleTimeout(id: Long, delayMs: Long = LISTENING_TIMEOUT_MS) {
         timeout?.let(mainHandler::removeCallbacks)
         timeout = Runnable {
             if (id == sessionId) {
-                Log.w("VoiceDebug", "Listening timeout reached (delayMs=$delayMs)")
+                if (BuildConfig.DEBUG) {
+                    Log.w("VoiceDebug", "Listening timeout reached (delayMs=$delayMs)")
+                }
                 finishSession(id, SpeechState.Error(context.getString(R.string.voice_error_no_speech)))
             }
         }.also { mainHandler.postDelayed(it, delayMs) }
@@ -114,13 +192,17 @@ class AndroidSpeechToText @Inject constructor(
 
     private fun finishSession(id: Long, finalState: SpeechState) {
         if (id != sessionId) return
-        Log.d("VoiceDebug", "finishSession id=$id, state=$finalState")
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "finishSession id=$id, state=$finalState")
+        }
         destroyRecognizer()
         _state.value = finalState
     }
 
     private fun destroyRecognizer() {
-        Log.d("VoiceDebug", "destroyRecognizer called")
+        if (BuildConfig.DEBUG) {
+            Log.d("VoiceDebug", "destroyRecognizer called")
+        }
         timeout?.let(mainHandler::removeCallbacks)
         timeout = null
         recognizer?.setRecognitionListener(null)
@@ -134,32 +216,49 @@ class AndroidSpeechToText @Inject constructor(
         private fun active() = id == sessionId
 
         override fun onReadyForSpeech(params: Bundle?) {
-            Log.d("VoiceDebug", "onReadyForSpeech")
-            if (active()) _state.value = SpeechState.Listening
+            hasReceivedReady = true
+            val latency = System.currentTimeMillis() - startListeningTimestamp
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "onReadyForSpeech, latency=${latency}ms")
+            }
+            if (active()) {
+                _state.value = SpeechState.Listening
+                scheduleListeningTimeout(id)
+            }
         }
 
         override fun onBeginningOfSpeech() {
-            Log.d("VoiceDebug", "onBeginningOfSpeech")
+            hasReceivedReady = true
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "onBeginningOfSpeech")
+            }
             if (active()) {
                 _state.value = SpeechState.Listening
+                scheduleListeningTimeout(id)
             }
         }
 
         override fun onRmsChanged(rmsdB: Float) = Unit
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() {
-            Log.d("VoiceDebug", "onEndOfSpeech")
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "onEndOfSpeech")
+            }
         }
 
         override fun onError(error: Int) {
             if (!active()) return
             val errName = errorToString(error)
-            Log.e("VoiceDebug", "onError code=$error ($errName)")
+            if (BuildConfig.DEBUG) {
+                Log.e("VoiceDebug", "onError code=$error ($errName)")
+            }
 
             val isBusyOrClient = error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_CLIENT
             if (isBusyOrClient && !hasRetried) {
                 hasRetried = true
-                Log.d("VoiceDebug", "Retrying session after short delay due to $errName")
+                if (BuildConfig.DEBUG) {
+                    Log.d("VoiceDebug", "Retrying session after short delay due to $errName")
+                }
                 destroyRecognizer()
                 mainHandler.postDelayed({
                     if (active()) {
@@ -184,7 +283,9 @@ class AndroidSpeechToText @Inject constructor(
         override fun onResults(results: Bundle?) {
             if (!active()) return
             val result = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-            Log.d("VoiceDebug", "onResults: $result")
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "onResults: $result")
+            }
             val state = if (result.isNullOrBlank()) {
                 SpeechState.Error(context.getString(R.string.voice_error_no_speech))
             } else {
@@ -196,7 +297,9 @@ class AndroidSpeechToText @Inject constructor(
         override fun onPartialResults(partialResults: Bundle?) {
             if (!active()) return
             val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-            Log.d("VoiceDebug", "onPartialResults: $partial")
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "onPartialResults: $partial")
+            }
             partial?.let { _state.value = SpeechState.Processing(it) }
         }
 
@@ -217,6 +320,7 @@ class AndroidSpeechToText @Inject constructor(
     }
 
     private companion object {
+        const val READY_TIMEOUT_MS = 6_000L
         const val LISTENING_TIMEOUT_MS = 15_000L
         const val STOP_TIMEOUT_MS = 5_000L
     }

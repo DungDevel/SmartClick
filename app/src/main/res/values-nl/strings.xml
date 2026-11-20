@@ -274,6 +274,7 @@
     <string name="voice_result">Resultaat: %1$s</string>
     <string name="voice_error_display">Fout: %1$s</string>
     <string name="voice_error_service_unavailable">Geen spraakherkenningsservice beschikbaar.</string>
+    <string name="voice_error_ready_timeout">Spraakservice is niet gereed, controleer verbinding of microfoon.</string>
     <string name="voice_error_permission_denied">Microfoonmachtiging geweigerd.</string>
     <string name="voice_error_network">Netwerkfout spraakherkenning.</string>
     <string name="voice_error_no_speech">Geen spraak gedetecteerd. Probeer het opnieuw.</string>

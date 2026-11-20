@@ -274,6 +274,7 @@
     <string name="voice_result">ผลลัพธ์: %1$s</string>
     <string name="voice_error_display">ข้อผิดพลาด: %1$s</string>
     <string name="voice_error_service_unavailable">ไม่มีบริการจดจำเสียง</string>
+    <string name="voice_error_ready_timeout">บริการเสียงยังไม่พร้อมใช้งาน ตรวจสอบการเชื่อมต่อหรือไมโครโฟน</string>
     <string name="voice_error_permission_denied">สิทธิ์ไมโครโฟนถูกปฏิเสธ</string>
     <string name="voice_error_network">ข้อผิดพลาดเครือข่ายจดจำเสียง</string>
     <string name="voice_error_no_speech">ไม่พบเสียงพูด ลองอีกครั้ง</string>

@@ -274,6 +274,7 @@
     <string name="voice_result">结果：%1$s</string>
     <string name="voice_error_display">错误：%1$s</string>
     <string name="voice_error_service_unavailable">无可用的语音识别服务。</string>
+    <string name="voice_error_ready_timeout">语音服务未就绪，请检查连接或麦克风。</string>
     <string name="voice_error_permission_denied">麦克风权限被拒绝。</string>
     <string name="voice_error_network">语音识别网络错误。</string>
     <string name="voice_error_no_speech">未检测到语音。请重试。</string>

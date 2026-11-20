@@ -258,6 +258,7 @@
     <string name="voice_result">Ergebnis: %1$s</string>
     <string name="voice_error_display">Fehler: %1$s</string>
     <string name="voice_error_service_unavailable">Kein Spracherkennungsdienst verfügbar.</string>
+    <string name="voice_error_ready_timeout">Sprachdienst ist nicht bereit, Verbindung oder Mikrofon prüfen.</string>
     <string name="voice_error_permission_denied">Die Mikrofonberechtigung wurde verweigert.</string>
     <string name="voice_error_network">Netzwerkfehler bei der Spracherkennung.</string>
     <string name="voice_error_no_speech">Keine Sprache erkannt. Bitte erneut versuchen.</string>

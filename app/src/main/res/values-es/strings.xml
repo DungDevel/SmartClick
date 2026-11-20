@@ -259,6 +259,7 @@
     <string name="voice_result">Resultado: %1$s</string>
     <string name="voice_error_display">Error: %1$s</string>
     <string name="voice_error_service_unavailable">No hay ningún servicio de reconocimiento de voz disponible.</string>
+    <string name="voice_error_ready_timeout">El servicio de voz no está listo, verifique la conexión o el micrófono.</string>
     <string name="voice_error_permission_denied">Se denegó el permiso del micrófono.</string>
     <string name="voice_error_network">Error de red en el reconocimiento de voz.</string>
     <string name="voice_error_no_speech">No se detectó voz. Inténtalo de nuevo.</string>

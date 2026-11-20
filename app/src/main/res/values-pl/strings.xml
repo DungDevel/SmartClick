@@ -276,6 +276,7 @@
     <string name="voice_result">Wynik: %1$s</string>
     <string name="voice_error_display">Błąd: %1$s</string>
     <string name="voice_error_service_unavailable">Brak dostępnej usługi rozpoznawania mowy.</string>
+    <string name="voice_error_ready_timeout">Usługa głosowa nie jest gotowa, sprawdź połączenie lub mikrofon.</string>
     <string name="voice_error_permission_denied">Odmowa dostępu do mikrofonu.</string>
     <string name="voice_error_network">Błąd sieci rozpoznawania mowy.</string>
     <string name="voice_error_no_speech">Nie wykryto mowy. Spróbuj ponownie.</string>

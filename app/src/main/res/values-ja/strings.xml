@@ -274,6 +274,7 @@
     <string name="voice_result">結果: %1$s</string>
     <string name="voice_error_display">エラー: %1$s</string>
     <string name="voice_error_service_unavailable">利用可能な音声認識サービスがありません。</string>
+    <string name="voice_error_ready_timeout">音声サービスが準備できていません。接続またはマイクを確認してください。</string>
     <string name="voice_error_permission_denied">マイクの権限が拒否されました。</string>
     <string name="voice_error_network">音声認識ネットワークエラー。</string>
     <string name="voice_error_no_speech">音声が検出されませんでした。再試行してください。</string>
