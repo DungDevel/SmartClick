@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import android.os.Handler
 import android.os.Looper
-import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.AppOpenAdManager
 import com.example.smartclick.app.ads.AdPreloader
 import com.example.smartclick.app.domain.repository.ISettingsRepository
@@ -39,8 +38,6 @@ class SmartClickApplication : Application() {
             MobileAds.initialize(this@SmartClickApplication) { status ->
                 Log.d("AdsDebug", "MobileAds initialized: adapter status count = ${status.adapterStatusMap.size}")
                 Handler(Looper.getMainLooper()).post {
-                    InterstitialAdManager.load(this@SmartClickApplication)
-                    AppOpenAdManager.load(this@SmartClickApplication)
                     AdPreloader.preload(this@SmartClickApplication, entryPoint.subscriptionRepository)
                 }
             }

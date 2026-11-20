@@ -27,7 +27,7 @@ data class CachedNativeAd(
 @OptIn(ExperimentalCoroutinesApi::class)
 object AdPreloader {
     private const val TAG = "AdsDebug"
-    const val APP_PRELOAD_MAX_WAIT_MS = 3000L
+    const val APP_PRELOAD_MAX_WAIT_MS = 5000L
     private const val NATIVE_APPS_MAX = 3
     private const val NATIVE_CAST_MAX = 1
 
@@ -82,6 +82,7 @@ object AdPreloader {
                 return@launch
             }
 
+            isPreloadFinished = false
             val appContext = context.applicationContext
             val jobs = listOf(
                 async { preloadAppOpen(appContext) },
@@ -107,47 +108,47 @@ object AdPreloader {
         val appContext = context.applicationContext
         suspendCancellableCoroutine { continuation ->
             val handler = Handler(Looper.getMainLooper())
-            var timeoutRunnable: Runnable? = null
-            val runnable = Runnable {
-                val request = AdRequest.Builder().build()
-                AppOpenAd.load(
-                    appContext,
-                    AdUnitIds.APP_OPEN,
-                    request,
-                    object : AppOpenAd.AppOpenAdLoadCallback() {
-                        override fun onAdLoaded(ad: AppOpenAd) {
-                            timeoutRunnable?.let { handler.removeCallbacks(it) }
-                            val duration = SystemClock.elapsedRealtime() - startTime
-                            Log.d(TAG, "AppOpen loaded in ${duration}ms")
-                            AppOpenAdManager.setPreloadedAd(ad)
-                            if (continuation.isActive) continuation.resume(Unit) {}
-                        }
-
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            timeoutRunnable?.let { handler.removeCallbacks(it) }
-                            val duration = SystemClock.elapsedRealtime() - startTime
-                            Log.d(TAG, "AppOpen failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
-                            if (continuation.isActive) continuation.resume(Unit) {}
-                        }
+            var resumed = false
+            val loadCallback = object : AppOpenAd.AppOpenAdLoadCallback() {
+                override fun onAdLoaded(ad: AppOpenAd) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    if (!resumed) {
+                        Log.d(TAG, "AppOpen loaded in ${duration}ms")
+                    } else {
+                        Log.d(TAG, "AppOpen loaded late in ${duration}ms")
                     }
-                )
-            }
-            timeoutRunnable = Runnable {
-                if (continuation.isActive) {
-                    handler.removeCallbacks(runnable)
-                    Log.w(TAG, "AppOpen load timeout (5s)")
-                    continuation.resumeWith(Result.success(Unit))
+                    AppOpenAdManager.setPreloadedAd(ad)
+                    if (!resumed) {
+                        resumed = true
+                        if (continuation.isActive) continuation.resume(Unit) {}
+                    }
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    if (!resumed) {
+                        Log.d(TAG, "AppOpen failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                        resumed = true
+                        if (continuation.isActive) continuation.resume(Unit) {}
+                    }
                 }
             }
-            handler.postDelayed(timeoutRunnable!!, 5000L)
-            continuation.invokeOnCancellation {
-                handler.removeCallbacks(runnable)
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
+
+            val timeoutRunnable = Runnable {
+                if (!resumed) {
+                    resumed = true
+                    Log.w(TAG, "AppOpen load timeout (5s)")
+                    if (continuation.isActive) continuation.resume(Unit) {}
+                }
             }
-            val posted = handler.post(runnable)
-            if (!posted && continuation.isActive) {
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
-                continuation.resumeWith(Result.success(Unit))
+
+            handler.postDelayed(timeoutRunnable, 5000L)
+            continuation.invokeOnCancellation {
+                handler.removeCallbacks(timeoutRunnable)
+            }
+            handler.post {
+                val request = AdRequest.Builder().build()
+                AppOpenAd.load(appContext, AdUnitIds.APP_OPEN, request, loadCallback)
             }
         }
     }
@@ -159,46 +160,46 @@ object AdPreloader {
         val appContext = context.applicationContext
         suspendCancellableCoroutine { continuation ->
             val handler = Handler(Looper.getMainLooper())
-            var timeoutRunnable: Runnable? = null
-            val runnable = Runnable {
-                InterstitialAd.load(
-                    appContext,
-                    AdUnitIds.INTERSTITIAL,
-                    AdRequest.Builder().build(),
-                    object : InterstitialAdLoadCallback() {
-                        override fun onAdLoaded(loaded: InterstitialAd) {
-                            timeoutRunnable?.let { handler.removeCallbacks(it) }
-                            val duration = SystemClock.elapsedRealtime() - startTime
-                            Log.d(TAG, "Interstitial loaded in ${duration}ms")
-                            InterstitialAdManager.setPreloadedAd(loaded)
-                            if (continuation.isActive) continuation.resume(Unit) {}
-                        }
-
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            timeoutRunnable?.let { handler.removeCallbacks(it) }
-                            val duration = SystemClock.elapsedRealtime() - startTime
-                            Log.d(TAG, "Interstitial failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
-                            if (continuation.isActive) continuation.resume(Unit) {}
-                        }
+            var resumed = false
+            val loadCallback = object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(loaded: InterstitialAd) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    if (!resumed) {
+                        Log.d(TAG, "Interstitial loaded in ${duration}ms")
+                    } else {
+                        Log.d(TAG, "Interstitial loaded late in ${duration}ms")
                     }
-                )
-            }
-            timeoutRunnable = Runnable {
-                if (continuation.isActive) {
-                    handler.removeCallbacks(runnable)
-                    Log.w(TAG, "Interstitial load timeout (5s)")
-                    continuation.resumeWith(Result.success(Unit))
+                    InterstitialAdManager.setPreloadedAd(loaded)
+                    if (!resumed) {
+                        resumed = true
+                        if (continuation.isActive) continuation.resume(Unit) {}
+                    }
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    if (!resumed) {
+                        Log.d(TAG, "Interstitial failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                        resumed = true
+                        if (continuation.isActive) continuation.resume(Unit) {}
+                    }
                 }
             }
-            handler.postDelayed(timeoutRunnable!!, 5000L)
-            continuation.invokeOnCancellation {
-                handler.removeCallbacks(runnable)
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
+
+            val timeoutRunnable = Runnable {
+                if (!resumed) {
+                    resumed = true
+                    Log.w(TAG, "Interstitial load timeout (5s)")
+                    if (continuation.isActive) continuation.resume(Unit) {}
+                }
             }
-            val posted = handler.post(runnable)
-            if (!posted && continuation.isActive) {
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
-                continuation.resumeWith(Result.success(Unit))
+
+            handler.postDelayed(timeoutRunnable, 5000L)
+            continuation.invokeOnCancellation {
+                handler.removeCallbacks(timeoutRunnable)
+            }
+            handler.post {
+                InterstitialAd.load(appContext, AdUnitIds.INTERSTITIAL, AdRequest.Builder().build(), loadCallback)
             }
         }
     }
@@ -222,43 +223,47 @@ object AdPreloader {
         val appContext = context.applicationContext
         suspendCancellableCoroutine { continuation ->
             val handler = Handler(Looper.getMainLooper())
-            var timeoutRunnable: Runnable? = null
-            val runnable = Runnable {
-                val adLoader = AdLoader.Builder(appContext, unitId)
-                    .forNativeAd { ad ->
-                        timeoutRunnable?.let { handler.removeCallbacks(it) }
-                        val duration = SystemClock.elapsedRealtime() - startTime
+            var resumed = false
+            val adLoader = AdLoader.Builder(appContext, unitId)
+                .forNativeAd { ad ->
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    if (!resumed) {
                         Log.d(TAG, "Native ($unitId) loaded in ${duration}ms")
-                        returnNativeAdToCache(unitId, ad)
+                    } else {
+                        Log.d(TAG, "Native ($unitId) loaded late in ${duration}ms")
+                    }
+                    returnNativeAdToCache(unitId, ad)
+                    if (!resumed) {
+                        resumed = true
                         if (continuation.isActive) continuation.resume(Unit) {}
                     }
-                    .withAdListener(object : AdListener() {
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            timeoutRunnable?.let { handler.removeCallbacks(it) }
-                            val duration = SystemClock.elapsedRealtime() - startTime
+                }
+                .withAdListener(object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        val duration = SystemClock.elapsedRealtime() - startTime
+                        if (!resumed) {
                             Log.d(TAG, "Native ($unitId) failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                            resumed = true
                             if (continuation.isActive) continuation.resume(Unit) {}
                         }
-                    })
-                    .build()
-                adLoader.loadAd(AdRequest.Builder().build())
-            }
-            timeoutRunnable = Runnable {
-                if (continuation.isActive) {
-                    handler.removeCallbacks(runnable)
+                    }
+                })
+                .build()
+
+            val timeoutRunnable = Runnable {
+                if (!resumed) {
+                    resumed = true
                     Log.w(TAG, "Native ($unitId) load timeout (5s)")
-                    continuation.resumeWith(Result.success(Unit))
+                    if (continuation.isActive) continuation.resume(Unit) {}
                 }
             }
-            handler.postDelayed(timeoutRunnable!!, 5000L)
+
+            handler.postDelayed(timeoutRunnable, 5000L)
             continuation.invokeOnCancellation {
-                handler.removeCallbacks(runnable)
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
+                handler.removeCallbacks(timeoutRunnable)
             }
-            val posted = handler.post(runnable)
-            if (!posted && continuation.isActive) {
-                timeoutRunnable?.let { handler.removeCallbacks(it) }
-                continuation.resumeWith(Result.success(Unit))
+            handler.post {
+                adLoader.loadAd(AdRequest.Builder().build())
             }
         }
     }
