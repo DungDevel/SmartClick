@@ -1,5 +1,6 @@
 package com.example.smartclick.app.domain.voice
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -26,16 +27,47 @@ class AndroidSpeechToText @Inject constructor(
     private val _state = MutableStateFlow<SpeechState>(SpeechState.Idle)
     override val state: StateFlow<SpeechState> = _state.asStateFlow()
 
-    private val cachedIsAvailable: Boolean by lazy {
-        val available = SpeechRecognizer.isRecognitionAvailable(context)
-        if (BuildConfig.DEBUG) {
-            Log.d("VoiceDebug", "isRecognitionAvailable = $available")
-        }
-        available
+    private var cachedAvailable: Boolean? = null
+    private var lastCheckTimestamp = 0L
+    private val checkThrottleMs = 3_000L
+
+    init {
+        (context.applicationContext as? Application)?.registerActivityLifecycleCallbacks(
+            object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityResumed(activity: android.app.Activity) {
+                    if (cachedAvailable == false) {
+                        cachedAvailable = null
+                    }
+                }
+                override fun onActivityPaused(activity: android.app.Activity) {}
+                override fun onActivityStarted(activity: android.app.Activity) {}
+                override fun onActivityDestroyed(activity: android.app.Activity) {}
+                override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: Bundle) {}
+                override fun onActivityStopped(activity: android.app.Activity) {}
+                override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: Bundle?) {}
+            }
+        )
     }
 
     override val isAvailable: Boolean
-        get() = cachedIsAvailable
+        get() {
+            if (cachedAvailable == true) return true
+            val now = System.currentTimeMillis()
+            if (cachedAvailable == false && (now - lastCheckTimestamp < checkThrottleMs)) {
+                return false
+            }
+            lastCheckTimestamp = now
+            val available = SpeechRecognizer.isRecognitionAvailable(context)
+            if (BuildConfig.DEBUG) {
+                Log.d("VoiceDebug", "isRecognitionAvailable = $available")
+            }
+            if (available) {
+                cachedAvailable = true
+            } else {
+                cachedAvailable = false
+            }
+            return available
+        }
 
     private var recognizer: SpeechRecognizer? = null
     private var sessionId = 0L
