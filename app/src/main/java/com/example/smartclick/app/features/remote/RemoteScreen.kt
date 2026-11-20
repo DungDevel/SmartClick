@@ -33,6 +33,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.Manifest
+import android.os.SystemClock
+import android.util.Log
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.example.smartclick.R
@@ -58,9 +65,6 @@ import com.example.smartclick.app.core.ui.components.ProBadge
 import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.InterstitialPlacement
 import com.example.smartclick.app.ads.findActivity
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdRequest
 import com.example.smartclick.app.ads.AdUnitIds
 import com.example.smartclick.app.ads.AdGuard
 import androidx.compose.ui.viewinterop.AndroidView
@@ -117,6 +121,18 @@ fun RemoteScreen(
         AdView(context).apply {
             setAdSize(AdSize.BANNER)
             adUnitId = AdUnitIds.BANNER
+            val startTime = SystemClock.elapsedRealtime()
+            Log.d("AdsDebug", "Remote Banner load started")
+            adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    Log.d("AdsDebug", "Remote Banner loaded in ${duration}ms")
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    Log.d("AdsDebug", "Remote Banner failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                }
+            }
         }
     }
 

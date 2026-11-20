@@ -3,7 +3,11 @@ package com.example.smartclick.app.ads
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.text.format.DateFormat
+import android.util.Log
 import com.example.smartclick.BuildConfig
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
@@ -18,6 +22,7 @@ import java.util.Calendar
 
 @OptIn(ExperimentalCoroutinesApi::class)
 object AppOpenAdManager {
+    private const val TAG = "AdsDebug"
     private val AD_UNIT_ID = AdUnitIds.APP_OPEN
     private val MIN_BACKGROUND_MS = if (BuildConfig.DEBUG) 10 * 1000L else 5 * 60 * 1000L
 
@@ -125,26 +130,41 @@ object AppOpenAdManager {
     }
 
     fun load(context: android.content.Context) {
-        if (isLoading || isAdAvailable()) return
-        isLoading = true
-        val request = AdRequest.Builder().build()
-        AppOpenAd.load(
-            context.applicationContext,
-            AD_UNIT_ID,
-            request,
-            object : AppOpenAd.AppOpenAdLoadCallback() {
-                override fun onAdLoaded(ad: AppOpenAd) {
-                    appOpenAd = ad
-                    isLoading = false
-                    loadTime = System.currentTimeMillis()
-                }
+        val appContext = context.applicationContext
+        val runLoad = {
+            if (!isLoading && !isAdAvailable()) {
+                isLoading = true
+                Log.d(TAG, "AppOpen load started (Manager)")
+                val startTime = SystemClock.elapsedRealtime()
+                val request = AdRequest.Builder().build()
+                AppOpenAd.load(
+                    appContext,
+                    AD_UNIT_ID,
+                    request,
+                    object : AppOpenAd.AppOpenAdLoadCallback() {
+                        override fun onAdLoaded(ad: AppOpenAd) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "AppOpen loaded in ${duration}ms (Manager)")
+                            appOpenAd = ad
+                            isLoading = false
+                            loadTime = System.currentTimeMillis()
+                        }
 
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    appOpenAd = null
-                    isLoading = false
-                }
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "AppOpen failed to load after ${duration}ms: code=${error.code}, msg=${error.message} (Manager)")
+                            appOpenAd = null
+                            isLoading = false
+                        }
+                    }
+                )
             }
-        )
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runLoad()
+        } else {
+            Handler(Looper.getMainLooper()).post(runLoad)
+        }
     }
 
     private fun isAdAvailable(): Boolean {
@@ -164,24 +184,28 @@ object AppOpenAdManager {
 
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
+                Log.d(TAG, "AppOpen dismissed")
                 isShowing = false
                 appOpenAd = null
                 _isOverlayVisible.value = false
                 load(activity)
             }
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                Log.d(TAG, "AppOpen failed to show: code=${error.code}, msg=${error.message}")
                 isShowing = false
                 appOpenAd = null
                 _isOverlayVisible.value = false
                 load(activity)
             }
             override fun onAdShowedFullScreenContent() {
+                Log.d(TAG, "AppOpen showed")
                 isShowing = true
                 InterstitialAdManager.recordShown()
                 _isOverlayVisible.value = false
             }
         }
         isShowing = true
+        Log.d(TAG, "AppOpen show started")
         ad.show(activity)
     }
 

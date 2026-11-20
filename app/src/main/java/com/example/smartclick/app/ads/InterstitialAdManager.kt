@@ -3,6 +3,8 @@ package com.example.smartclick.app.ads
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.google.android.gms.ads.AdError
@@ -15,7 +17,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 enum class InterstitialPlacement { CAST_STOP, VOICE_RESULT, DISCONNECT }
 
 object InterstitialAdManager {
-    private const val TAG = "InterstitialAd"
+    private const val TAG = "AdsDebug"
 
     private const val CAST_COOLDOWN_MS = 10 * 60 * 1000L  // 1 lần / 10 phút
     private const val VOICE_EVERY_N = 5                    // 1 lần / 5 phiên voice
@@ -39,25 +41,39 @@ object InterstitialAdManager {
 
     /** Gọi trên luồng chính. An toàn khi gọi nhiều lần. */
     fun load(context: Context) {
-        if (ad != null || loading) return
-        loading = true
-        InterstitialAd.load(
-            context.applicationContext,
-            AdUnitIds.INTERSTITIAL,
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(loaded: InterstitialAd) {
-                    ad = loaded
-                    loading = false
-                }
+        val appContext = context.applicationContext
+        val runLoad = {
+            if (ad == null && !loading) {
+                loading = true
+                Log.d(TAG, "Interstitial load started")
+                val startTime = SystemClock.elapsedRealtime()
+                InterstitialAd.load(
+                    appContext,
+                    AdUnitIds.INTERSTITIAL,
+                    AdRequest.Builder().build(),
+                    object : InterstitialAdLoadCallback() {
+                        override fun onAdLoaded(loaded: InterstitialAd) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "Interstitial loaded in ${duration}ms")
+                            ad = loaded
+                            loading = false
+                        }
 
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.d(TAG, "Load failed: ${error.message}")
-                    ad = null
-                    loading = false
-                }
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "Interstitial failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                            ad = null
+                            loading = false
+                        }
+                    }
+                )
             }
-        )
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runLoad()
+        } else {
+            Handler(Looper.getMainLooper()).post(runLoad)
+        }
     }
 
     /**
@@ -88,6 +104,7 @@ object InterstitialAdManager {
 
         interstitial.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
+                Log.d(TAG, "Interstitial dismissed")
                 isShowing = false
                 load(activity)
                 if (placement == InterstitialPlacement.VOICE_RESULT) {
@@ -98,16 +115,22 @@ object InterstitialAdManager {
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                Log.d(TAG, "Show failed: ${error.message}")
+                Log.d(TAG, "Interstitial failed to show: code=${error.code}, msg=${error.message}")
                 isShowing = false
                 load(activity)
                 onFinished()
             }
+
+            override fun onAdShowedFullScreenContent() {
+                Log.d(TAG, "Interstitial showed")
+                isShowing = true
+                recordShown()
+            }
         }
         markShown(placement)
         isShowing = true
-        recordShown()
         ad = null
+        Log.d(TAG, "Interstitial show started")
         interstitial.show(activity)
     }
 

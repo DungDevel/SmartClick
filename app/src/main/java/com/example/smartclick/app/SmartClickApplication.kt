@@ -1,6 +1,7 @@
 package com.example.smartclick.app
 
 import android.app.Application
+import android.util.Log
 import dagger.hilt.android.HiltAndroidApp
 import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,9 @@ class SmartClickApplication : Application() {
         AppOpenAdManager.init(this, entryPoint.subscriptionRepository, entryPoint.settingsRepository)
 
         CoroutineScope(Dispatchers.IO).launch {
-            MobileAds.initialize(this@SmartClickApplication) {
+            Log.d("AdsDebug", "MobileAds initialize started")
+            MobileAds.initialize(this@SmartClickApplication) { status ->
+                Log.d("AdsDebug", "MobileAds initialized: adapter status count = ${status.adapterStatusMap.size}")
                 Handler(Looper.getMainLooper()).post {
                     InterstitialAdManager.load(this@SmartClickApplication)
                     AppOpenAdManager.load(this@SmartClickApplication)

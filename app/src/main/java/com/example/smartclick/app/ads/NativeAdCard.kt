@@ -1,5 +1,9 @@
 package com.example.smartclick.app.ads
 
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -18,6 +22,8 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import kotlinx.coroutines.delay
+
+private const val TAG = "AdsDebug"
 
 @Composable
 fun NativeAdCard(
@@ -50,22 +56,37 @@ fun NativeAdCard(
     DisposableEffect(unitId) {
         val cached = AdPreloader.getCachedNativeAd(unitId)
         if (cached != null) {
+            Log.d(TAG, "Native ($unitId) loaded from cache (Card)")
             nativeAd = cached
             loadFailed = false
         } else {
-            val adLoader = AdLoader.Builder(context, unitId)
-                .forNativeAd { ad ->
-                    nativeAd?.let { AdPreloader.returnNativeAdToCache(unitId, it) }
-                    nativeAd = ad
-                    loadFailed = false
-                }
-                .withAdListener(object : AdListener() {
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        loadFailed = true
+            Log.d(TAG, "Native ($unitId) load started (Card)")
+            val startTime = SystemClock.elapsedRealtime()
+            val appContext = context.applicationContext
+            val runLoad = {
+                val adLoader = AdLoader.Builder(appContext, unitId)
+                    .forNativeAd { ad ->
+                        val duration = SystemClock.elapsedRealtime() - startTime
+                        Log.d(TAG, "Native ($unitId) loaded in ${duration}ms (Card)")
+                        nativeAd?.let { AdPreloader.returnNativeAdToCache(unitId, it) }
+                        nativeAd = ad
+                        loadFailed = false
                     }
-                })
-                .build()
-            adLoader.loadAd(AdRequest.Builder().build())
+                    .withAdListener(object : AdListener() {
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "Native ($unitId) failed to load after ${duration}ms: code=${error.code}, msg=${error.message} (Card)")
+                            loadFailed = true
+                        }
+                    })
+                    .build()
+                adLoader.loadAd(AdRequest.Builder().build())
+            }
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                runLoad()
+            } else {
+                Handler(Looper.getMainLooper()).post(runLoad)
+            }
         }
 
         onDispose {
