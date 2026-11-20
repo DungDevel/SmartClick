@@ -1,6 +1,8 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Retour</string>
     <string name="selected_state_description">Sélectionné</string>
     <string name="go">Aller</string>

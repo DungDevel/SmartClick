@@ -1,6 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Geri</string>
     <string name="selected_state_description">Seçildi</string>
     <string name="go">Git</string>
@@ -300,3 +302,4 @@
     <string name="language_chinese_simplified">简体中文</string>
     <string name="cast_slideshow_count">▶ Slayt gösterisi (%1$d)</string>
 </resources>
+

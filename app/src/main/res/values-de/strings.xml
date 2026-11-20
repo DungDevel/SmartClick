@@ -1,6 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Zurück</string>
     <string name="selected_state_description">Ausgewählt</string>
     <string name="go">Los</string>
@@ -282,3 +284,4 @@
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ Diashow (%1$d)</string>
 </resources>
+

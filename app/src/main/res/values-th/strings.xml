@@ -1,6 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">ย้อนกลับ</string>
     <string name="selected_state_description">เลือกแล้ว</string>
     <string name="go">ไป</string>
@@ -300,3 +302,4 @@
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ สไลด์โชว์ (%1$d)</string>
 </resources>
+
