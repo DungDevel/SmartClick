@@ -319,4 +319,7 @@ một cách dễ dàng</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ Trình chiếu (%1$d)</string>
+    <string name="voice_permission_dialog_title">Yêu cầu quyền Micro</string>
+    <string name="voice_permission_dialog_message">SmartClick cần quyền truy cập micro để sử dụng tính năng điều khiển bằng giọng nói. Vui lòng cấp quyền micro trong Cài đặt ứng dụng.</string>
+    <string name="open_settings">Mở Cài đặt</string>
 </resources>

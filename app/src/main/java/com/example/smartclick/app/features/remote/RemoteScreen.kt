@@ -99,6 +99,7 @@ fun RemoteScreen(
 
     var showPowerOffDialog by remember { mutableStateOf(false) }
     var showVoiceSheet by remember { mutableStateOf(false) }
+    var showPermissionDialog by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
 
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
@@ -164,8 +165,32 @@ fun RemoteScreen(
         } else {
             viewModel.cancelDictationSession()
             showVoiceSheet = false
-            android.widget.Toast.makeText(context, context.getString(R.string.voice_error_permission_denied), android.widget.Toast.LENGTH_SHORT).show()
+            showPermissionDialog = true
         }
+    }
+
+    if (showPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermissionDialog = false },
+            title = { Text(stringResource(R.string.voice_permission_dialog_title)) },
+            text = { Text(stringResource(R.string.voice_permission_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPermissionDialog = false
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }) {
+                    Text(stringResource(R.string.open_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 
     DisposableEffect(viewModel) {
@@ -761,6 +786,7 @@ fun RemoteScreen(
                                 onFinished = {
                                     showVoiceSheet = false
                                     context.findActivity()?.let { activity ->
+                                        InterstitialAdManager.recordSuccessfulVoiceSession()
                                         InterstitialAdManager.showIfEligible(
                                             activity = activity,
                                             placement = InterstitialPlacement.VOICE_RESULT,

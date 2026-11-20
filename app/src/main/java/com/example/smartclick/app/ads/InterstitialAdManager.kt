@@ -33,6 +33,14 @@ object InterstitialAdManager {
     private var voicePendingAd = false
     private var disconnectShown = false   // 1 lần / phiên sử dụng (đến khi app bị tắt hẳn)
 
+    internal var testVoiceCount: Int
+        get() = voiceCount
+        set(value) { voiceCount = value }
+
+    internal var testVoicePendingAd: Boolean
+        get() = voicePendingAd
+        set(value) { voicePendingAd = value }
+
     fun hasAd(): Boolean = ad != null
 
     fun setPreloadedAd(loaded: InterstitialAd) {
@@ -77,6 +85,13 @@ object InterstitialAdManager {
         }
     }
 
+    fun recordSuccessfulVoiceSession() {
+        voiceCount++
+        if (voiceCount % VOICE_EVERY_N == 0) {
+            voicePendingAd = true
+        }
+    }
+
     /**
      * Hiện quảng cáo nếu đủ điều kiện. Luôn gọi onFinished đúng một lần
      * (dù có hiện hay không) để nơi gọi làm tiếp việc của mình.
@@ -90,13 +105,6 @@ object InterstitialAdManager {
     ) {
         if (isPremium || isShowing) { onFinished(); return }
         if (AdGuard.shouldSuppress(lastPairedAt)) { onFinished(); return }
-
-        if (placement == InterstitialPlacement.VOICE_RESULT) {
-            voiceCount++
-            if (voiceCount % VOICE_EVERY_N == 0) {
-                voicePendingAd = true
-            }
-        }
 
         val eligible = isEligible(placement)
         val interstitial = ad
