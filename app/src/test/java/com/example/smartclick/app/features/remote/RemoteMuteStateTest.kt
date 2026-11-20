@@ -12,6 +12,7 @@ import com.example.smartclick.app.domain.model.SubscriptionPlan
 import com.example.smartclick.app.domain.model.ThemeMode
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.policy.FeatureGate
+import com.example.smartclick.app.data.fake.FakeSettingsRepository
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import com.example.smartclick.app.domain.usecase.ProcessVoiceCommandUseCase
@@ -152,22 +153,6 @@ class RemoteMuteStateTest {
 
     @Test
     fun `mute state persists and loads via fake ISettingsRepository per deviceId`() = runTest {
-        class FakeSettingsRepository : ISettingsRepository {
-            val muteMap = mutableMapOf<String, Int>()
-            override val settings: Flow<AppSettings> = MutableStateFlow(AppSettings(ThemeMode.SYSTEM, true, null, true, "DPAD"))
-            override suspend fun setThemeMode(mode: ThemeMode) {}
-            override suspend fun setHapticEnabled(enabled: Boolean) {}
-            override suspend fun setLanguageTag(tag: String?) {}
-            override suspend fun setOnboardingCompleted(done: Boolean) {}
-            override suspend fun setRemoteMode(mode: String) {}
-            override suspend fun setMuteState(deviceId: String, state: Int) {
-                muteMap[deviceId] = state
-            }
-            override suspend fun getMuteState(deviceId: String): Int? {
-                return muteMap[deviceId]
-            }
-        }
-
         val fakeSettings = FakeSettingsRepository()
         fakeSettings.setMuteState("tv-1", 1) // muted
 
