@@ -39,6 +39,11 @@ object AppOpenAdManager {
     private var currentActivity: Activity? = null
 
     var isInOnboardingOrPairing: Boolean = true
+    var debugSkipLimits: Boolean = false
+
+    fun resetDebugState() {
+        debugSkipLimits = false
+    }
 
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
@@ -222,16 +227,19 @@ object AppOpenAdManager {
     ): Boolean {
         val premium = withTimeoutOrNull(1000L) { subscriptionRepository.isPremium.first() } ?: cachedIsPremium
         if (premium) return false
-        if (AdGuard.shouldSuppress(cachedLastPairedAt)) return false
-        if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
+        if (!debugSkipLimits || !BuildConfig.DEBUG) {
+            if (AdGuard.shouldSuppress(cachedLastPairedAt)) return false
+            if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
+        }
 
         val settings = withTimeoutOrNull(1000L) { settingsRepository.settings.first() }
         val exitTime = settings?.lastExitAt ?: cachedLastExitAt
-        if (exitTime <= 0L) return false
-
-        val now = System.currentTimeMillis()
-        val bgDuration = now - exitTime
-        if (bgDuration < 0L || bgDuration < MIN_BACKGROUND_MS) return false
+        if (!debugSkipLimits || !BuildConfig.DEBUG) {
+            if (exitTime <= 0L) return false
+            val now = System.currentTimeMillis()
+            val bgDuration = now - exitTime
+            if (bgDuration < 0L || bgDuration < MIN_BACKGROUND_MS) return false
+        }
 
         // Final decision reached: clear lastExitAt now before waiting/showing
         settingsRepository.setLastExitAt(0L)
@@ -285,9 +293,11 @@ object AppOpenAdManager {
         val todayStr = DateFormat.format("yyyyMMdd", Calendar.getInstance()).toString()
 
         if (premium) return false
-        if (AdGuard.shouldSuppress(lastPaired)) return false
-        if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
-        if (lastScanningDate == todayStr) return false
+        if (!debugSkipLimits || !BuildConfig.DEBUG) {
+            if (AdGuard.shouldSuppress(lastPaired)) return false
+            if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
+            if (lastScanningDate == todayStr) return false
+        }
 
         val ad = appOpenAd
         if (ad == null || !isAdAvailable()) {

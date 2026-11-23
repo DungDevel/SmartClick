@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import com.example.smartclick.BuildConfig
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -32,6 +33,17 @@ object InterstitialAdManager {
     private var voiceCount = 0
     private var voicePendingAd = false
     private var disconnectShown = false   // 1 lần / phiên sử dụng (đến khi app bị tắt hẳn)
+
+    var debugSkipLimits: Boolean = false
+
+    fun resetDebugState() {
+        debugSkipLimits = false
+        voiceCount = 0
+        voicePendingAd = false
+        disconnectShown = false
+        lastShownAt = null
+        lastCastShownAt = null
+    }
 
     internal var testVoiceCount: Int
         get() = voiceCount
@@ -104,7 +116,9 @@ object InterstitialAdManager {
         onFinished: () -> Unit = {}
     ) {
         if (isPremium || isShowing) { onFinished(); return }
-        if (AdGuard.shouldSuppress(lastPairedAt)) { onFinished(); return }
+        if (!debugSkipLimits || !BuildConfig.DEBUG) {
+            if (AdGuard.shouldSuppress(lastPairedAt)) { onFinished(); return }
+        }
 
         val eligible = isEligible(placement)
         val interstitial = ad
@@ -148,6 +162,7 @@ object InterstitialAdManager {
     }
 
     private fun isEligible(placement: InterstitialPlacement): Boolean {
+        if (debugSkipLimits && BuildConfig.DEBUG) return true
         val now = SystemClock.elapsedRealtime()
         lastShownAt?.let { if (now - it < GLOBAL_GAP_MS) return false }
 
