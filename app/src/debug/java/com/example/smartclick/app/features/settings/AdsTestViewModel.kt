@@ -136,7 +136,7 @@ class AdsTestViewModel @Inject constructor(
     }
 
     fun testAppOpenScanningNotFound() {
-        val msg = "App Open (Scanning not found): Không tìm thấy TV -> App Open không hiển thị (Đúng thiết kế)."
+        val msg = "Scanning (NotFound): Trạng thái không tìm thấy TV -> Gọi luồng không tìm thấy (onFail) -> App Open KHÔNG được kích hoạt / hiển thị (Đúng thiết kế)."
         Log.d("AdsDebug", msg)
         _uiState.update { it.copy(lastActionResult = msg) }
     }
@@ -261,8 +261,7 @@ class AdsTestViewModel @Inject constructor(
             AppOpenAdManager.resetDebugState()
             settingsRepository.setLastScanningAppOpenDate("")
             settingsRepository.setLastExitAt(0L)
-            settingsRepository.setLastPairedAt(0L)
-            val msg = "Đã reset toàn bộ trạng thái quảng cáo và bộ đếm (debug)."
+            val msg = "Đã reset toàn bộ trạng thái quảng cáo và bộ đếm (debug) (giữ nguyên lastPairedAt cho chức năng ghép nối)."
             Log.d("AdsDebug", msg)
             _uiState.update { it.copy(lastActionResult = msg, skipLimits = false) }
         }

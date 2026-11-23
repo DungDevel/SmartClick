@@ -38,7 +38,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.domain.model.ThemeMode
 import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
-import com.example.smartclick.BuildConfig
 
 @Composable
 fun SettingsMainScreen(
@@ -168,15 +167,7 @@ fun SettingsMainScreen(
                 sub = if (settings?.hapticEnabled == true) stringResource(R.string.on_text) else stringResource(R.string.off_text),
                 onClick = { onNavigate("haptic") }
             )
-            if (BuildConfig.DEBUG) {
-                HorizontalDivider(color = colors.bord, modifier = Modifier.padding(start = 64.dp))
-                SettingsRowItem(
-                    icon = rememberVectorPainter(Icons.Rounded.Settings),
-                    label = stringResource(R.string.ads_test_debug_title),
-                    sub = "Kiểm thử App Open & Interstitial (Debug)",
-                    onClick = { onNavigate("ads_test") }
-                )
-            }
+            DebugAdsTestRow(onNavigate = onNavigate)
         }
 
         if (!isPremium) {

@@ -7,7 +7,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.smartclick.app.features.onboarding.LanguageScreen
-import com.example.smartclick.BuildConfig
 
 @Composable
 fun SettingsScreen() {
@@ -51,10 +50,8 @@ fun SettingsScreen() {
         composable("premium") {
             UpdateToPremiumScreen(onBack = { navController.popBackStack() })
         }
-        if (BuildConfig.DEBUG) {
-            composable("ads_test") {
-                AdsTestScreen(onBack = { navController.popBackStack() })
-            }
+        composable("ads_test") {
+            DebugAdsTestNavGraph(onBack = { navController.popBackStack() })
         }
     }
 }
