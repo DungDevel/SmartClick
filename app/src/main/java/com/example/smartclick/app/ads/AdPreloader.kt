@@ -63,6 +63,13 @@ object AdPreloader {
         return null
     }
 
+    fun hasNativeAd(unitId: String): Boolean {
+        val list = nativeCache[unitId] ?: return false
+        synchronized(list) {
+            return list.any { !it.isExpired }
+        }
+    }
+
     fun returnNativeAdToCache(unitId: String, ad: NativeAd) {
         val max = if (unitId == AdUnitIds.NATIVE_APPS) NATIVE_APPS_MAX else NATIVE_CAST_MAX
         val list = nativeCache.getOrPut(unitId) { mutableListOf() }

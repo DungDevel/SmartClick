@@ -1,32 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ads_test_debug_title">Ads test (debug)</string>
-    <string name="ads_test_screen_title">Bảng Kiểm Thử Quảng Cáo (Debug)</string>
-    <string name="ads_test_current_status">Trạng thái hiện tại</string>
-    <string name="ads_test_is_premium">Is Premium</string>
-    <string name="ads_test_app_open_ready">App Open Ad Ready</string>
-    <string name="ads_test_interstitial_ready">Interstitial Ad Ready</string>
-    <string name="ads_test_voice_count">Voice Session Count</string>
-    <string name="ads_test_last_paired">Last Paired At</string>
-    <string name="ads_test_last_scanning">Last Scanning Date</string>
-    <string name="ads_test_last_exit">Last Exit At</string>
-    <string name="ads_test_skip_limits">Bỏ qua giới hạn (Skip limits)</string>
-    <string name="ads_test_skip_desc">Bỏ qua cooldown/daily cap/AdGuard/số phiên (không bỏ qua Premium)</string>
-    <string name="ads_test_result_title">Kết quả / Lý do gần nhất (Log AdsDebug):</string>
-    <string name="ads_test_actions_title">Các nút kiểm thử</string>
-    <string name="ads_test_btn_scanning_found">App Open sau Scanning (tìm thấy TV)</string>
-    <string name="ads_test_btn_scanning_not_found">App Open sau Scanning (không tìm thấy TV)</string>
-    <string name="ads_test_btn_cast_stop">Interstitial: Cast stop</string>
-    <string name="ads_test_btn_voice_session">+1 phiên Voice</string>
-    <string name="ads_test_btn_voice_result">Interstitial: Voice result</string>
-    <string name="ads_test_btn_disconnect">Interstitial: Disconnect / đổi thiết bị</string>
-    <string name="ads_test_btn_cold_start">App Open khi quay lại app (Cold Start Reopen)</string>
-    <string name="ads_test_btn_reset">Reset bộ đếm quảng cáo (debug)</string>
-    <string name="ads_test_btn_reload_ads">Tải lại quảng cáo ngay</string>
-    <string name="ads_test_btn_sim_exit_15s">Giả lập đã rời app 15s</string>
-    <string name="ads_test_status_loaded">Đã tải</string>
-    <string name="ads_test_status_loading">Đang tải</string>
-    <string name="ads_test_status_none">Chưa có</string>
-    <string name="ads_test_not_available">Chưa có</string>
-    <string name="ads_test_initial_result">Chưa có hành động nào được kiểm thử.</string>
+    <string name="ads_test_debug_title" translatable="false">Ads test (debug)</string>
+    <string name="ads_test_screen_title" translatable="false">Bảng Kiểm Thử Quảng Cáo (Debug)</string>
+    <string name="ads_test_current_status" translatable="false">Trạng thái hiện tại</string>
+    <string name="ads_test_is_premium" translatable="false">Is Premium</string>
+    <string name="ads_test_app_open_ready" translatable="false">App Open Ad Ready</string>
+    <string name="ads_test_interstitial_ready" translatable="false">Interstitial Ad Ready</string>
+    <string name="ads_test_voice_count" translatable="false">Voice Session Count</string>
+    <string name="ads_test_last_paired" translatable="false">Last Paired At</string>
+    <string name="ads_test_last_scanning" translatable="false">Last Scanning Date</string>
+    <string name="ads_test_last_exit" translatable="false">Last Exit At</string>
+    <string name="ads_test_skip_limits" translatable="false">Bỏ qua giới hạn (Skip limits)</string>
+    <string name="ads_test_skip_desc" translatable="false">Bỏ qua cooldown/daily cap/AdGuard/số phiên (không bỏ qua Premium)</string>
+    <string name="ads_test_result_title" translatable="false">Kết quả / Lý do gần nhất (Log AdsDebug):</string>
+    <string name="ads_test_actions_title" translatable="false">Các nút kiểm thử</string>
+    <string name="ads_test_btn_scanning_found" translatable="false">App Open sau Scanning (tìm thấy TV)</string>
+    <string name="ads_test_btn_scanning_not_found" translatable="false">App Open sau Scanning (không tìm thấy TV)</string>
+    <string name="ads_test_btn_cast_stop" translatable="false">Interstitial: Cast stop</string>
+    <string name="ads_test_btn_voice_session" translatable="false">+1 phiên Voice</string>
+    <string name="ads_test_btn_voice_result" translatable="false">Interstitial: Voice result</string>
+    <string name="ads_test_btn_disconnect" translatable="false">Interstitial: Disconnect / đổi thiết bị</string>
+    <string name="ads_test_btn_cold_start" translatable="false">App Open khi quay lại app (Cold Start Reopen)</string>
+    <string name="ads_test_btn_reset" translatable="false">Reset bộ đếm quảng cáo (debug)</string>
+    <string name="ads_test_btn_reload_ads" translatable="false">Tải lại quảng cáo ngay</string>
+    <string name="ads_test_btn_sim_exit_15s" translatable="false">Giả lập đã rời app 15s</string>
+    <string name="ads_test_status_loaded" translatable="false">Đã tải</string>
+    <string name="ads_test_status_loading" translatable="false">Đang tải</string>
+    <string name="ads_test_status_none" translatable="false">Chưa có</string>
+    <string name="ads_test_not_available" translatable="false">Chưa có</string>
+    <string name="ads_test_initial_result" translatable="false">Chưa có hành động nào được kiểm thử.</string>
+    <string name="ads_test_native_preview_section" translatable="false">Xem trước Native Ads (Channels &amp; Cast)</string>
+    <string name="ads_test_btn_reload_native" translatable="false">Tải lại Native ngay</string>
+    <string name="ads_test_app_count_label" translatable="false">Số lượng app Channels giả lập:</string>
+    <string name="ads_test_channels_preview_title" translatable="false">Xem trước Channels (Your TV Apps)</string>
+    <string name="ads_test_cast_preview_title" translatable="false">Xem trước Cast &amp; Pinned Ad</string>
+    <string name="ads_test_native_apps_ready" translatable="false">Native Apps Ready</string>
+    <string name="ads_test_native_cast_ready" translatable="false">Native Cast Ready</string>
+    <string name="ads_test_cast_preview_desc" translatable="false">Giả lập lưới Cast &amp; Pinned Ad</string>
 </resources>

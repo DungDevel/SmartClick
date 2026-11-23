@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.smartclick.BuildConfig
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.google.android.gms.ads.*
@@ -32,7 +33,14 @@ fun NativeAdCard(
     isCasting: Boolean,
     lastPairedAt: Long
 ) {
-    if (isPremium || isCasting) return
+    if (isPremium) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
+        return
+    }
+    if (isCasting) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Casting active") }
+        return
+    }
 
     var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(lastPairedAt) {
@@ -43,11 +51,16 @@ fun NativeAdCard(
         }
     }
 
-    val shouldSuppress = remember(lastPairedAt, clockTrigger) {
-        AdGuard.shouldSuppress(lastPairedAt)
+    val skipLimits = AppOpenAdManager.debugSkipLimits
+    val shouldSuppress = remember(lastPairedAt, clockTrigger, skipLimits) {
+        if (BuildConfig.DEBUG && skipLimits) false
+        else AdGuard.shouldSuppress(lastPairedAt)
     }
 
-    if (shouldSuppress) return
+    if (shouldSuppress) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: AdGuard grace period") }
+        return
+    }
 
     val context = LocalContext.current
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
@@ -97,7 +110,17 @@ fun NativeAdCard(
         }
     }
 
-    val currentAd = nativeAd ?: return
+    val currentAd = nativeAd
+    if (currentAd == null) {
+        LaunchedEffect(unitId, loadFailed) {
+            if (loadFailed) {
+                Log.d(TAG, "Native ($unitId) hidden: load failed")
+            } else {
+                Log.d(TAG, "Native ($unitId) hidden: ad not loaded (cache/load pending)")
+            }
+        }
+        return
+    }
     val colors = SmartClickThemeTokens.colors
     val adLabel = stringResource(R.string.ad_label)
 

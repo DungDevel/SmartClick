@@ -5,9 +5,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartclick.BuildConfig
+import com.example.smartclick.app.ads.AdPreloader
+import com.example.smartclick.app.ads.AdUnitIds
 import com.example.smartclick.app.ads.AppOpenAdManager
 import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.domain.model.AppLaunchConfig
+import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,6 +25,9 @@ data class AdsTestUiState(
     val isPremium: Boolean = false,
     val appOpenReady: Boolean = false,
     val interstitialReady: Boolean = false,
+    val nativeAppsReady: Boolean = false,
+    val nativeCastReady: Boolean = false,
+    val previewAppCount: Int = 9,
     val voiceCount: Int = 0,
     val voicePendingAd: Boolean = false,
     val disconnectShown: Boolean = false,
@@ -63,6 +70,8 @@ class AdsTestViewModel @Inject constructor(
                     it.copy(
                         appOpenReady = AppOpenAdManager.hasAd(),
                         interstitialReady = InterstitialAdManager.hasAd(),
+                        nativeAppsReady = AdPreloader.hasNativeAd(AdUnitIds.NATIVE_APPS),
+                        nativeCastReady = AdPreloader.hasNativeAd(AdUnitIds.NATIVE_CAST),
                         voiceCount = InterstitialAdManager.testVoiceCount,
                         voicePendingAd = InterstitialAdManager.testVoicePendingAd,
                         skipLimits = AppOpenAdManager.debugSkipLimits
@@ -192,6 +201,26 @@ class AdsTestViewModel @Inject constructor(
         }
         Log.d("AdsDebug", msg)
         _uiState.update { it.copy(lastActionResult = msg) }
+    }
+
+    fun reloadNativeAds(context: android.content.Context) {
+        AdPreloader.tryRetryMissingAds(context, force = true)
+        val msg = "Đã yêu cầu tải lại Native Ads ngay."
+        Log.d("AdsDebug", msg)
+        _uiState.update { it.copy(lastActionResult = msg) }
+    }
+
+    fun setPreviewAppCount(count: Int) {
+        _uiState.update { it.copy(previewAppCount = count) }
+    }
+
+    fun getPreviewAppsState(): InstalledChannelsState {
+        val count = _uiState.value.previewAppCount
+        if (count == 0) return InstalledChannelsState.Empty
+        val list = (1..count).map { i ->
+            AppLaunchConfig(appId = "${(i % 6) + 1}", appName = "App $i", packageName = "com.app.$i")
+        }
+        return InstalledChannelsState.Success(list)
     }
 
     fun simulateExit15s() {
