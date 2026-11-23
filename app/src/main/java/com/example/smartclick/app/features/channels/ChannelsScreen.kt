@@ -68,11 +68,20 @@ private fun getChannelIconStyle(channelId: String): Pair<Color, Color> {
 }
 
 
+fun shouldShowNativeAfterRow(rowIndex: Int, totalRows: Int, appCount: Int): Boolean {
+    val rowNum = rowIndex + 1
+    val isMultipleOf3 = rowNum % 3 == 0 && (rowNum / 3 <= 3)
+    val isLastRow = rowIndex == totalRows - 1
+    val showExtraCard = appCount > 0 && appCount < 9
+    return isMultipleOf3 || (isLastRow && showExtraCard)
+}
+
 @Composable
 fun YourTvAppsSection(
     appsState: InstalledChannelsState,
     isPremium: Boolean,
     lastPairedAt: Long,
+    launchSucceeded: Boolean? = null,
     onLaunchApp: (String) -> Unit,
     onRetry: () -> Unit
 ) {
@@ -93,7 +102,7 @@ fun YourTvAppsSection(
             is InstalledChannelsState.Success -> {
                 val chunkedRows = appsState.apps.chunked(3)
                 val totalRows = chunkedRows.size
-                val showExtraCard = appsState.apps.size < 9 || (appsState.apps.size % 9 != 0)
+                val appCount = appsState.apps.size
 
                 chunkedRows.forEachIndexed { rowIndex, rowApps ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -118,12 +127,7 @@ fun YourTvAppsSection(
                         if (rowApps.size < 3) repeat(3 - rowApps.size) { Spacer(Modifier.weight(1f)) }
                     }
 
-                    val rowNum = rowIndex + 1
-                    val isMultipleOf3 = rowNum % 3 == 0
-                    val isLastRow = rowIndex == totalRows - 1
-                    val shouldShowAd = (isMultipleOf3 || (isLastRow && showExtraCard)) && (rowNum / 3 <= 3)
-
-                    if (shouldShowAd) {
+                    if (shouldShowNativeAfterRow(rowIndex, totalRows, appCount)) {
                         Box(modifier = Modifier.padding(bottom = 8.dp)) {
                             com.example.smartclick.app.ads.NativeAdCard(
                                 unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
@@ -148,6 +152,16 @@ fun YourTvAppsSection(
                 Text(stringResource(message), color = colors.tx2)
                 Button(onClick = onRetry) { Text(stringResource(R.string.channels_apps_retry)) }
             }
+        }
+        launchSucceeded?.let { succeeded ->
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(
+                    if (succeeded) R.string.channels_app_launch_success
+                    else R.string.channels_app_launch_failed
+                ),
+                color = colors.tx2
+            )
         }
     }
 }
@@ -218,20 +232,10 @@ fun ChannelsScreen(
                 appsState = uiState.appsState,
                 isPremium = isPremium,
                 lastPairedAt = lastPairedAt,
+                launchSucceeded = uiState.launchSucceeded,
                 onLaunchApp = { viewModel.launchApp(it) },
                 onRetry = viewModel::retryApps
             )
-            uiState.launchSucceeded?.let { succeeded ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text(
-                        text = stringResource(
-                            if (succeeded) R.string.channels_app_launch_success
-                            else R.string.channels_app_launch_failed
-                        ),
-                        color = colors.tx2
-                    )
-                }
-            }
 
             // Channels Section
             Column(
