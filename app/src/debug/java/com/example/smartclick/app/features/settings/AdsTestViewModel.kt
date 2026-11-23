@@ -172,8 +172,24 @@ class AdsTestViewModel @Inject constructor(
     }
 
     fun reloadAds(context: android.content.Context) {
-        com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
-        val msg = "Đã yêu cầu tải lại quảng cáo ngay."
+        val appOpenReady = AppOpenAdManager.hasAd()
+        val interstitialReady = InterstitialAdManager.hasAd()
+        val appOpenError = AppOpenAdManager.lastError
+        val interstitialError = InterstitialAdManager.lastError
+
+        val msg = when {
+            appOpenError != null -> "lỗi (${appOpenError.code}, ${appOpenError.message})"
+            interstitialError != null -> "lỗi (${interstitialError.code}, ${interstitialError.message})"
+            appOpenReady && interstitialReady -> "đang tải sẵn (không gửi trùng)"
+            else -> {
+                if (BuildConfig.DEBUG) {
+                    com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context, force = true)
+                } else {
+                    com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context, false)
+                }
+                "bắt đầu tải"
+            }
+        }
         Log.d("AdsDebug", msg)
         _uiState.update { it.copy(lastActionResult = msg) }
     }

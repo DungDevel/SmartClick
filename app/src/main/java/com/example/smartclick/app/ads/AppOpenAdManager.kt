@@ -30,6 +30,8 @@ object AppOpenAdManager {
     private var isLoading = false
     private var isShowing = false
     private var loadTime = 0L
+    var lastError: LoadAdError? = null
+        private set
 
     private var cachedIsPremium: Boolean = true
     private var cachedLastPairedAt: Long = 0L
@@ -135,6 +137,7 @@ object AppOpenAdManager {
         appOpenAd = ad
         isLoading = false
         loadTime = System.currentTimeMillis()
+        lastError = null
     }
 
     fun load(context: android.content.Context) {
@@ -156,6 +159,7 @@ object AppOpenAdManager {
                             appOpenAd = ad
                             isLoading = false
                             loadTime = System.currentTimeMillis()
+                            lastError = null
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
@@ -163,6 +167,7 @@ object AppOpenAdManager {
                             Log.d(TAG, "AppOpen failed to load after ${duration}ms: code=${error.code}, msg=${error.message} (Manager)")
                             appOpenAd = null
                             isLoading = false
+                            lastError = error
                         }
                     }
                 )

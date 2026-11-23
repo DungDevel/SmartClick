@@ -77,7 +77,7 @@ object AdPreloader {
         }
     }
 
-    fun tryRetryMissingAds(context: Context) {
+    fun tryRetryMissingAds(context: Context, force: Boolean = false) {
         if (cachedIsPremium) return
         val appContext = context.applicationContext
         val now = SystemClock.elapsedRealtime()
@@ -85,7 +85,7 @@ object AdPreloader {
         // 1. App Open
         if (!AppOpenAdManager.hasAd()) {
             val last = lastRetryMap["app_open"] ?: 0L
-            if (now - last >= RETRY_COOLDOWN_MS) {
+            if (force || (now - last >= RETRY_COOLDOWN_MS)) {
                 lastRetryMap["app_open"] = now
                 AppOpenAdManager.load(appContext)
             }
@@ -94,27 +94,27 @@ object AdPreloader {
         // 2. Interstitial
         if (!InterstitialAdManager.hasAd()) {
             val last = lastRetryMap["interstitial"] ?: 0L
-            if (now - last >= RETRY_COOLDOWN_MS) {
+            if (force || (now - last >= RETRY_COOLDOWN_MS)) {
                 lastRetryMap["interstitial"] = now
                 InterstitialAdManager.load(appContext)
             }
         }
 
         // 3. Native Apps
-        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_APPS, NATIVE_APPS_MAX)
+        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_APPS, NATIVE_APPS_MAX, force)
 
         // 4. Native Cast
-        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_CAST, NATIVE_CAST_MAX)
+        tryLoadNativeIfMissing(appContext, AdUnitIds.NATIVE_CAST, NATIVE_CAST_MAX, force)
     }
 
-    private fun tryLoadNativeIfMissing(context: Context, unitId: String, maxCount: Int) {
+    private fun tryLoadNativeIfMissing(context: Context, unitId: String, maxCount: Int, force: Boolean = false) {
         if (cachedIsPremium) return
         val list = nativeCache[unitId]
         val size = list?.size ?: 0
         if (size < maxCount) {
             val now = SystemClock.elapsedRealtime()
             val last = lastRetryMap[unitId] ?: 0L
-            if (now - last >= RETRY_COOLDOWN_MS) {
+            if (force || (now - last >= RETRY_COOLDOWN_MS)) {
                 lastRetryMap[unitId] = now
                 scope.launch {
                     loadSingleNative(context, unitId)

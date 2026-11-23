@@ -27,6 +27,8 @@ object InterstitialAdManager {
     private var ad: InterstitialAd? = null
     private var loading = false
     private var isShowing = false
+    var lastError: LoadAdError? = null
+        private set
 
     private var lastShownAt: Long? = null
     private var lastCastShownAt: Long? = null
@@ -58,6 +60,7 @@ object InterstitialAdManager {
     fun setPreloadedAd(loaded: InterstitialAd) {
         ad = loaded
         loading = false
+        lastError = null
     }
 
     /** Gọi trên luồng chính. An toàn khi gọi nhiều lần. */
@@ -78,6 +81,7 @@ object InterstitialAdManager {
                             Log.d(TAG, "Interstitial loaded in ${duration}ms")
                             ad = loaded
                             loading = false
+                            lastError = null
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
@@ -85,6 +89,7 @@ object InterstitialAdManager {
                             Log.d(TAG, "Interstitial failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
                             ad = null
                             loading = false
+                            lastError = error
                         }
                     }
                 )
