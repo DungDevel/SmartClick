@@ -6,17 +6,20 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.smartclick.BuildConfig
 import com.example.smartclick.R
+import com.example.smartclick.app.core.ui.theme.SmartClickColors
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.google.android.gms.ads.*
 import com.google.android.gms.ads.nativead.MediaView
@@ -123,45 +126,99 @@ fun NativeAdCard(
     }
     val colors = SmartClickThemeTokens.colors
     val adLabel = stringResource(R.string.ad_label)
+    val isDark = isSystemInDarkTheme()
 
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(colors.surf)
-            .border(1.dp, colors.bord, RoundedCornerShape(16.dp))
+            .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
             .padding(12.dp),
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
-            setupNativeAdView(view, currentAd, adLabel)
+            setupNativeAdView(view, currentAd, adLabel, colors, isDark)
             view
         },
         update = { view ->
-            setupNativeAdView(view, currentAd, adLabel)
+            setupNativeAdView(view, currentAd, adLabel, colors, isDark)
         }
     )
 }
 
-private fun setupNativeAdView(view: NativeAdView, ad: NativeAd, labelText: String) {
+private fun setupNativeAdView(
+    view: NativeAdView,
+    ad: NativeAd,
+    labelText: String,
+    colors: SmartClickColors,
+    isDark: Boolean
+) {
     val mediaView = view.findViewById<MediaView>(R.id.ad_media)
+    val mediaContainer = view.findViewById<android.view.View>(R.id.ad_media_container)
     val headlineView = view.findViewById<android.widget.TextView>(R.id.ad_headline)
     val bodyView = view.findViewById<android.widget.TextView>(R.id.ad_body)
     val ctaView = view.findViewById<android.widget.Button>(R.id.ad_call_to_action)
     val advertiserView = view.findViewById<android.widget.TextView>(R.id.ad_notification_view)
+    val iconView = view.findViewById<android.widget.ImageView>(R.id.ad_app_icon)
 
     view.mediaView = mediaView
     view.headlineView = headlineView
     view.bodyView = bodyView
     view.callToActionView = ctaView
     view.advertiserView = advertiserView
+    view.iconView = iconView
 
+    // Media container styling & clipping (12dp rounded corners)
+    val mediaBg = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+        cornerRadius = 12f * view.resources.displayMetrics.density
+        setColor(colors.surfEl.toArgb())
+    }
+    mediaContainer?.background = mediaBg
+    mediaContainer?.clipToOutline = true
+
+    // Ad label pill styling
     advertiserView?.text = labelText
-    (headlineView as? android.widget.TextView)?.text = ad.headline
-    bodyView?.text = ad.body
+    val pillDrawable = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+        cornerRadius = 50f * view.resources.displayMetrics.density
+        setColor(if (isDark) android.graphics.Color.parseColor("#3B0764") else android.graphics.Color.parseColor("#F3E8FF"))
+    }
+    advertiserView?.background = pillDrawable
+    advertiserView?.setTextColor(if (isDark) android.graphics.Color.parseColor("#D8B4FE") else android.graphics.Color.parseColor("#7E22CE"))
 
-    if (ad.callToAction != null) {
+    // Headline styling
+    headlineView?.text = ad.headline
+    headlineView?.setTextColor(colors.tx1.toArgb())
+
+    // Icon handling
+    if (ad.icon != null && ad.icon?.drawable != null) {
+        iconView?.setImageDrawable(ad.icon?.drawable)
+        iconView?.visibility = android.view.View.VISIBLE
+    } else {
+        iconView?.visibility = android.view.View.GONE
+    }
+
+    // Body styling & visibility
+    if (!ad.body.isNullOrEmpty()) {
+        bodyView?.text = ad.body
+        bodyView?.setTextColor(colors.tx2.toArgb())
+        bodyView?.visibility = android.view.View.VISIBLE
+    } else {
+        bodyView?.visibility = android.view.View.GONE
+    }
+
+    // CTA Button styling & visibility
+    if (!ad.callToAction.isNullOrEmpty()) {
         ctaView?.visibility = android.view.View.VISIBLE
-        (ctaView as? android.widget.Button)?.text = ad.callToAction
+        ctaView?.text = ad.callToAction
+        val ctaDrawable = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 18f * view.resources.displayMetrics.density
+            setColor(colors.acc.toArgb())
+        }
+        ctaView?.background = ctaDrawable
+        ctaView?.setTextColor(android.graphics.Color.WHITE)
     } else {
         ctaView?.visibility = android.view.View.GONE
     }
