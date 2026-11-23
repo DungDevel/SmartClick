@@ -113,17 +113,82 @@ object InterstitialAdManager {
         placement: InterstitialPlacement,
         isPremium: Boolean,
         lastPairedAt: Long = 0L,
+        onOutcome: (String) -> Unit = {},
         onFinished: () -> Unit = {}
     ) {
-        if (isPremium || isShowing) { onFinished(); return }
+        if (isPremium) {
+            Log.d(TAG, "Interstitial show blocked: Premium")
+            onOutcome("BỊ CHẶN: Premium")
+            onFinished()
+            return
+        }
+        if (isShowing) {
+            Log.d(TAG, "Interstitial show blocked: đang hiện")
+            onOutcome("BỊ CHẶN: đang hiện")
+            onFinished()
+            return
+        }
         if (!debugSkipLimits || !BuildConfig.DEBUG) {
-            if (AdGuard.shouldSuppress(lastPairedAt)) { onFinished(); return }
+            if (AdGuard.shouldSuppress(lastPairedAt)) {
+                Log.d(TAG, "Interstitial show blocked: AdGuard")
+                onOutcome("BỊ CHẶN: AdGuard")
+                onFinished()
+                return
+            }
         }
 
-        val eligible = isEligible(placement)
+        if (!debugSkipLimits || !BuildConfig.DEBUG) {
+            val now = SystemClock.elapsedRealtime()
+            lastShownAt?.let {
+                val diff = now - it
+                if (diff < GLOBAL_GAP_MS) {
+                    val remaining = (GLOBAL_GAP_MS - diff) / 1000
+                    Log.d(TAG, "Interstitial show blocked: Global gap 60s (remaining: ${remaining}s)")
+                    onOutcome("BỊ CHẶN: Khoảng cách chung 60s (còn ${remaining}s)")
+                    onFinished()
+                    return
+                }
+            }
+        }
+
+        val now = SystemClock.elapsedRealtime()
+        val eligible = when (placement) {
+            InterstitialPlacement.CAST_STOP -> {
+                val pass = lastCastShownAt?.let { now - it >= CAST_COOLDOWN_MS } ?: true
+                if (!pass) {
+                    val remaining = (CAST_COOLDOWN_MS - (now - (lastCastShownAt ?: 0L))) / 1000
+                    Log.d(TAG, "Interstitial show blocked: Cast cooldown (remaining: ${remaining.coerceAtLeast(0)}s)")
+                    onOutcome("BỊ CHẶN: Cast cooldown (còn ${remaining.coerceAtLeast(0)}s)")
+                }
+                pass
+            }
+            InterstitialPlacement.VOICE_RESULT -> {
+                val pass = voicePendingAd
+                if (!pass) {
+                    Log.d(TAG, "Interstitial show blocked: Voice not ready (count=$voiceCount/5, pending=$voicePendingAd)")
+                    onOutcome("BỊ CHẶN: Voice chưa đủ ($voiceCount/5 phiên)")
+                }
+                pass
+            }
+            InterstitialPlacement.DISCONNECT -> {
+                val pass = !disconnectShown
+                if (!pass) {
+                    Log.d(TAG, "Interstitial show blocked: Disconnect already shown")
+                    onOutcome("BỊ CHẶN: Disconnect đã hiện")
+                }
+                pass
+            }
+        }
+
+        if (!eligible) {
+            onFinished()
+            return
+        }
+
         val interstitial = ad
-        if (!eligible) { onFinished(); return }
         if (interstitial == null) {
+            Log.d(TAG, "Interstitial show blocked: ad not loaded (isLoading=$loading), triggering retry")
+            onOutcome("KHÔNG CÓ AD (chưa tải)")
             AdPreloader.tryRetryMissingAds(activity)
             onFinished()
             return
@@ -152,6 +217,7 @@ object InterstitialAdManager {
                 Log.d(TAG, "Interstitial showed")
                 isShowing = true
                 recordShown()
+                onOutcome("ĐÃ HIỆN")
             }
         }
         markShown(placement)

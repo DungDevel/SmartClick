@@ -69,8 +69,8 @@ fun AdsTestScreen(
                     Text(stringResource(R.string.ads_test_current_status), fontWeight = FontWeight.Bold, color = colors.tx1, fontSize = 15.sp)
                     HorizontalDivider(color = colors.bord)
                     StatusRow(stringResource(R.string.ads_test_is_premium), uiState.isPremium.toString(), if (uiState.isPremium) colors.green else colors.tx2)
-                    StatusRow(stringResource(R.string.ads_test_app_open_ready), uiState.appOpenReady.toString(), if (uiState.appOpenReady) colors.green else colors.tx3)
-                    StatusRow(stringResource(R.string.ads_test_interstitial_ready), uiState.interstitialReady.toString(), if (uiState.interstitialReady) colors.green else colors.tx3)
+                    StatusRow(stringResource(R.string.ads_test_app_open_ready), if (uiState.appOpenReady) stringResource(R.string.ads_test_status_loaded) else stringResource(R.string.ads_test_status_none), if (uiState.appOpenReady) colors.green else colors.tx3)
+                    StatusRow(stringResource(R.string.ads_test_interstitial_ready), if (uiState.interstitialReady) stringResource(R.string.ads_test_status_loaded) else stringResource(R.string.ads_test_status_none), if (uiState.interstitialReady) colors.green else colors.tx3)
                     StatusRow(stringResource(R.string.ads_test_voice_count), "${uiState.voiceCount}/5 (Pending: ${uiState.voicePendingAd})", colors.tx2)
                     StatusRow(stringResource(R.string.ads_test_last_paired), uiState.lastPairedAt.toString(), colors.tx2)
                     StatusRow(stringResource(R.string.ads_test_last_scanning), uiState.lastScanningAppOpenDate.ifEmpty { stringResource(R.string.ads_test_not_available) }, colors.tx2)
@@ -175,6 +175,22 @@ fun AdsTestScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
             ) {
                 Text(stringResource(R.string.ads_test_btn_cold_start))
+            }
+
+            Button(
+                onClick = { viewModel.reloadAds(context) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.surfEl, contentColor = colors.tx1)
+            ) {
+                Text(stringResource(R.string.ads_test_btn_reload_ads))
+            }
+
+            Button(
+                onClick = { viewModel.simulateExit15s() },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.surfEl, contentColor = colors.tx1)
+            ) {
+                Text(stringResource(R.string.ads_test_btn_sim_exit_15s))
             }
 
             Spacer(modifier = Modifier.height(8.dp))

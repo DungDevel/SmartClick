@@ -92,166 +92,99 @@ class AdsTestViewModel @Inject constructor(
 
     fun testAppOpenScanningFound(activity: Activity) {
         viewModelScope.launch {
-            val state = uiState.value
-            if (state.isPremium) {
-                val msg = "App Open (Scanning found): Bị chặn vì Premium đang bật."
-                Log.d("AdsDebug", msg)
-                _uiState.update { it.copy(lastActionResult = msg) }
-                return@launch
-            }
-            if (!state.skipLimits) {
-                val todayStr = DateFormat.format("yyyyMMdd", Calendar.getInstance()).toString()
-                if (state.lastScanningAppOpenDate == todayStr) {
-                    val msg = "App Open (Scanning found): Bị chặn vì giới hạn 1 lần/ngày (đã hiện hôm nay)."
+            AppOpenAdManager.showOnScanningIfEligible(
+                activity,
+                settingsRepository,
+                subscriptionRepository,
+                onOutcome = { outcome ->
+                    val msg = "App Open (Scanning found): $outcome"
                     Log.d("AdsDebug", msg)
                     _uiState.update { it.copy(lastActionResult = msg) }
-                    return@launch
                 }
-                if (com.example.smartclick.app.ads.AdGuard.shouldSuppress(state.lastPairedAt)) {
-                    val msg = "App Open (Scanning found): Bị chặn vì AdGuard grace period (trong vòng 60s sau ghép nối)."
-                    Log.d("AdsDebug", msg)
-                    _uiState.update { it.copy(lastActionResult = msg) }
-                    return@launch
-                }
-                if (InterstitialAdManager.isRecentlyShownOrShowing()) {
-                    val msg = "App Open (Scanning found): Bị chặn vì khoảng cách chung 60s (quảng cáo vừa hiện)."
-                    Log.d("AdsDebug", msg)
-                    _uiState.update { it.copy(lastActionResult = msg) }
-                    return@launch
-                }
-            }
-            if (!AppOpenAdManager.hasAd()) {
-                val msg = "App Open (Scanning found): Bị chặn vì ad chưa tải xong (chưa sẵn sàng)."
-                Log.d("AdsDebug", msg)
-                com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(activity)
-                _uiState.update { it.copy(lastActionResult = msg) }
-                return@launch
-            }
-
-            val shown = AppOpenAdManager.showOnScanningIfEligible(activity, settingsRepository, subscriptionRepository)
-            val msg = if (shown) "App Open (Scanning found): Đã hiển thị thành công." else "App Open (Scanning found): Không hiển thị (điều kiện chưa thỏa hoặc ad lỗi)."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
+            )
         }
     }
 
     fun testAppOpenScanningNotFound() {
-        val msg = "Scanning (NotFound): Trạng thái không tìm thấy TV -> Gọi luồng không tìm thấy (onFail) -> App Open KHÔNG được kích hoạt / hiển thị (Đúng thiết kế)."
+        val msg = "App Open (Scanning NotFound): BỊ CHẶN: Không tìm thấy TV (đúng thiết kế)"
         Log.d("AdsDebug", msg)
         _uiState.update { it.copy(lastActionResult = msg) }
     }
 
     fun testInterstitialCastStop(activity: Activity) {
         val state = uiState.value
-        if (state.isPremium) {
-            val msg = "Interstitial (Cast stop): Bị chặn vì Premium đang bật."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-        if (!state.skipLimits) {
-            if (com.example.smartclick.app.ads.AdGuard.shouldSuppress(state.lastPairedAt)) {
-                val msg = "Interstitial (Cast stop): Bị chặn vì AdGuard grace period."
+        InterstitialAdManager.showIfEligible(
+            activity,
+            InterstitialPlacement.CAST_STOP,
+            state.isPremium,
+            state.lastPairedAt,
+            onOutcome = { outcome ->
+                val msg = "Interstitial (Cast stop): $outcome"
                 Log.d("AdsDebug", msg)
                 _uiState.update { it.copy(lastActionResult = msg) }
-                return
             }
-            if (InterstitialAdManager.isRecentlyShownOrShowing()) {
-                val msg = "Interstitial (Cast stop): Bị chặn vì khoảng cách chung 60s."
-                Log.d("AdsDebug", msg)
-                _uiState.update { it.copy(lastActionResult = msg) }
-                return
-            }
-        }
-        if (!InterstitialAdManager.hasAd()) {
-            val msg = "Interstitial (Cast stop): Bị chặn vì ad chưa tải."
-            Log.d("AdsDebug", msg)
-            com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(activity)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-
-        InterstitialAdManager.showIfEligible(activity, InterstitialPlacement.CAST_STOP, state.isPremium, state.lastPairedAt) {
-            val msg = "Interstitial (Cast stop): Đã gọi / hoàn tất."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-        }
+        )
     }
 
     fun testInterstitialVoiceResult(activity: Activity) {
         val state = uiState.value
-        if (state.isPremium) {
-            val msg = "Interstitial (Voice result): Bị chặn vì Premium."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-        if (!state.skipLimits && !state.voicePendingAd) {
-            val msg = "Interstitial (Voice result): Bị chặn vì chưa phải phiên thứ 5 (số phiên hiện tại: ${state.voiceCount}/5)."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-        if (!InterstitialAdManager.hasAd()) {
-            val msg = "Interstitial (Voice result): Bị chặn vì ad chưa tải."
-            Log.d("AdsDebug", msg)
-            com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(activity)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-
-        InterstitialAdManager.showIfEligible(activity, InterstitialPlacement.VOICE_RESULT, state.isPremium, state.lastPairedAt) {
-            val msg = "Interstitial (Voice result): Đã gọi / hoàn tất."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-        }
+        InterstitialAdManager.showIfEligible(
+            activity,
+            InterstitialPlacement.VOICE_RESULT,
+            state.isPremium,
+            state.lastPairedAt,
+            onOutcome = { outcome ->
+                val msg = "Interstitial (Voice result): $outcome"
+                Log.d("AdsDebug", msg)
+                _uiState.update { it.copy(lastActionResult = msg) }
+            }
+        )
     }
 
     fun testInterstitialDisconnect(activity: Activity) {
         val state = uiState.value
-        if (state.isPremium) {
-            val msg = "Interstitial (Disconnect): Bị chặn vì Premium."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-        if (!InterstitialAdManager.hasAd()) {
-            val msg = "Interstitial (Disconnect): Bị chặn vì ad chưa tải."
-            Log.d("AdsDebug", msg)
-            com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(activity)
-            _uiState.update { it.copy(lastActionResult = msg) }
-            return
-        }
-
-        InterstitialAdManager.showIfEligible(activity, InterstitialPlacement.DISCONNECT, state.isPremium, state.lastPairedAt) {
-            val msg = "Interstitial (Disconnect): Đã gọi / hoàn tất."
-            Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
-        }
+        InterstitialAdManager.showIfEligible(
+            activity,
+            InterstitialPlacement.DISCONNECT,
+            state.isPremium,
+            state.lastPairedAt,
+            onOutcome = { outcome ->
+                val msg = "Interstitial (Disconnect): $outcome"
+                Log.d("AdsDebug", msg)
+                _uiState.update { it.copy(lastActionResult = msg) }
+            }
+        )
     }
 
     fun testAppOpenColdStart(activity: Activity) {
         viewModelScope.launch {
-            val state = uiState.value
-            if (state.isPremium) {
-                val msg = "App Open (Cold Start): Bị chặn vì Premium."
-                Log.d("AdsDebug", msg)
-                _uiState.update { it.copy(lastActionResult = msg) }
-                return@launch
-            }
-            if (!state.skipLimits) {
-                val bgDuration = System.currentTimeMillis() - state.lastExitAt
-                if (state.lastExitAt <= 0L || bgDuration < 10000L) {
-                    val msg = "App Open (Cold Start): Bị chặn vì thời gian background chưa đủ (cần >= 10s, hiện tại: ${bgDuration / 1000}s)."
+            AppOpenAdManager.tryShowColdStartReopen(
+                activity,
+                settingsRepository,
+                subscriptionRepository,
+                onOutcome = { outcome ->
+                    val msg = "App Open (Cold Start): $outcome"
                     Log.d("AdsDebug", msg)
                     _uiState.update { it.copy(lastActionResult = msg) }
-                    return@launch
                 }
-            }
-            val shown = AppOpenAdManager.tryShowColdStartReopen(activity, settingsRepository, subscriptionRepository)
-            val msg = if (shown) "App Open (Cold Start): Đã hiển thị thành công." else "App Open (Cold Start): Không hiển thị (ad chưa sẵn sàng hoặc điều kiện không thỏa)."
+            )
+        }
+    }
+
+    fun reloadAds(context: android.content.Context) {
+        com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
+        val msg = "Đã yêu cầu tải lại quảng cáo ngay."
+        Log.d("AdsDebug", msg)
+        _uiState.update { it.copy(lastActionResult = msg) }
+    }
+
+    fun simulateExit15s() {
+        viewModelScope.launch {
+            val simulatedExit = System.currentTimeMillis() - 15_000L
+            settingsRepository.setLastExitAt(simulatedExit)
+            val msg = "Đã giả lập rời app 15s trước."
             Log.d("AdsDebug", msg)
-            _uiState.update { it.copy(lastActionResult = msg) }
+            _uiState.update { it.copy(lastActionResult = msg, lastExitAt = simulatedExit) }
         }
     }
 
@@ -260,8 +193,8 @@ class AdsTestViewModel @Inject constructor(
             InterstitialAdManager.resetDebugState()
             AppOpenAdManager.resetDebugState()
             settingsRepository.setLastScanningAppOpenDate("")
-            settingsRepository.setLastExitAt(0L)
-            val msg = "Đã reset toàn bộ trạng thái quảng cáo và bộ đếm (debug) (giữ nguyên lastPairedAt cho chức năng ghép nối)."
+            // Do not reset lastExitAt to 0 per requirement 5c ("nút Reset KHÔNG được đặt lastExitAt về 0 trừ khi báo rõ")
+            val msg = "Đã reset trạng thái quảng cáo và bộ đếm (debug) (giữ nguyên lastPairedAt và lastExitAt)."
             Log.d("AdsDebug", msg)
             _uiState.update { it.copy(lastActionResult = msg, skipLimits = false) }
         }

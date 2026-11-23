@@ -223,27 +223,46 @@ object AppOpenAdManager {
     suspend fun tryShowColdStartReopen(
         activity: Activity,
         settingsRepository: ISettingsRepository,
-        subscriptionRepository: ISubscriptionRepository
+        subscriptionRepository: ISubscriptionRepository,
+        onOutcome: (String) -> Unit = {}
     ): Boolean {
         val premium = withTimeoutOrNull(1000L) { subscriptionRepository.isPremium.first() } ?: cachedIsPremium
-        if (premium) return false
+        if (premium) {
+            Log.d(TAG, "App Open (Cold Start) blocked: Premium")
+            onOutcome("BỊ CHẶN: Premium")
+            return false
+        }
         if (!debugSkipLimits || !BuildConfig.DEBUG) {
-            if (AdGuard.shouldSuppress(cachedLastPairedAt)) return false
-            if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
+            if (AdGuard.shouldSuppress(cachedLastPairedAt)) {
+                Log.d(TAG, "App Open (Cold Start) blocked: AdGuard")
+                onOutcome("BỊ CHẶN: AdGuard")
+                return false
+            }
+            if (InterstitialAdManager.isRecentlyShownOrShowing()) {
+                Log.d(TAG, "App Open (Cold Start) blocked: Khoảng cách chung 60s")
+                onOutcome("BỊ CHẶN: Khoảng cách chung 60s")
+                return false
+            }
         }
 
         val settings = withTimeoutOrNull(1000L) { settingsRepository.settings.first() }
         val exitTime = settings?.lastExitAt ?: cachedLastExitAt
-        if (!debugSkipLimits || !BuildConfig.DEBUG) {
-            if (exitTime <= 0L) return false
-            val now = System.currentTimeMillis()
-            val bgDuration = now - exitTime
-            if (bgDuration < 0L || bgDuration < MIN_BACKGROUND_MS) return false
+        if (exitTime <= 0L) {
+            Log.d(TAG, "App Open (Cold Start) blocked: chưa có lastExitAt")
+            onOutcome("BỊ CHẶN: chưa có lastExitAt")
+            return false
         }
 
-        // Final decision reached: clear lastExitAt now before waiting/showing
-        settingsRepository.setLastExitAt(0L)
-        cachedLastExitAt = 0L
+        val now = System.currentTimeMillis()
+        val bgDuration = now - exitTime
+        val requiredSec = MIN_BACKGROUND_MS / 1000
+        val currentSec = bgDuration / 1000
+
+        if (bgDuration < 0L || (!debugSkipLimits && bgDuration < MIN_BACKGROUND_MS)) {
+            Log.d(TAG, "App Open (Cold Start) blocked: chưa đủ thời gian (${currentSec}s/${requiredSec}s)")
+            onOutcome("BỊ CHẶN: chưa đủ thời gian (${currentSec}s/${requiredSec}s)")
+            return false
+        }
 
         val startTime = System.currentTimeMillis()
         while (!isAdAvailable() && System.currentTimeMillis() - startTime < AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
@@ -252,30 +271,41 @@ object AppOpenAdManager {
 
         val ad = appOpenAd
         if (ad == null || !isAdAvailable()) {
+            Log.d(TAG, "App Open (Cold Start) blocked: ad chưa tải")
+            onOutcome("KHÔNG CÓ AD (chưa tải)")
             AdPreloader.tryRetryMissingAds(activity)
             return false
         }
 
+        // Final decision reached & ad ready: clear lastExitAt now before showing
+        settingsRepository.setLastExitAt(0L)
+        cachedLastExitAt = 0L
+
         return suspendCancellableCoroutine { continuation ->
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
+                    Log.d(TAG, "AppOpen dismissed")
                     isShowing = false
                     appOpenAd = null
                     AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(true) {}
                 }
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                    Log.d(TAG, "AppOpen failed to show: code=${error.code}, msg=${error.message}")
                     isShowing = false
                     appOpenAd = null
                     AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(false) {}
                 }
                 override fun onAdShowedFullScreenContent() {
+                    Log.d(TAG, "AppOpen showed")
                     isShowing = true
                     InterstitialAdManager.recordShown()
+                    onOutcome("ĐÃ HIỆN")
                 }
             }
             isShowing = true
+            Log.d(TAG, "App Open show started")
             ad.show(activity)
         }
     }
@@ -283,7 +313,8 @@ object AppOpenAdManager {
     suspend fun showOnScanningIfEligible(
         activity: Activity,
         settingsRepository: ISettingsRepository,
-        subscriptionRepository: ISubscriptionRepository
+        subscriptionRepository: ISubscriptionRepository,
+        onOutcome: (String) -> Unit = {}
     ): Boolean {
         val premium = withTimeoutOrNull(1000L) { subscriptionRepository.isPremium.first() } ?: false
         val settings = withTimeoutOrNull(1000L) { settingsRepository.settings.first() }
@@ -292,15 +323,33 @@ object AppOpenAdManager {
 
         val todayStr = DateFormat.format("yyyyMMdd", Calendar.getInstance()).toString()
 
-        if (premium) return false
+        if (premium) {
+            Log.d(TAG, "App Open (Scanning) blocked: Premium")
+            onOutcome("BỊ CHẶN: Premium")
+            return false
+        }
         if (!debugSkipLimits || !BuildConfig.DEBUG) {
-            if (AdGuard.shouldSuppress(lastPaired)) return false
-            if (InterstitialAdManager.isRecentlyShownOrShowing()) return false
-            if (lastScanningDate == todayStr) return false
+            if (AdGuard.shouldSuppress(lastPaired)) {
+                Log.d(TAG, "App Open (Scanning) blocked: AdGuard")
+                onOutcome("BỊ CHẶN: AdGuard")
+                return false
+            }
+            if (InterstitialAdManager.isRecentlyShownOrShowing()) {
+                Log.d(TAG, "App Open (Scanning) blocked: Khoảng cách chung 60s")
+                onOutcome("BỊ CHẶN: Khoảng cách chung 60s")
+                return false
+            }
+            if (lastScanningDate == todayStr) {
+                Log.d(TAG, "App Open (Scanning) blocked: Đã hiện hôm nay")
+                onOutcome("BỊ CHẶN: Đã hiện hôm nay")
+                return false
+            }
         }
 
         val ad = appOpenAd
         if (ad == null || !isAdAvailable()) {
+            Log.d(TAG, "App Open (Scanning) blocked: ad chưa tải")
+            onOutcome("KHÔNG CÓ AD (chưa tải)")
             AdPreloader.tryRetryMissingAds(activity)
             return false
         }
@@ -308,26 +357,31 @@ object AppOpenAdManager {
         return suspendCancellableCoroutine { continuation ->
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
+                    Log.d(TAG, "AppOpen dismissed")
                     isShowing = false
                     appOpenAd = null
                     AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(true) {}
                 }
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                    Log.d(TAG, "AppOpen failed to show: code=${error.code}, msg=${error.message}")
                     isShowing = false
                     appOpenAd = null
                     AdPreloader.tryRetryMissingAds(activity)
                     if (continuation.isActive) continuation.resume(false) {}
                 }
                 override fun onAdShowedFullScreenContent() {
+                    Log.d(TAG, "AppOpen showed")
                     isShowing = true
                     InterstitialAdManager.recordShown()
+                    onOutcome("ĐÃ HIỆN")
                     CoroutineScope(Dispatchers.IO).launch {
                         settingsRepository.setLastScanningAppOpenDate(todayStr)
                     }
                 }
             }
             isShowing = true
+            Log.d(TAG, "App Open show started")
             ad.show(activity)
         }
     }

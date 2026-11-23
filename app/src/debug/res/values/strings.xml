@@ -22,6 +22,11 @@
     <string name="ads_test_btn_disconnect">Interstitial: Disconnect / đổi thiết bị</string>
     <string name="ads_test_btn_cold_start">App Open khi quay lại app (Cold Start Reopen)</string>
     <string name="ads_test_btn_reset">Reset bộ đếm quảng cáo (debug)</string>
+    <string name="ads_test_btn_reload_ads">Tải lại quảng cáo ngay</string>
+    <string name="ads_test_btn_sim_exit_15s">Giả lập đã rời app 15s</string>
+    <string name="ads_test_status_loaded">Đã tải</string>
+    <string name="ads_test_status_loading">Đang tải</string>
+    <string name="ads_test_status_none">Chưa có</string>
     <string name="ads_test_not_available">Chưa có</string>
     <string name="ads_test_initial_result">Chưa có hành động nào được kiểm thử.</string>
 </resources>
