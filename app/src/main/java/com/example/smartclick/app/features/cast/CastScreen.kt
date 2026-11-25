@@ -394,7 +394,7 @@ fun CastScreen(
             HorizontalDivider(color = colors.bord)
             if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
                 Box(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, top = 12.dp, bottom = 16.dp)
                 ) {
                     val count = uiState.selectedMediaIds.size
                     Button(
@@ -416,7 +416,7 @@ fun CastScreen(
                     }
                 }
             } else {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Box(

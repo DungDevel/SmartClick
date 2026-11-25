@@ -126,7 +126,6 @@ fun NativeAdCard(
     }
     val colors = SmartClickThemeTokens.colors
     val adLabel = stringResource(R.string.ad_label)
-    val isDark = isSystemInDarkTheme()
 
     AndroidView(
         modifier = Modifier
@@ -137,11 +136,11 @@ fun NativeAdCard(
             .padding(12.dp),
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
-            setupNativeAdView(view, currentAd, adLabel, colors, isDark)
+            setupNativeAdView(view, currentAd, adLabel, colors)
             view
         },
         update = { view ->
-            setupNativeAdView(view, currentAd, adLabel, colors, isDark)
+            setupNativeAdView(view, currentAd, adLabel, colors)
         }
     )
 }
@@ -150,8 +149,7 @@ private fun setupNativeAdView(
     view: NativeAdView,
     ad: NativeAd,
     labelText: String,
-    colors: SmartClickColors,
-    isDark: Boolean
+    colors: SmartClickColors
 ) {
     val mediaView = view.findViewById<MediaView>(R.id.ad_media)
     val mediaContainer = view.findViewById<android.view.View>(R.id.ad_media_container)
@@ -165,7 +163,7 @@ private fun setupNativeAdView(
     view.headlineView = headlineView
     view.bodyView = bodyView
     view.callToActionView = ctaView
-    view.advertiserView = advertiserView
+    // advertiserView is NOT registered as view.advertiserView so it acts as a static ad label
     view.iconView = iconView
 
     // Media container styling & clipping (12dp rounded corners)
@@ -177,15 +175,16 @@ private fun setupNativeAdView(
     mediaContainer?.background = mediaBg
     mediaContainer?.clipToOutline = true
 
-    // Ad label pill styling
+    // Ad label pill styling (always visible, using theme tokens)
+    advertiserView?.visibility = android.view.View.VISIBLE
     advertiserView?.text = labelText
     val pillDrawable = android.graphics.drawable.GradientDrawable().apply {
         shape = android.graphics.drawable.GradientDrawable.RECTANGLE
         cornerRadius = 50f * view.resources.displayMetrics.density
-        setColor(if (isDark) android.graphics.Color.parseColor("#3B0764") else android.graphics.Color.parseColor("#F3E8FF"))
+        setColor(colors.adPillBg.toArgb())
     }
     advertiserView?.background = pillDrawable
-    advertiserView?.setTextColor(if (isDark) android.graphics.Color.parseColor("#D8B4FE") else android.graphics.Color.parseColor("#7E22CE"))
+    advertiserView?.setTextColor(colors.adPillText.toArgb())
 
     // Headline styling
     headlineView?.text = ad.headline
