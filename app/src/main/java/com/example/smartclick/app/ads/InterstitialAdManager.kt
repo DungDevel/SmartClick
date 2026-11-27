@@ -23,10 +23,13 @@ object InterstitialAdManager {
     private const val CAST_COOLDOWN_MS = 10 * 60 * 1000L  // 1 lần / 10 phút
     private const val VOICE_EVERY_N = 5                    // 1 lần / 5 phiên voice
     private const val GLOBAL_GAP_MS = 60 * 1000L           // giãn cách chung (đề xuất của mình)
+    private const val SHOWING_TIMEOUT_MS = 2 * 60 * 1000L
 
     private var ad: InterstitialAd? = null
     private var loading = false
-    private var isShowing = false
+    private val showingState = AdShowingState(SHOWING_TIMEOUT_MS)
+    private val showingHandler by lazy { Handler(Looper.getMainLooper()) }
+    private var showingGeneration = 0
     var lastError: LoadAdError? = null
         private set
 
@@ -45,6 +48,25 @@ object InterstitialAdManager {
         disconnectShown = false
         lastShownAt = null
         lastCastShownAt = null
+        setShowing(false, "debug reset")
+    }
+
+    private fun setShowing(showing: Boolean, reason: String) {
+        val wasShowing = showingState.isShowing(SystemClock.elapsedRealtime())
+        if (showing) showingState.setShowing(SystemClock.elapsedRealtime()) else showingState.reset()
+        val isNowShowing = showingState.isShowing(SystemClock.elapsedRealtime())
+        if (wasShowing != isNowShowing) Log.d(TAG, "Interstitial showing=$isNowShowing at $reason")
+        if (showing) {
+            val generation = ++showingGeneration
+            showingHandler.postDelayed({
+                if (generation == showingGeneration && showingState.isShowing(SystemClock.elapsedRealtime())) {
+                    Log.w(TAG, "Interstitial showing flag timed out after ${SHOWING_TIMEOUT_MS}ms; resetting")
+                    setShowing(false, "2-minute timeout")
+                }
+            }, SHOWING_TIMEOUT_MS)
+        } else {
+            showingGeneration++
+        }
     }
 
     internal var testVoiceCount: Int
@@ -127,7 +149,7 @@ object InterstitialAdManager {
             onFinished()
             return
         }
-        if (isShowing) {
+        if (showingState.isShowing(SystemClock.elapsedRealtime())) {
             Log.d(TAG, "Interstitial show blocked: đang hiện")
             onOutcome("BỊ CHẶN: đang hiện")
             onFinished()
@@ -202,7 +224,7 @@ object InterstitialAdManager {
         interstitial.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 Log.d(TAG, "Interstitial dismissed")
-                isShowing = false
+                setShowing(false, "onAdDismissedFullScreenContent")
                 AdPreloader.tryRetryMissingAds(activity)
                 if (placement == InterstitialPlacement.VOICE_RESULT) {
                     voicePendingAd = false
@@ -213,20 +235,23 @@ object InterstitialAdManager {
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                 Log.d(TAG, "Interstitial failed to show: code=${error.code}, msg=${error.message}")
-                isShowing = false
+                setShowing(false, "onAdFailedToShowFullScreenContent code=${error.code}")
                 AdPreloader.tryRetryMissingAds(activity)
                 onFinished()
             }
 
             override fun onAdShowedFullScreenContent() {
                 Log.d(TAG, "Interstitial showed")
-                isShowing = true
+                setShowing(true, "onAdShowedFullScreenContent")
                 recordShown()
                 onOutcome("ĐÃ HIỆN")
             }
+            override fun onAdClicked() {
+                Log.d(TAG, "Interstitial clicked")
+            }
         }
         markShown(placement)
-        isShowing = true
+        setShowing(true, "show() requested")
         ad = null
         Log.d(TAG, "Interstitial show started")
         interstitial.show(activity)
@@ -257,16 +282,17 @@ object InterstitialAdManager {
 
     fun isRecentlyShownOrShowing(): Boolean {
         val now = SystemClock.elapsedRealtime()
-        if (isShowing) return true
+        if (showingState.isShowing(now)) return true
         lastShownAt?.let { if (now - it < GLOBAL_GAP_MS) return true }
         return false
     }
 
     fun recordShown() {
         val now = SystemClock.elapsedRealtime()
-        isShowing = true
         lastShownAt = now
     }
+
+    internal fun isShowingForTest(now: Long): Boolean = showingState.isShowing(now)
 }
 
 /** Lấy Activity từ Context trong Compose (LocalContext.current). */
