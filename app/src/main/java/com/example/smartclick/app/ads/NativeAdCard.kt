@@ -136,6 +136,10 @@ fun NativeAdCard(
             .padding(12.dp),
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
+            view.layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
             setupNativeAdView(view, currentAd, adLabel, colors)
             view
         },
