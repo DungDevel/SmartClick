@@ -14,6 +14,13 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.google.services) apply false
+}
+
+// Firebase config is optional for local/CI builds. The debug/release auth bindings
+// select guest repositories when this file is absent.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 val supportEmailFromLocalProperties = localProperties.getProperty("supportEmail").orEmpty()
@@ -193,6 +200,11 @@ dependencies {
     implementation(libs.androidx.security.crypto)
     implementation(libs.protobuf.lite)
     implementation(libs.play.services.ads)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -7,9 +7,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 class NoOpAuthRepository : IAuthRepository {
-    override val currentUser: Flow<UserAccount?> = flowOf(null)
-    override suspend fun login(userId: String) {}
-    override suspend fun logout() {}
+    override val authState = kotlinx.coroutines.flow.MutableStateFlow<AuthState>(AuthState.Guest)
+    override suspend fun signInWithGoogleIdToken(idToken: String): AuthResult<AuthUser> = unavailable()
+    override suspend fun signUpEmail(email: String, password: String): AuthResult<AuthUser> = unavailable()
+    override suspend fun signInEmail(email: String, password: String): AuthResult<AuthUser> = unavailable()
+    override suspend fun sendPasswordReset(email: String): AuthResult<Unit> = unavailable()
+    override suspend fun signOut(): AuthResult<Unit> = AuthResult.Success(Unit)
+    override suspend fun deleteAccount(): AuthResult<Unit> = unavailable()
+
+    private fun <T> unavailable(): AuthResult<T> = AuthResult.Failure(AuthError.Unknown)
 }
 class NoOpSubscriptionRepository : ISubscriptionRepository {
     override val isPremium: Flow<Boolean> = flowOf(false)
