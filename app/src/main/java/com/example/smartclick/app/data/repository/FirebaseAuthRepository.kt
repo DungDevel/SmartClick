@@ -1,5 +1,7 @@
 package com.example.smartclick.app.data.repository
 
+import android.util.Log
+import com.example.smartclick.BuildConfig
 import com.example.smartclick.app.domain.model.AuthError
 import com.example.smartclick.app.domain.model.AuthResult
 import com.example.smartclick.app.domain.model.AuthState
@@ -42,18 +44,20 @@ class FirebaseAuthRepository @Inject constructor() : IAuthRepository {
                 mutableAuthState.value = AuthState.fromUser(auth.currentUser?.toAuthUser())
             }
             authStateListener = listener
+            mutableAuthState.value = AuthState.fromUser(firebaseAuth.currentUser?.toAuthUser())
             firebaseAuth.addAuthStateListener(listener)
             listenerRegistered = true
         }
     }
 
-    override suspend fun signInWithGoogleIdToken(idToken: String): AuthResult<AuthUser> =
-        performAuthAction {
-            if (idToken.isBlank()) throw IllegalArgumentException("Invalid credential")
+    override suspend fun signInWithGoogleIdToken(idToken: String): AuthResult<AuthUser> {
+        if (idToken.isBlank()) return AuthResult.Failure(AuthError.InvalidCredentials)
+        return performAuthAction {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
             firebaseAuth.signInWithCredential(credential).awaitTask().user?.toAuthUser()
                 ?: throw IllegalStateException("Missing authenticated user")
         }
+    }
 
     override suspend fun signUpEmail(email: String, password: String): AuthResult<AuthUser> =
         performAuthAction {
@@ -98,9 +102,15 @@ class FirebaseAuthRepository @Inject constructor() : IAuthRepository {
         return try {
             val value = action()
             AuthResult.Success(value).also { mutableAuthState.value = AuthState.fromUser(firebaseAuth.currentUser?.toAuthUser()) }
+        } catch (exception: CancellationException) {
+            mutableAuthState.value = authStateAfterFailure(firebaseAuth.currentUser?.toAuthUser())
+            throw exception
         } catch (exception: Exception) {
             val error = mapFirebaseAuthException(exception)
-            mutableAuthState.value = AuthState.Error(error)
+            if (BuildConfig.DEBUG && exception is com.google.firebase.auth.FirebaseAuthException) {
+                Log.d("AuthDebug", exception.errorCode)
+            }
+            mutableAuthState.value = authStateAfterFailure(firebaseAuth.currentUser?.toAuthUser())
             AuthResult.Failure(error)
         }
     }
@@ -124,3 +134,5 @@ class FirebaseAuthRepository @Inject constructor() : IAuthRepository {
         }
     }
 }
+
+internal fun authStateAfterFailure(currentUser: AuthUser?): AuthState = AuthState.fromUser(currentUser)

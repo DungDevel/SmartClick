@@ -22,6 +22,8 @@ sealed interface AuthState {
 sealed interface AuthError {
     data object InvalidCredentials : AuthError
     data object EmailAlreadyInUse : AuthError
+    data object AccountConflict : AuthError
+    data object UserDisabled : AuthError
     data object WeakPassword : AuthError
     data object InvalidEmail : AuthError
     data object UserNotFound : AuthError

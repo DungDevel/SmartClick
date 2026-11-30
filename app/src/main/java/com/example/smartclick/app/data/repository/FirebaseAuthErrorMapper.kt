@@ -17,9 +17,11 @@ internal fun mapFirebaseAuthErrorCode(errorCode: String): AuthError = when (erro
     "ERROR_INVALID_CREDENTIAL",
     "ERROR_WRONG_PASSWORD",
     "ERROR_INVALID_LOGIN_CREDENTIAL",
-    "ERROR_USER_DISABLED",
     "ERROR_INVALID_USER_TOKEN" -> AuthError.InvalidCredentials
     "ERROR_EMAIL_ALREADY_IN_USE" -> AuthError.EmailAlreadyInUse
+    "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL",
+    "ERROR_CREDENTIAL_ALREADY_IN_USE" -> AuthError.AccountConflict
+    "ERROR_USER_DISABLED" -> AuthError.UserDisabled
     "ERROR_WEAK_PASSWORD" -> AuthError.WeakPassword
     "ERROR_INVALID_EMAIL" -> AuthError.InvalidEmail
     "ERROR_USER_NOT_FOUND" -> AuthError.UserNotFound
