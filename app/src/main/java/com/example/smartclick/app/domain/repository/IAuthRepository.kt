@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 
 interface IAuthRepository {
+    val isAvailable: Boolean
     val authState: StateFlow<AuthState>
     val currentUser: Flow<com.example.smartclick.app.domain.model.UserAccount?>
         get() = authState.map { state ->

@@ -37,7 +37,7 @@ sealed class AppTab(val titleResId: Int, val icon: Int) {
 }
 
 @Composable
-fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
+fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: () -> Unit = {}) {
     var currentTabName by rememberSaveable { mutableStateOf(AppTab.Remote.javaClass.simpleName) }
     var showDeviceFound by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors
@@ -88,7 +88,7 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
                     )
                     AppTab.Channels -> com.example.smartclick.app.features.channels.ChannelsScreen(onNavigateToDevices = { showDeviceFound = true })
                     AppTab.Cast -> com.example.smartclick.app.features.cast.CastScreen(onNavigateToDevices = { showDeviceFound = true }, onNavigateToPremium = onNavigateToPremium)
-                    AppTab.Settings -> com.example.smartclick.app.features.settings.SettingsScreen()
+                    AppTab.Settings -> com.example.smartclick.app.features.settings.SettingsScreen(onNavigateToLogin)
                 }
             }
 

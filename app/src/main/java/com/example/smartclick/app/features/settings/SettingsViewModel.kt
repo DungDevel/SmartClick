@@ -21,7 +21,8 @@ import javax.inject.Inject
 data class SettingsUiState(
     val user: UserAccount? = null,
     val isPremium: Boolean = false,
-    val settings: AppSettings? = null
+    val settings: AppSettings? = null,
+    val isAuthAvailable: Boolean = false
 )
 
 @HiltViewModel
@@ -36,11 +37,11 @@ class SettingsViewModel @Inject constructor(
         subscriptionRepository.isPremium,
         settingsRepository.settings
     ) { user, isPremium, settings ->
-        SettingsUiState(user, isPremium, settings)
+        SettingsUiState(user, isPremium, settings, authRepository.isAvailable)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SettingsUiState()
+        initialValue = SettingsUiState(isAuthAvailable = authRepository.isAvailable)
     )
 
     val settings = settingsRepository.settings.stateIn(

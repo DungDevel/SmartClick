@@ -128,8 +128,8 @@ fun AppNavigation(
                 val scannerViewModel: DevicesViewModel = hiltViewModel(parentEntry)
                 DeviceFoundScreen(
                     viewModel = scannerViewModel,
-                    onNext = { navController.navigate(NavRoutes.LOGIN) },
-                    onClose = { navController.navigate(NavRoutes.LOGIN) },
+                    onNext = goToMain,
+                    onClose = goToMain,
                     onLimitExceeded = { navController.navigate(NavRoutes.PREMIUM) }
                 )
             }
@@ -140,11 +140,7 @@ fun AppNavigation(
                 val scannerViewModel: DevicesViewModel = hiltViewModel(parentEntry)
                 NotFoundScreen(
                     onRetry = { navController.popBackStack() },
-                    onNext = {
-                        navController.navigate(NavRoutes.LOGIN) {
-                            popUpTo(NavRoutes.SCANNING) { inclusive = true }
-                        }
-                    },
+                    onNext = goToMain,
                     onSkip = goToMain,
                     viewModel = scannerViewModel
                 )
@@ -157,12 +153,15 @@ fun AppNavigation(
         }
         composable(NavRoutes.LOGIN) {
             LoginScreen(
-                onLoginSuccess = goToMain,
-                onSkip = goToMain
+                onLoginSuccess = { navController.popBackStack() },
+                onSkip = { navController.popBackStack() }
             )
         }
         composable(NavRoutes.MAIN) {
-            MainAppScreen(onNavigateToPremium = { navController.navigate(NavRoutes.PREMIUM) })
+            MainAppScreen(
+                onNavigateToPremium = { navController.navigate(NavRoutes.PREMIUM) },
+                onNavigateToLogin = { navController.navigate(NavRoutes.LOGIN) }
+            )
         }
     }
 }

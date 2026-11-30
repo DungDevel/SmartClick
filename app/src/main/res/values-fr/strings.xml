@@ -308,5 +308,31 @@ Facilement
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Saisissez une adresse e-mail valide.</string>
+    <string name="auth_password_too_short">Le mot de passe doit contenir au moins 6 caractères.</string>
+    <string name="auth_invalid_credentials">L’adresse e-mail ou le mot de passe est incorrect.</string>
+    <string name="auth_email_already_in_use">Un compte utilise déjà cette adresse e-mail.</string>
+    <string name="auth_account_conflict">Ce compte est associé à une autre méthode de connexion.</string>
+    <string name="auth_user_disabled">Ce compte a été désactivé.</string>
+    <string name="auth_user_not_found">Aucun compte n’a été trouvé pour cette adresse e-mail.</string>
+    <string name="auth_too_many_requests">Trop de tentatives. Réessayez plus tard.</string>
+    <string name="auth_network_error">Erreur réseau. Vérifiez votre connexion et réessayez.</string>
+    <string name="auth_cancelled">Connexion annulée.</string>
+    <string name="auth_requires_recent_login">Reconnectez-vous avant de supprimer ce compte.</string>
+    <string name="auth_unknown_error">Impossible de terminer cette demande. Réessayez.</string>
+    <string name="auth_password_reset_sent">E-mail de réinitialisation du mot de passe envoyé.</string>
+    <string name="auth_account_benefits">Connectez-vous pour restaurer Premium et synchroniser vos paramètres entre appareils.</string>
+    <string name="auth_send_reset_link">Envoyer l’e-mail de réinitialisation</string>
+    <string name="auth_already_have_account">Vous avez déjà un compte ?</string>
+    <string name="auth_remembered_password">Vous vous souvenez de votre mot de passe ?</string>
+    <string name="auth_use_without_account">Continuer sans compte</string>
+    <string name="auth_show_password">Afficher le mot de passe</string>
+    <string name="auth_hide_password">Masquer le mot de passe</string>
+    <string name="auth_delete_account">Supprimer le compte</string>
+    <string name="auth_delete_account_title">Supprimer votre compte ?</string>
+    <string name="auth_delete_account_message">Votre compte sera supprimé définitivement. Vous devrez peut-être vous reconnecter pour confirmer.</string>
+    <string name="auth_confirm_delete">Supprimer définitivement</string>
+    <string name="auth_account_deleted">Compte supprimé.</string>
+    <string name="auth_loading">Chargement…</string>
 </resources>
 

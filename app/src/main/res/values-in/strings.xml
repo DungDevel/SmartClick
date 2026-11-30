@@ -305,6 +305,32 @@ Dengan Mudah</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Masukkan alamat email yang valid.</string>
+    <string name="auth_password_too_short">Kata sandi harus terdiri dari minimal 6 karakter.</string>
+    <string name="auth_invalid_credentials">Email atau kata sandi salah.</string>
+    <string name="auth_email_already_in_use">Email ini sudah digunakan oleh akun lain.</string>
+    <string name="auth_account_conflict">Akun ini terhubung ke metode masuk lain.</string>
+    <string name="auth_user_disabled">Akun ini telah dinonaktifkan.</string>
+    <string name="auth_user_not_found">Akun untuk email ini tidak ditemukan.</string>
+    <string name="auth_too_many_requests">Terlalu banyak percobaan. Coba lagi nanti.</string>
+    <string name="auth_network_error">Kesalahan jaringan. Periksa koneksi lalu coba lagi.</string>
+    <string name="auth_cancelled">Proses masuk dibatalkan.</string>
+    <string name="auth_requires_recent_login">Masuk kembali sebelum menghapus akun ini.</string>
+    <string name="auth_unknown_error">Permintaan tidak dapat diselesaikan. Coba lagi.</string>
+    <string name="auth_password_reset_sent">Email untuk mengatur ulang kata sandi telah dikirim.</string>
+    <string name="auth_account_benefits">Masuk untuk memulihkan Premium dan menyinkronkan setelan di berbagai perangkat.</string>
+    <string name="auth_send_reset_link">Kirim email pengaturan ulang</string>
+    <string name="auth_already_have_account">Sudah punya akun?</string>
+    <string name="auth_remembered_password">Ingat kata sandi Anda?</string>
+    <string name="auth_use_without_account">Lanjutkan tanpa akun</string>
+    <string name="auth_show_password">Tampilkan kata sandi</string>
+    <string name="auth_hide_password">Sembunyikan kata sandi</string>
+    <string name="auth_delete_account">Hapus akun</string>
+    <string name="auth_delete_account_title">Hapus akun Anda?</string>
+    <string name="auth_delete_account_message">Akun Anda akan dihapus secara permanen. Anda mungkin perlu masuk kembali untuk mengonfirmasi.</string>
+    <string name="auth_confirm_delete">Hapus permanen</string>
+    <string name="auth_account_deleted">Akun dihapus.</string>
+    <string name="auth_loading">Memuat…</string>
 </resources>
 
 

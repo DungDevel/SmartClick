@@ -59,8 +59,9 @@ fun SettingsMainScreen(
             .verticalScroll(scrollState)
             .padding(bottom = 80.dp)
     ) {
-        // Profile card
-        Row(
+        // Account entry is hidden in release builds without Firebase configuration.
+        if (uiState.isAuthAvailable) {
+            Row(
             modifier = Modifier
                 .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 12.dp)
                 .fillMaxWidth()
@@ -116,6 +117,7 @@ fun SettingsMainScreen(
                     Text(stringResource(R.string.pro), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            }
         }
 
         // Settings items
@@ -126,13 +128,15 @@ fun SettingsMainScreen(
                 .border(1.dp, colors.bord, RoundedCornerShape(16.dp))
                 .clip(RoundedCornerShape(16.dp))
         ) {
-            SettingsRowItem(
-                icon = rememberVectorPainter(Icons.Default.Info),
-                label = stringResource(R.string.account_information),
-                sub = stringResource(R.string.manage_your_profile),
-                onClick = { onNavigate("account") }
-            )
-            HorizontalDivider(color = colors.bord, modifier = Modifier.padding(start = 64.dp))
+            if (uiState.isAuthAvailable) {
+                SettingsRowItem(
+                    icon = rememberVectorPainter(Icons.Default.Info),
+                    label = stringResource(R.string.account_information),
+                    sub = stringResource(R.string.manage_your_profile),
+                    onClick = { onNavigate("account") }
+                )
+                HorizontalDivider(color = colors.bord, modifier = Modifier.padding(start = 64.dp))
+            }
             SettingsRowItem(
                 icon = painterResource(R.drawable.language),
                 label = stringResource(R.string.language),

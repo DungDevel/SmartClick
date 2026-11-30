@@ -305,6 +305,32 @@
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Voer een geldig e-mailadres in.</string>
+    <string name="auth_password_too_short">Het wachtwoord moet minimaal 6 tekens bevatten.</string>
+    <string name="auth_invalid_credentials">E-mailadres of wachtwoord is onjuist.</string>
+    <string name="auth_email_already_in_use">Er bestaat al een account met dit e-mailadres.</string>
+    <string name="auth_account_conflict">Dit account is gekoppeld aan een andere inlogmethode.</string>
+    <string name="auth_user_disabled">Dit account is uitgeschakeld.</string>
+    <string name="auth_user_not_found">Er is geen account gevonden voor dit e-mailadres.</string>
+    <string name="auth_too_many_requests">Te veel pogingen. Probeer het later opnieuw.</string>
+    <string name="auth_network_error">Netwerkfout. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="auth_cancelled">Inloggen is geannuleerd.</string>
+    <string name="auth_requires_recent_login">Log opnieuw in voordat je dit account verwijdert.</string>
+    <string name="auth_unknown_error">We konden dit verzoek niet voltooien. Probeer het opnieuw.</string>
+    <string name="auth_password_reset_sent">E-mail voor wachtwoordherstel is verzonden.</string>
+    <string name="auth_account_benefits">Log in om Premium te herstellen en instellingen tussen apparaten te synchroniseren.</string>
+    <string name="auth_send_reset_link">Herstelmail verzenden</string>
+    <string name="auth_already_have_account">Heb je al een account?</string>
+    <string name="auth_remembered_password">Weet je je wachtwoord weer?</string>
+    <string name="auth_use_without_account">Doorgaan zonder account</string>
+    <string name="auth_show_password">Wachtwoord tonen</string>
+    <string name="auth_hide_password">Wachtwoord verbergen</string>
+    <string name="auth_delete_account">Account verwijderen</string>
+    <string name="auth_delete_account_title">Je account verwijderen?</string>
+    <string name="auth_delete_account_message">Je account wordt definitief verwijderd. Mogelijk moet je opnieuw inloggen om dit te bevestigen.</string>
+    <string name="auth_confirm_delete">Definitief verwijderen</string>
+    <string name="auth_account_deleted">Account verwijderd.</string>
+    <string name="auth_loading">Laden…</string>
 </resources>
 
 

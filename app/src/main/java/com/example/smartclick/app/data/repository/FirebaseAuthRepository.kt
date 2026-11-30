@@ -23,6 +23,7 @@ import kotlin.coroutines.resumeWithException
 
 @Singleton
 class FirebaseAuthRepository @Inject constructor() : IAuthRepository {
+    override val isAvailable: Boolean = true
     private val firebaseAuth: FirebaseAuth by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         FirebaseAuth.getInstance()
     }

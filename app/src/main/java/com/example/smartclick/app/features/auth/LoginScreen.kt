@@ -1,203 +1,325 @@
 package com.example.smartclick.app.features.auth
 
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
-import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
 import com.example.smartclick.R
-import androidx.compose.foundation.Image
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
-import com.example.smartclick.app.core.ui.theme.onboardingBackground
+import com.example.smartclick.app.ads.findActivity
+import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
-    onSkip: () -> Unit
+    onSkip: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
     val colors = SmartClickThemeTokens.colors
-    val scrollState = rememberScrollState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
+    val passwordFocus = remember { FocusRequester() }
+    var showPassword by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val webClientId = remember(context) {
+        val resourceId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        if (resourceId == 0) null else context.getString(resourceId).takeIf(String::isNotBlank)
+    }
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = colors.tx1,
+        unfocusedTextColor = colors.tx1,
+        focusedBorderColor = colors.acc,
+        unfocusedBorderColor = colors.bord,
+        focusedLabelColor = colors.acc,
+        unfocusedLabelColor = colors.tx2,
+        cursorColor = colors.acc,
+        focusedContainerColor = colors.surf,
+        unfocusedContainerColor = colors.surf
+    )
 
-    Box(
+    LaunchedEffect(uiState.shouldNavigateBack) {
+        if (uiState.shouldNavigateBack) {
+            viewModel.onNavigationHandled()
+            onLoginSuccess()
+        }
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .onboardingBackground()
+            .background(colors.bg)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        // Skip Button
         Text(
-            text = stringResource(R.string.skip),
+            text = when (uiState.mode) {
+                AuthFormMode.SignIn -> stringResource(R.string.login_welcome_back)
+                AuthFormMode.SignUp -> stringResource(R.string.create_account)
+                AuthFormMode.ForgotPassword -> stringResource(R.string.login_forgot_password)
+            },
+            color = colors.tx1,
+            fontWeight = FontWeight.Bold,
+            fontSize = 26.sp
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.auth_account_benefits),
             color = colors.tx2,
-            fontWeight = FontWeight.Medium,
-            fontSize = 15.sp,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(24.dp)
-                .clickable { onSkip() }
+            fontSize = 14.sp
+        )
+        Spacer(Modifier.height(28.dp))
+
+        OutlinedTextField(
+            value = uiState.email,
+            onValueChange = viewModel::setEmail,
+            enabled = !uiState.isLoading,
+            label = { Text(stringResource(R.string.email)) },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = textFieldColors,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = if (uiState.mode == AuthFormMode.ForgotPassword) ImeAction.Done else ImeAction.Next
+            ),
+            keyboardActions = KeyboardActions(
+                onNext = { passwordFocus.requestFocus() },
+                onDone = { focusManager.clearFocus(); viewModel.submit() }
+            )
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(horizontal = 24.dp, vertical = 60.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // App Logo
-            Image(
-                painter = painterResource(id = R.drawable.img),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .size(88.dp)
-                    .shadow(16.dp, RoundedCornerShape(20.dp), spotColor = colors.acDim)
-                    .clip(RoundedCornerShape(20.dp))
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                text = stringResource(R.string.login_welcome_back),
-                color = colors.tx1,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.sign_in_to_sync),
-                color = colors.tx2,
-                fontSize = 14.sp
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            // Input Fields
+        if (uiState.mode != AuthFormMode.ForgotPassword) {
+            Spacer(Modifier.height(14.dp))
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = { Text(stringResource(R.string.email)) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    unfocusedBorderColor = colors.bord,
-                    focusedBorderColor = colors.acc,
-                    containerColor = colors.surf
-                )
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+                value = uiState.password,
+                onValueChange = viewModel::setPassword,
+                enabled = !uiState.isLoading,
                 label = { Text(stringResource(R.string.password)) },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    unfocusedBorderColor = colors.bord,
-                    focusedBorderColor = colors.acc,
-                    containerColor = colors.surf
-                )
+                modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus),
+                colors = textFieldColors,
+                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    androidx.compose.material3.TextButton(onClick = { showPassword = !showPassword }, enabled = !uiState.isLoading) {
+                        Text(stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password), color = colors.tx2)
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus(); viewModel.submit() })
             )
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
+        if (uiState.mode == AuthFormMode.SignIn) {
             Text(
                 text = stringResource(R.string.login_forgot_password),
                 color = colors.acc,
                 fontWeight = FontWeight.Medium,
                 fontSize = 13.sp,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .clickable { }
+                modifier = Modifier.align(Alignment.End).clickable(enabled = !uiState.isLoading) {
+                    viewModel.setMode(AuthFormMode.ForgotPassword)
+                }.padding(vertical = 12.dp)
             )
+        } else {
+            Spacer(Modifier.height(16.dp))
+        }
 
-            Spacer(modifier = Modifier.height(32.dp))
+        uiState.errorMessageRes?.let { messageRes ->
+            Text(
+                text = stringResource(messageRes),
+                color = colors.red,
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+        }
+        uiState.successMessageRes?.let { messageRes ->
+            Text(
+                text = stringResource(messageRes),
+                color = colors.green,
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+        }
 
-            // Login Button
-            Button(
-                onClick = onLoginSuccess,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.acc,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(stringResource(R.string.log_in), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Divider
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                HorizontalDivider(modifier = Modifier.weight(1f), color = colors.bord)
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = { focusManager.clearFocus(); viewModel.submit() },
+            enabled = !uiState.isLoading,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.acc, contentColor = Color.White)
+        ) {
+            if (uiState.isLoading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+            } else {
                 Text(
-                    text = stringResource(R.string.login_or),
-                    color = colors.tx2,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-                HorizontalDivider(modifier = Modifier.weight(1f), color = colors.bord)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Social Buttons
-            Button(
-                onClick = { },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.surf,
-                    contentColor = colors.tx1
-                ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, colors.bord)
-            ) {
-                Text(stringResource(R.string.continue_with_google), fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Row {
-                Text(
-                    text = stringResource(R.string.login_dont_have_account) + " ",
-                    color = colors.tx2,
-                    fontSize = 14.sp
-                )
-                Text(
-                    text = stringResource(R.string.sign_up),
-                    color = colors.acc,
+                    text = when (uiState.mode) {
+                        AuthFormMode.SignIn -> stringResource(R.string.sign_in)
+                        AuthFormMode.SignUp -> stringResource(R.string.create_account)
+                        AuthFormMode.ForgotPassword -> stringResource(R.string.auth_send_reset_link)
+                    },
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    modifier = Modifier.clickable { }
+                    fontSize = 16.sp
                 )
             }
         }
+
+        if (uiState.mode != AuthFormMode.ForgotPassword && webClientId != null) {
+            Spacer(Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                HorizontalDivider(Modifier.weight(1f), color = colors.bord)
+                Text(stringResource(R.string.login_or), color = colors.tx2, modifier = Modifier.padding(horizontal = 12.dp))
+                HorizontalDivider(Modifier.weight(1f), color = colors.bord)
+            }
+            Spacer(Modifier.height(20.dp))
+            OutlinedButton(
+                onClick = {
+                    if (!viewModel.beginGoogleSignIn()) return@OutlinedButton
+                    val activity = context.findActivity() as? Activity
+                    if (activity == null) {
+                        viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Unknown)
+                        return@OutlinedButton
+                    }
+                    scope.launch {
+                        try {
+                            val googleIdOption = GetGoogleIdOption.Builder()
+                                .setFilterByAuthorizedAccounts(false)
+                                .setServerClientId(webClientId)
+                                .build()
+                            val request = GetCredentialRequest.Builder()
+                                .addCredentialOption(googleIdOption)
+                                .build()
+                            val response = CredentialManager.create(activity).getCredential(activity, request)
+                            val credential = response.credential
+                            if (credential is CustomCredential &&
+                                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                            ) {
+                                viewModel.signInWithGoogleIdToken(GoogleIdTokenCredential.createFrom(credential.data).idToken)
+                            } else {
+                                viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Unknown)
+                            }
+                        } catch (cancellation: CancellationException) {
+                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Cancelled)
+                            throw cancellation
+                        } catch (_: GetCredentialCancellationException) {
+                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Cancelled)
+                        } catch (_: GetCredentialException) {
+                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Network)
+                        } catch (_: Exception) {
+                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Unknown)
+                        }
+                    }
+                },
+                enabled = !uiState.isLoading,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.bord),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.tx1)
+            ) {
+                Text(stringResource(R.string.continue_with_google), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        when (uiState.mode) {
+            AuthFormMode.SignIn -> AuthModeLink(
+                prompt = stringResource(R.string.login_dont_have_account),
+                action = stringResource(R.string.sign_up),
+                onClick = { viewModel.setMode(AuthFormMode.SignUp) }
+            )
+            AuthFormMode.SignUp -> AuthModeLink(
+                prompt = stringResource(R.string.auth_already_have_account),
+                action = stringResource(R.string.sign_in),
+                onClick = { viewModel.setMode(AuthFormMode.SignIn) }
+            )
+            AuthFormMode.ForgotPassword -> AuthModeLink(
+                prompt = stringResource(R.string.auth_remembered_password),
+                action = stringResource(R.string.sign_in),
+                onClick = { viewModel.setMode(AuthFormMode.SignIn) }
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(R.string.auth_use_without_account),
+            color = colors.tx2,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.clickable(enabled = !uiState.isLoading, onClick = onSkip).padding(12.dp)
+        )
+    }
+}
+
+@Composable
+private fun AuthModeLink(prompt: String, action: String, onClick: () -> Unit) {
+    val colors = SmartClickThemeTokens.colors
+    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Text(prompt, color = colors.tx2, fontSize = 14.sp)
+        Text(
+            text = action,
+            color = colors.acc,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            modifier = Modifier.clickable(onClick = onClick).padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
+        )
     }
 }

@@ -306,6 +306,32 @@
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Inserisci un indirizzo email valido.</string>
+    <string name="auth_password_too_short">La password deve contenere almeno 6 caratteri.</string>
+    <string name="auth_invalid_credentials">Email o password non corretti.</string>
+    <string name="auth_email_already_in_use">Esiste già un account con questa email.</string>
+    <string name="auth_account_conflict">Questo account è collegato a un altro metodo di accesso.</string>
+    <string name="auth_user_disabled">Questo account è stato disattivato.</string>
+    <string name="auth_user_not_found">Non è stato trovato un account con questa email.</string>
+    <string name="auth_too_many_requests">Troppi tentativi. Riprova più tardi.</string>
+    <string name="auth_network_error">Errore di rete. Controlla la connessione e riprova.</string>
+    <string name="auth_cancelled">Accesso annullato.</string>
+    <string name="auth_requires_recent_login">Accedi di nuovo prima di eliminare questo account.</string>
+    <string name="auth_unknown_error">Impossibile completare la richiesta. Riprova.</string>
+    <string name="auth_password_reset_sent">Email per reimpostare la password inviata.</string>
+    <string name="auth_account_benefits">Accedi per ripristinare Premium e sincronizzare le impostazioni tra dispositivi.</string>
+    <string name="auth_send_reset_link">Invia email di reimpostazione</string>
+    <string name="auth_already_have_account">Hai già un account?</string>
+    <string name="auth_remembered_password">Ricordi la password?</string>
+    <string name="auth_use_without_account">Continua senza account</string>
+    <string name="auth_show_password">Mostra password</string>
+    <string name="auth_hide_password">Nascondi password</string>
+    <string name="auth_delete_account">Elimina account</string>
+    <string name="auth_delete_account_title">Eliminare il tuo account?</string>
+    <string name="auth_delete_account_message">L’account verrà eliminato definitivamente. Potrebbe essere necessario accedere di nuovo per confermare.</string>
+    <string name="auth_confirm_delete">Elimina definitivamente</string>
+    <string name="auth_account_deleted">Account eliminato.</string>
+    <string name="auth_loading">Caricamento…</string>
 </resources>
 
 

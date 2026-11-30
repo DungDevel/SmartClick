@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 class NoOpAuthRepository : IAuthRepository {
+    override val isAvailable: Boolean = false
     override val authState = kotlinx.coroutines.flow.MutableStateFlow<AuthState>(AuthState.Guest)
     override suspend fun signInWithGoogleIdToken(idToken: String): AuthResult<AuthUser> = unavailable()
     override suspend fun signUpEmail(email: String, password: String): AuthResult<AuthUser> = unavailable()

@@ -287,6 +287,32 @@
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="auth_password_too_short">Das Passwort muss mindestens 6 Zeichen lang sein.</string>
+    <string name="auth_invalid_credentials">E-Mail-Adresse oder Passwort ist falsch.</string>
+    <string name="auth_email_already_in_use">Für diese E-Mail-Adresse gibt es bereits ein Konto.</string>
+    <string name="auth_account_conflict">Dieses Konto ist mit einer anderen Anmeldemethode verknüpft.</string>
+    <string name="auth_user_disabled">Dieses Konto wurde deaktiviert.</string>
+    <string name="auth_user_not_found">Für diese E-Mail-Adresse wurde kein Konto gefunden.</string>
+    <string name="auth_too_many_requests">Zu viele Versuche. Versuche es später erneut.</string>
+    <string name="auth_network_error">Netzwerkfehler. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="auth_cancelled">Anmeldung abgebrochen.</string>
+    <string name="auth_requires_recent_login">Melde dich erneut an, bevor du dieses Konto löschst.</string>
+    <string name="auth_unknown_error">Die Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.</string>
+    <string name="auth_password_reset_sent">E-Mail zum Zurücksetzen des Passworts wurde gesendet.</string>
+    <string name="auth_account_benefits">Melde dich an, um Premium wiederherzustellen und Einstellungen geräteübergreifend zu synchronisieren.</string>
+    <string name="auth_send_reset_link">E-Mail zum Zurücksetzen senden</string>
+    <string name="auth_already_have_account">Du hast bereits ein Konto?</string>
+    <string name="auth_remembered_password">Kennst du dein Passwort wieder?</string>
+    <string name="auth_use_without_account">Ohne Konto fortfahren</string>
+    <string name="auth_show_password">Passwort anzeigen</string>
+    <string name="auth_hide_password">Passwort ausblenden</string>
+    <string name="auth_delete_account">Konto löschen</string>
+    <string name="auth_delete_account_title">Konto löschen?</string>
+    <string name="auth_delete_account_message">Dadurch wird dein Konto dauerhaft gelöscht. Möglicherweise musst du dich vor der Bestätigung erneut anmelden.</string>
+    <string name="auth_confirm_delete">Dauerhaft löschen</string>
+    <string name="auth_account_deleted">Konto gelöscht.</string>
+    <string name="auth_loading">Wird geladen…</string>
 </resources>
 
 

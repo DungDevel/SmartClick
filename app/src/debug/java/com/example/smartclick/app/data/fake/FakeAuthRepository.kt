@@ -12,6 +12,7 @@ import javax.inject.Singleton
 
 @Singleton
 class FakeAuthRepository @Inject constructor() : IAuthRepository {
+    override val isAvailable: Boolean = true
     private val mutableAuthState = MutableStateFlow<AuthState>(AuthState.Guest)
     override val authState: StateFlow<AuthState> = mutableAuthState
 

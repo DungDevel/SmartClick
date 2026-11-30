@@ -305,6 +305,32 @@
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">有効なメールアドレスを入力してください。</string>
+    <string name="auth_password_too_short">パスワードは6文字以上にしてください。</string>
+    <string name="auth_invalid_credentials">メールアドレスまたはパスワードが正しくありません。</string>
+    <string name="auth_email_already_in_use">このメールアドレスはすでにアカウントで使用されています。</string>
+    <string name="auth_account_conflict">このアカウントは別のログイン方法に関連付けられています。</string>
+    <string name="auth_user_disabled">このアカウントは無効になっています。</string>
+    <string name="auth_user_not_found">このメールアドレスのアカウントが見つかりません。</string>
+    <string name="auth_too_many_requests">試行回数が多すぎます。しばらくしてからもう一度お試しください。</string>
+    <string name="auth_network_error">ネットワークエラーです。接続を確認してもう一度お試しください。</string>
+    <string name="auth_cancelled">ログインをキャンセルしました。</string>
+    <string name="auth_requires_recent_login">アカウントを削除する前に、もう一度ログインしてください。</string>
+    <string name="auth_unknown_error">リクエストを完了できませんでした。もう一度お試しください。</string>
+    <string name="auth_password_reset_sent">パスワード再設定メールを送信しました。</string>
+    <string name="auth_account_benefits">ログインするとPremiumを復元し、端末間で設定を同期できます。</string>
+    <string name="auth_send_reset_link">再設定メールを送信</string>
+    <string name="auth_already_have_account">すでにアカウントをお持ちですか？</string>
+    <string name="auth_remembered_password">パスワードを思い出しましたか？</string>
+    <string name="auth_use_without_account">アカウントなしで続行</string>
+    <string name="auth_show_password">パスワードを表示</string>
+    <string name="auth_hide_password">パスワードを非表示</string>
+    <string name="auth_delete_account">アカウントを削除</string>
+    <string name="auth_delete_account_title">アカウントを削除しますか？</string>
+    <string name="auth_delete_account_message">アカウントは完全に削除されます。確認のため再ログインが必要な場合があります。</string>
+    <string name="auth_confirm_delete">完全に削除</string>
+    <string name="auth_account_deleted">アカウントを削除しました。</string>
+    <string name="auth_loading">読み込み中…</string>
 </resources>
 
 

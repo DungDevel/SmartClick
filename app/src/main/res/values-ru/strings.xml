@@ -307,6 +307,32 @@
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Введите действительный адрес электронной почты.</string>
+    <string name="auth_password_too_short">Пароль должен содержать не менее 6 символов.</string>
+    <string name="auth_invalid_credentials">Неверный адрес электронной почты или пароль.</string>
+    <string name="auth_email_already_in_use">Аккаунт с этим адресом электронной почты уже существует.</string>
+    <string name="auth_account_conflict">Этот аккаунт связан с другим способом входа.</string>
+    <string name="auth_user_disabled">Этот аккаунт отключён.</string>
+    <string name="auth_user_not_found">Аккаунт с таким адресом электронной почты не найден.</string>
+    <string name="auth_too_many_requests">Слишком много попыток. Повторите позже.</string>
+    <string name="auth_network_error">Ошибка сети. Проверьте подключение и повторите попытку.</string>
+    <string name="auth_cancelled">Вход отменён.</string>
+    <string name="auth_requires_recent_login">Войдите снова, прежде чем удалять аккаунт.</string>
+    <string name="auth_unknown_error">Не удалось выполнить запрос. Повторите попытку.</string>
+    <string name="auth_password_reset_sent">Письмо для сброса пароля отправлено.</string>
+    <string name="auth_account_benefits">Войдите, чтобы восстановить Premium и синхронизировать настройки между устройствами.</string>
+    <string name="auth_send_reset_link">Отправить письмо для сброса</string>
+    <string name="auth_already_have_account">Уже есть аккаунт?</string>
+    <string name="auth_remembered_password">Вспомнили пароль?</string>
+    <string name="auth_use_without_account">Продолжить без аккаунта</string>
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
+    <string name="auth_delete_account">Удалить аккаунт</string>
+    <string name="auth_delete_account_title">Удалить аккаунт?</string>
+    <string name="auth_delete_account_message">Аккаунт будет удалён навсегда. Для подтверждения может потребоваться снова войти.</string>
+    <string name="auth_confirm_delete">Удалить навсегда</string>
+    <string name="auth_account_deleted">Аккаунт удалён.</string>
+    <string name="auth_loading">Загрузка…</string>
 </resources>
 
 
