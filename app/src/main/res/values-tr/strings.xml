@@ -204,6 +204,8 @@
     <string name="touchpad_keyboard">Klavye</string>
     <string name="touchpad_right_click">Sağ Tık</string>
     <string name="login_welcome_back">Tekrar hoş geldiniz</string>
+    <string name="auth_sign_in_title">SmartClick’te oturum aç</string>
+    <string name="auth_sign_in_optional_subtitle">Oturum açmak isteğe bağlıdır. Premium’u geri yükleyin ve ayarları eşitleyin.</string>
     <string name="login_forgot_password">Şifrenizi mi unuttunuz?</string>
     <string name="login_or">VEYA</string>
     <string name="login_dont_have_account">Hesabınız yok mu?</string>

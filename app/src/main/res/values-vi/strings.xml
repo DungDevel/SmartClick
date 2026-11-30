@@ -217,6 +217,8 @@
     <string name="touchpad_right_click">Nhấp chuột phải</string>
 
     <string name="login_welcome_back">Chào mừng trở lại</string>
+    <string name="auth_sign_in_title">Đăng nhập SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Đăng nhập là tuỳ chọn để khôi phục Premium và đồng bộ cài đặt.</string>
     <string name="login_forgot_password">Quên mật khẩu?</string>
     <string name="login_or">HOẶC</string>
     <string name="login_dont_have_account">Chưa có tài khoản?</string>

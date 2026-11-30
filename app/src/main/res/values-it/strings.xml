@@ -205,6 +205,8 @@
     <string name="touchpad_keyboard">Tastiera</string>
     <string name="touchpad_right_click">Clic destro</string>
     <string name="login_welcome_back">Bentornato</string>
+    <string name="auth_sign_in_title">Accedi a SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">L’accesso è facoltativo. Ripristina Premium e sincronizza le impostazioni.</string>
     <string name="login_forgot_password">Password dimenticata?</string>
     <string name="login_or">OPPURE</string>
     <string name="login_dont_have_account">Non hai un account?</string>

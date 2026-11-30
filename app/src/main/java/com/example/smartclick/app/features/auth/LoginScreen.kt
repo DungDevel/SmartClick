@@ -136,7 +136,7 @@ fun LoginScreen(
         Spacer(Modifier.height(12.dp))
         Text(
             text = when (uiState.mode) {
-                AuthFormMode.SignIn -> stringResource(R.string.login_welcome_back)
+                AuthFormMode.SignIn -> stringResource(R.string.auth_sign_in_title)
                 AuthFormMode.SignUp -> stringResource(R.string.create_account)
                 AuthFormMode.ForgotPassword -> stringResource(R.string.login_forgot_password)
             },
@@ -146,7 +146,10 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.auth_account_benefits),
+            text = stringResource(
+                if (uiState.mode == AuthFormMode.SignIn) R.string.auth_sign_in_optional_subtitle
+                else R.string.auth_account_benefits
+            ),
             color = colors.tx2,
             fontSize = 14.sp
         )
@@ -184,8 +187,14 @@ fun LoginScreen(
                 colors = textFieldColors,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
-                    androidx.compose.material3.TextButton(onClick = { showPassword = !showPassword }, enabled = !uiState.isLoading) {
-                        Text(stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password), color = colors.tx2)
+                    IconButton(onClick = { showPassword = !showPassword }, enabled = !uiState.isLoading) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(
+                                if (showPassword) R.drawable.ic_visibility_off else R.drawable.ic_visibility
+                            ),
+                            contentDescription = stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password),
+                            tint = colors.tx2
+                        )
                     }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -265,14 +274,14 @@ fun LoginScreen(
                     }
                     scope.launch {
                         try {
-                            val googleIdOption = GetGoogleIdOption.Builder()
-                                .setFilterByAuthorizedAccounts(false)
-                                .setServerClientId(webClientId)
-                                .build()
-                            val request = GetCredentialRequest.Builder()
-                                .addCredentialOption(googleIdOption)
-                                .build()
-                            val response = CredentialManager.create(activity).getCredential(activity, request)
+                            val credentialManager = CredentialManager.create(activity)
+                            val response = try {
+                                credentialManager.getCredential(activity, googleCredentialRequest(webClientId, true))
+                            } catch (exception: NoCredentialException) {
+                                logGoogleSignInException(exception)
+                                Log.d("AuthDebug", "Retrying Google Sign-In with authorized-account filter disabled")
+                                credentialManager.getCredential(activity, googleCredentialRequest(webClientId, false))
+                            }
                             val credential = response.credential
                             if (credential is CustomCredential &&
                                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -350,6 +359,14 @@ fun LoginScreen(
             )
         }
     }
+}
+
+private fun googleCredentialRequest(webClientId: String, authorizedOnly: Boolean): GetCredentialRequest {
+    val googleIdOption = GetGoogleIdOption.Builder()
+        .setFilterByAuthorizedAccounts(authorizedOnly)
+        .setServerClientId(webClientId)
+        .build()
+    return GetCredentialRequest.Builder().addCredentialOption(googleIdOption).build()
 }
 
 private fun logGoogleSignInException(exception: Exception) {

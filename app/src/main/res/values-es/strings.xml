@@ -189,6 +189,8 @@
     <string name="touchpad_keyboard">Teclado</string>
     <string name="touchpad_right_click">Clic derecho</string>
     <string name="login_welcome_back">Te damos la bienvenida</string>
+    <string name="auth_sign_in_title">Inicia sesión en SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Iniciar sesión es opcional. Restaura Premium y sincroniza tus ajustes.</string>
     <string name="login_forgot_password">¿Olvidaste la contraseña?</string>
     <string name="login_or">O</string>
     <string name="login_dont_have_account">¿Aún no tienes una cuenta?</string>

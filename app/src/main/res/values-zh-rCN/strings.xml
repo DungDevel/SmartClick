@@ -203,6 +203,8 @@
     <string name="touchpad_keyboard">键盘</string>
     <string name="touchpad_right_click">右键点击</string>
     <string name="login_welcome_back">欢迎回来</string>
+    <string name="auth_sign_in_title">登录 SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">登录为可选操作，可用于恢复 Premium 和同步设置。</string>
     <string name="login_forgot_password">忘记密码？</string>
     <string name="login_or">或</string>
     <string name="login_dont_have_account">没有账户？</string>
