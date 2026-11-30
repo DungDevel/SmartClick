@@ -10,6 +10,7 @@ fun AuthError.toMessageRes(): Int = when (this) {
     AuthError.EmailAlreadyInUse -> R.string.auth_email_already_in_use
     AuthError.AccountConflict -> R.string.auth_account_conflict
     AuthError.UserDisabled -> R.string.auth_user_disabled
+    AuthError.GoogleAccountUnavailable -> R.string.auth_google_account_unavailable
     AuthError.WeakPassword -> R.string.auth_password_too_short
     AuthError.InvalidEmail -> R.string.auth_invalid_email
     AuthError.UserNotFound -> R.string.auth_user_not_found

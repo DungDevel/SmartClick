@@ -114,7 +114,8 @@ class AuthViewModelTest {
     fun `all domain auth errors have localized message resources`() {
         val errors = listOf(
             AuthError.InvalidCredentials, AuthError.EmailAlreadyInUse, AuthError.AccountConflict,
-            AuthError.UserDisabled, AuthError.WeakPassword, AuthError.InvalidEmail, AuthError.UserNotFound,
+            AuthError.UserDisabled, AuthError.GoogleAccountUnavailable, AuthError.WeakPassword,
+            AuthError.InvalidEmail, AuthError.UserNotFound,
             AuthError.TooManyRequests, AuthError.Network, AuthError.Cancelled,
             AuthError.RequiresRecentLogin, AuthError.Unknown
         )

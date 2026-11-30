@@ -72,7 +72,6 @@ fun DeviceFoundScreen(
             when (result) {
                 is ConnectOutcome.Connected -> {
                     onNext()
-                    onClose() // Also close in case it's an overlay
                 }
                 is ConnectOutcome.PaywallRequired -> {
                     onLimitExceeded()

@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">永久删除</string>
     <string name="auth_account_deleted">账号已删除。</string>
     <string name="auth_loading">正在加载…</string>
+    <string name="auth_google_account_unavailable">此设备上没有可用的 Google 账号。请在设备设置中添加 Google 账号，然后重试。</string>
 </resources>
 
 

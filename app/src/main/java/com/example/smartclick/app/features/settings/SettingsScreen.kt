@@ -9,7 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.smartclick.app.features.onboarding.LanguageScreen
 
 @Composable
-fun SettingsScreen(onNavigateToLogin: () -> Unit = {}) {
+fun SettingsScreen(onNavigateToLogin: (String) -> Unit = {}) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = "main") {
@@ -21,7 +21,7 @@ fun SettingsScreen(onNavigateToLogin: () -> Unit = {}) {
         composable("account") {
             AccountInformationScreen(
                 onBack = { navController.popBackStack() },
-                onNavigateToLogin = onNavigateToLogin
+                onNavigateToLogin = { onNavigateToLogin("settings") }
             )
         }
         composable("language") {
@@ -51,7 +51,10 @@ fun SettingsScreen(onNavigateToLogin: () -> Unit = {}) {
             HapticFeedbackScreen(onBack = { navController.popBackStack() })
         }
         composable("premium") {
-            UpdateToPremiumScreen(onBack = { navController.popBackStack() })
+            UpdateToPremiumScreen(
+                onBack = { navController.popBackStack() },
+                onNavigateToLogin = { returnTo -> onNavigateToLogin(returnTo) }
+            )
         }
         composable("ads_test") {
             DebugAdsTestNavGraph(onBack = { navController.popBackStack() })

@@ -44,6 +44,7 @@ class AuthViewModel @Inject constructor(
     }
 
     val isAvailable: Boolean get() = authRepository.isAvailable
+    val currentAuthState: AuthState get() = authRepository.authState.value
 
     fun setMode(mode: AuthFormMode) {
         if (mutableUiState.value.isLoading) return

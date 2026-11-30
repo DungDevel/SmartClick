@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">Kalıcı olarak sil</string>
     <string name="auth_account_deleted">Hesap silindi.</string>
     <string name="auth_loading">Yükleniyor…</string>
+    <string name="auth_google_account_unavailable">Bu cihazda kullanılabilir bir Google hesabı yok. Cihaz ayarlarından bir Google hesabı ekleyip tekrar deneyin.</string>
 </resources>
 
 

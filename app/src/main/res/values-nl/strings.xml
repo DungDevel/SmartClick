@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">Definitief verwijderen</string>
     <string name="auth_account_deleted">Account verwijderd.</string>
     <string name="auth_loading">Laden…</string>
+    <string name="auth_google_account_unavailable">Er is geen Google-account beschikbaar op dit apparaat. Voeg een Google-account toe via de apparaatinstellingen en probeer het opnieuw.</string>
 </resources>
 
 

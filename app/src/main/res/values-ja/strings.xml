@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">完全に削除</string>
     <string name="auth_account_deleted">アカウントを削除しました。</string>
     <string name="auth_loading">読み込み中…</string>
+    <string name="auth_google_account_unavailable">この端末で利用できる Google アカウントがありません。端末の設定で Google アカウントを追加して、もう一度お試しください。</string>
 </resources>
 
 

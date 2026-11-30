@@ -1,6 +1,8 @@
 package com.example.smartclick.app.features.auth
 
 import android.app.Activity
+import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,18 +61,22 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.example.smartclick.BuildConfig
 import com.example.smartclick.R
 import com.example.smartclick.app.ads.findActivity
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
-    onSkip: () -> Unit,
+    onSkip: (() -> Unit)?,
+    onBack: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -102,6 +109,8 @@ fun LoginScreen(
         }
     }
 
+    BackHandler(onBack = onBack)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -111,6 +120,20 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            androidx.compose.material3.IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                    tint = colors.tx1
+                )
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(12.dp))
         Text(
             text = when (uiState.mode) {
                 AuthFormMode.SignIn -> stringResource(R.string.login_welcome_back)
@@ -259,14 +282,32 @@ fun LoginScreen(
                                 viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Unknown)
                             }
                         } catch (cancellation: CancellationException) {
+                            logGoogleSignInException(cancellation)
                             viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Cancelled)
                             throw cancellation
-                        } catch (_: GetCredentialCancellationException) {
+                        } catch (exception: GetCredentialCancellationException) {
+                            logGoogleSignInException(exception)
                             viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Cancelled)
-                        } catch (_: GetCredentialException) {
-                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Network)
-                        } catch (_: Exception) {
-                            viewModel.googleSignInFailed(com.example.smartclick.app.domain.model.AuthError.Unknown)
+                        } catch (exception: NoCredentialException) {
+                            logGoogleSignInException(exception)
+                            viewModel.googleSignInFailed(
+                                requireNotNull(mapCredentialManagerFailure(CredentialManagerFailureKind.NoCredential))
+                            )
+                        } catch (exception: GetCredentialException) {
+                            logGoogleSignInException(exception)
+                            viewModel.googleSignInFailed(
+                                requireNotNull(mapCredentialManagerFailure(CredentialManagerFailureKind.ServiceOrNetwork))
+                            )
+                        } catch (exception: GoogleIdTokenParsingException) {
+                            logGoogleSignInException(exception)
+                            viewModel.googleSignInFailed(
+                                requireNotNull(mapCredentialManagerFailure(CredentialManagerFailureKind.Unknown))
+                            )
+                        } catch (exception: Exception) {
+                            logGoogleSignInException(exception)
+                            viewModel.googleSignInFailed(
+                                requireNotNull(mapCredentialManagerFailure(CredentialManagerFailureKind.Unknown))
+                            )
                         }
                     }
                 },
@@ -300,13 +341,26 @@ fun LoginScreen(
         }
 
         Spacer(Modifier.height(20.dp))
-        Text(
-            text = stringResource(R.string.auth_use_without_account),
-            color = colors.tx2,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.clickable(enabled = !uiState.isLoading, onClick = onSkip).padding(12.dp)
-        )
+        if (onSkip != null) {
+            Text(
+                text = stringResource(R.string.auth_use_without_account),
+                color = colors.tx2,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.clickable(enabled = !uiState.isLoading, onClick = onSkip).padding(12.dp)
+            )
+        }
     }
+}
+
+private fun logGoogleSignInException(exception: Exception) {
+    if (!BuildConfig.DEBUG) return
+    val type = (exception as? GetCredentialException)?.type
+    val message = if (type == null) {
+        "Google Sign-In exception=${exception.javaClass.simpleName}"
+    } else {
+        "Google Sign-In exception=${exception.javaClass.simpleName} type=$type"
+    }
+    Log.d("AuthDebug", message)
 }
 
 @Composable

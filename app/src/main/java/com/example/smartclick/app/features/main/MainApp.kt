@@ -37,7 +37,7 @@ sealed class AppTab(val titleResId: Int, val icon: Int) {
 }
 
 @Composable
-fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: () -> Unit = {}) {
+fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: (String) -> Unit = {}) {
     var currentTabName by rememberSaveable { mutableStateOf(AppTab.Remote.javaClass.simpleName) }
     var showDeviceFound by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors

@@ -353,4 +353,5 @@ Effortlessly
     <string name="auth_confirm_delete">Delete permanently</string>
     <string name="auth_account_deleted">Account deleted.</string>
     <string name="auth_loading">Loading…</string>
+    <string name="auth_google_account_unavailable">No Google account is available on this device. Add a Google account in device settings, then try again.</string>
 </resources>

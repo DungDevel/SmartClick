@@ -313,6 +313,7 @@
     <string name="auth_confirm_delete">Dauerhaft löschen</string>
     <string name="auth_account_deleted">Konto gelöscht.</string>
     <string name="auth_loading">Wird geladen…</string>
+    <string name="auth_google_account_unavailable">Auf diesem Gerät ist kein Google-Konto verfügbar. Füge in den Geräteeinstellungen ein Google-Konto hinzu und versuche es erneut.</string>
 </resources>
 
 

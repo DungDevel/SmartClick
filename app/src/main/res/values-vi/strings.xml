@@ -349,4 +349,5 @@ một cách dễ dàng</string>
     <string name="auth_confirm_delete">Xóa vĩnh viễn</string>
     <string name="auth_account_deleted">Đã xóa tài khoản.</string>
     <string name="auth_loading">Đang tải…</string>
+    <string name="auth_google_account_unavailable">Thiết bị chưa có tài khoản Google. Hãy thêm tài khoản Google trong phần cài đặt thiết bị rồi thử lại.</string>
 </resources>

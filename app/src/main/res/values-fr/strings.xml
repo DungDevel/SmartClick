@@ -334,5 +334,6 @@ Facilement
     <string name="auth_confirm_delete">Supprimer définitivement</string>
     <string name="auth_account_deleted">Compte supprimé.</string>
     <string name="auth_loading">Chargement…</string>
+    <string name="auth_google_account_unavailable">Aucun compte Google n’est disponible sur cet appareil. Ajoutez-en un dans les paramètres de l’appareil, puis réessayez.</string>
 </resources>
 

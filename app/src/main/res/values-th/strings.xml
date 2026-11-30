@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">ลบอย่างถาวร</string>
     <string name="auth_account_deleted">ลบบัญชีแล้ว</string>
     <string name="auth_loading">กำลังโหลด…</string>
+    <string name="auth_google_account_unavailable">ไม่มีบัญชี Google ในอุปกรณ์นี้ โปรดเพิ่มบัญชี Google ในการตั้งค่าอุปกรณ์แล้วลองอีกครั้ง</string>
 </resources>
 
 

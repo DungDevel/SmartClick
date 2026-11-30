@@ -314,6 +314,7 @@
     <string name="auth_confirm_delete">Eliminar permanentemente</string>
     <string name="auth_account_deleted">Cuenta eliminada.</string>
     <string name="auth_loading">Cargando…</string>
+    <string name="auth_google_account_unavailable">No hay ninguna cuenta de Google disponible en este dispositivo. Añade una cuenta en los ajustes del dispositivo e inténtalo de nuevo.</string>
 </resources>
 
 

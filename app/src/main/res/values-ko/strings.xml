@@ -331,6 +331,7 @@
     <string name="auth_confirm_delete">영구 삭제</string>
     <string name="auth_account_deleted">계정이 삭제되었습니다.</string>
     <string name="auth_loading">불러오는 중…</string>
+    <string name="auth_google_account_unavailable">이 기기에서 사용할 수 있는 Google 계정이 없습니다. 기기 설정에서 Google 계정을 추가한 후 다시 시도하세요.</string>
 </resources>
 
 

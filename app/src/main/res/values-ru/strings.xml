@@ -333,6 +333,7 @@
     <string name="auth_confirm_delete">Удалить навсегда</string>
     <string name="auth_account_deleted">Аккаунт удалён.</string>
     <string name="auth_loading">Загрузка…</string>
+    <string name="auth_google_account_unavailable">На этом устройстве нет доступного аккаунта Google. Добавьте аккаунт в настройках устройства и повторите попытку.</string>
 </resources>
 
 

@@ -32,6 +32,7 @@ import com.example.smartclick.R
 @Composable
 fun UpdateToPremiumScreen(
     onBack: () -> Unit,
+    onNavigateToLogin: (String) -> Unit = {},
     viewModel: PremiumViewModel = hiltViewModel()
 ) {
     val colors = SmartClickThemeTokens.colors
@@ -48,6 +49,13 @@ fun UpdateToPremiumScreen(
     var purchaseRequested by remember { mutableStateOf(false) }
     LaunchedEffect(isPremium, purchaseRequested) {
         if (isPremium && purchaseRequested) onBack()
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is PremiumEvent.RequireLogin -> onNavigateToLogin(event.returnTo)
+            }
+        }
     }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -152,9 +160,8 @@ fun UpdateToPremiumScreen(
 
             Button(
                 onClick = {
-                    purchaseRequested = true
                     (context as? android.app.Activity)?.let { activity ->
-                        viewModel.onStartFreeTrial(activity, selectedPlanId)
+                        purchaseRequested = viewModel.onStartFreeTrial(activity, selectedPlanId)
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp).shadow(8.dp, RoundedCornerShape(14.dp), spotColor = colors.acGlow),
