@@ -13,17 +13,28 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import com.example.smartclick.BuildConfig
 import com.example.smartclick.R
+import com.example.smartclick.app.domain.repository.ISettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
+import java.util.Locale
 
 class AndroidSpeechToText @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val settingsRepository: ISettingsRepository
 ) : SpeechToTextEngine {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow<SpeechState>(SpeechState.Idle)
     override val state: StateFlow<SpeechState> = _state.asStateFlow()
 
@@ -75,12 +86,16 @@ class AndroidSpeechToText @Inject constructor(
     private var hasRetried = false
     private var hasReceivedReady = false
     private var startListeningTimestamp = 0L
+    private var beginSessionJob: Job? = null
 
     override fun startListening() {
         if (BuildConfig.DEBUG) {
             Log.d("VoiceDebug", "startListening requested")
         }
-        mainHandler.post { beginSession() }
+        mainHandler.post {
+            beginSessionJob?.cancel()
+            beginSessionJob = sessionScope.launch { beginSession() }
+        }
     }
 
     private fun getVoiceRecognitionServiceInfo(): String {
@@ -101,7 +116,7 @@ class AndroidSpeechToText @Inject constructor(
         return "unknown"
     }
 
-    private fun beginSession() {
+    private suspend fun beginSession() {
         destroyRecognizer()
         _state.value = SpeechState.Idle
         val id = ++sessionId
@@ -127,11 +142,19 @@ class AndroidSpeechToText @Inject constructor(
             recognizer = SpeechRecognizer.createSpeechRecognizer(context).also {
                 it.setRecognitionListener(listener)
             }
-            val locale = SpeechLocaleSelector.forLanguageTag(
-                context.resources.configuration.locales[0]?.toLanguageTag().orEmpty()
-            )
+            val appLanguageTag = try {
+                settingsRepository.settings.first().languageTag
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (exception: Exception) {
+                if (BuildConfig.DEBUG) {
+                    Log.w("VoiceDebug", "Unable to read app language tag; using device locale", exception)
+                }
+                null
+            }
+            val locale = SpeechLocaleSelector.forDefault(appLanguageTag, Locale.getDefault().toLanguageTag())
             if (BuildConfig.DEBUG) {
-                Log.d("VoiceDebug", "Using locale tag: $locale")
+                Log.d("VoiceDebug", "Recognizer EXTRA_LANGUAGE=$locale (appLanguageTag=${appLanguageTag ?: "unset"})")
             }
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -144,6 +167,8 @@ class AndroidSpeechToText @Inject constructor(
             if (BuildConfig.DEBUG) {
                 Log.d("VoiceDebug", "recognizer.startListening called")
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: SecurityException) {
             if (BuildConfig.DEBUG) {
                 Log.e("VoiceDebug", "SecurityException starting speech: ${e.message}")
@@ -162,6 +187,7 @@ class AndroidSpeechToText @Inject constructor(
             Log.d("VoiceDebug", "stopListening requested")
         }
         mainHandler.post {
+            beginSessionJob?.cancel()
             val current = recognizer ?: return@post
             try {
                 current.stopListening()
@@ -180,6 +206,7 @@ class AndroidSpeechToText @Inject constructor(
             Log.d("VoiceDebug", "destroy requested / cancel called")
         }
         mainHandler.post {
+            beginSessionJob?.cancel()
             sessionId++
             destroyRecognizer()
             _state.value = SpeechState.Idle
@@ -294,7 +321,8 @@ class AndroidSpeechToText @Inject constructor(
                 destroyRecognizer()
                 mainHandler.postDelayed({
                     if (active()) {
-                        beginSession()
+                        beginSessionJob?.cancel()
+                        beginSessionJob = sessionScope.launch { beginSession() }
                     }
                 }, 500L)
                 return
