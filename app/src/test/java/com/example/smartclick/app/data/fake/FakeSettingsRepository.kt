@@ -46,6 +46,11 @@ class FakeSettingsRepository(
         _settings.value = _settings.value.copy(lastExitAt = timestamp)
     }
 
+    override suspend fun setScreenshotFormat(format: String) { _settings.value = _settings.value.copy(screenshotFormat = format) }
+    override suspend fun setScreenshotJpegQuality(quality: String) { _settings.value = _settings.value.copy(screenshotJpegQuality = quality) }
+    override suspend fun setScreenshotAutoSave(enabled: Boolean) { _settings.value = _settings.value.copy(screenshotAutoSave = enabled) }
+    override suspend fun setScreenshotFeedback(enabled: Boolean) { _settings.value = _settings.value.copy(screenshotFeedback = enabled) }
+
     override suspend fun setMuteState(deviceId: String, state: Int) {
         muteMap[deviceId] = state
     }

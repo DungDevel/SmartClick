@@ -11,4 +11,8 @@ data class AppSettings(
     val lastPairedAt: Long = 0L,
     val lastScanningAppOpenDate: String = "",
     val lastExitAt: Long = 0L,
+    val screenshotFormat: String = "PNG",
+    val screenshotJpegQuality: String = "HIGH",
+    val screenshotAutoSave: Boolean = true,
+    val screenshotFeedback: Boolean = true,
 )

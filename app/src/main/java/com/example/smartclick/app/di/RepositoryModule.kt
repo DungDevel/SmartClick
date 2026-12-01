@@ -16,6 +16,9 @@ import dagger.hilt.components.SingletonComponent
 abstract class RepositoryModule {
 
     @Binds
+    abstract fun bindScreenshotRepository(impl: com.example.smartclick.app.data.repository.ScreenshotRepository): com.example.smartclick.app.domain.repository.IScreenshotRepository
+
+    @Binds
     abstract fun bindActiveTvSession(
         impl: com.example.smartclick.app.tvconnection.ActiveTvSession
     ): com.example.smartclick.app.domain.connection.IActiveTvSession
