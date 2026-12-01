@@ -19,7 +19,8 @@ import javax.inject.Inject
 sealed interface ScreenshotState {
     data object Idle : ScreenshotState
     data object Capturing : ScreenshotState
-    data class Captured(val uri: Uri) : ScreenshotState
+    data class Captured(val uri: Uri, val looksBlack: Boolean = false) : ScreenshotState
+    data object Deleted : ScreenshotState
     data class Error(val reason: ScreenCaptureFailure) : ScreenshotState
 }
 
@@ -34,11 +35,11 @@ class ScreenshotViewModel @Inject constructor(private val repository: IScreensho
         if (session.currentController.value == null) { _state.value = ScreenshotState.Error(ScreenCaptureFailure.NOT_CONNECTED); return@launch }
         _state.value = ScreenshotState.Capturing
         val result = repository.capture()
-        if (result.isSuccess) { lastCapturedUri = result.getOrNull(); _state.value = ScreenshotState.Captured(requireNotNull(lastCapturedUri)) }
+        if (result.isSuccess) { lastCapturedUri = result.getOrNull(); _state.value = ScreenshotState.Captured(requireNotNull(lastCapturedUri), repository.lastCaptureLooksBlack()) }
         else { val code = result.exceptionOrNull()?.message; val failure = repository.lastFailure()?.reason ?: runCatching { ScreenCaptureFailure.valueOf(code.orEmpty()) }.getOrDefault(ScreenCaptureFailure.ERROR); _state.value = ScreenshotState.Error(failure) }
     }
     fun delete() = viewModelScope.launch {
         val uri = lastCapturedUri ?: return@launch
-        if (repository.delete(uri)) { lastCapturedUri = null; _state.value = ScreenshotState.Idle }
+        if (repository.delete(uri)) { lastCapturedUri = null; _state.value = ScreenshotState.Deleted }
     }
 }

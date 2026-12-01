@@ -317,6 +317,7 @@
     <string name="auth_loading">Wird geladen…</string>
     <string name="auth_google_account_unavailable">Auf diesem Gerät ist kein Google-Konto verfügbar. Füge in den Geräteeinstellungen ein Google-Konto hinzu und versuche es erneut.</string>
     <string name="screenshot_unsupported">Dieser Fernseher unterstützt keine Screenshots</string><string name="screenshot_saved">Screenshot in Galerie gespeichert</string><string name="screenshot_deleted">Screenshot gelöscht</string><string name="screenshot_error">Screenshot konnte nicht aufgenommen werden</string><string name="screenshot_setup_required">Screenshot-Einrichtung erforderlich</string><string name="screenshot_setup_title">Screenshot-Einrichtung</string><string name="screenshot_setup_description">Anleitung verfügbar, sobald dieser Fernseher Aufnahmen unterstützt.</string><string name="screenshot_settings_title">Screenshot-Einstellungen</string><string name="screenshot_format">Bildformat</string><string name="screenshot_quality">JPEG-Qualität</string><string name="screenshot_auto_save">Automatisch in Galerie speichern</string><string name="screenshot_feedback">Ton- und Vibrationsfeedback</string><string name="screenshot_support">Screenshot-Unterstützung des Fernsehers</string>
+    <string name="screenshot_preview">Screenshot-Vorschau</string><string name="screenshot_black_warning">Das Bild ist fast schwarz; geschützte Inhalte werden möglicherweise ausgeblendet.</string>
 </resources>
 
 

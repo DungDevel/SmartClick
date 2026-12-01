@@ -335,6 +335,7 @@ Dengan Mudah</string>
     <string name="auth_loading">Memuat…</string>
     <string name="auth_google_account_unavailable">Tidak ada akun Google di perangkat ini. Tambahkan akun Google melalui setelan perangkat, lalu coba lagi.</string>
     <string name="screenshot_unsupported">TV ini tidak mendukung tangkapan layar</string><string name="screenshot_saved">Tangkapan layar disimpan ke galeri</string><string name="screenshot_deleted">Tangkapan layar dihapus</string><string name="screenshot_error">Tidak dapat mengambil tangkapan layar</string><string name="screenshot_setup_required">Penyiapan tangkapan layar diperlukan</string><string name="screenshot_setup_title">Penyiapan tangkapan layar</string><string name="screenshot_setup_description">Petunjuk tersedia saat TV ini mendukung tangkapan layar.</string><string name="screenshot_settings_title">Setelan tangkapan layar</string><string name="screenshot_format">Format gambar</string><string name="screenshot_quality">Kualitas JPEG</string><string name="screenshot_auto_save">Simpan otomatis ke galeri</string><string name="screenshot_feedback">Suara dan getaran</string><string name="screenshot_support">Dukungan tangkapan layar TV</string>
+    <string name="screenshot_preview">Pratinjau tangkapan layar</string><string name="screenshot_black_warning">Gambar tampak hampir hitam; konten yang dilindungi mungkin disembunyikan.</string>
 </resources>
 
 

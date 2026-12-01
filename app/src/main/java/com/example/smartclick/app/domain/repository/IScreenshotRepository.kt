@@ -7,4 +7,5 @@ interface IScreenshotRepository {
     suspend fun capture(): Result<Uri>
     suspend fun delete(uri: Uri): Boolean
     suspend fun lastFailure(): ScreenCaptureResult.Failure? = null
+    fun lastCaptureLooksBlack(): Boolean = false
 }

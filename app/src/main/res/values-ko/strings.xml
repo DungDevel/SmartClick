@@ -335,6 +335,7 @@
     <string name="auth_loading">불러오는 중…</string>
     <string name="auth_google_account_unavailable">이 기기에서 사용할 수 있는 Google 계정이 없습니다. 기기 설정에서 Google 계정을 추가한 후 다시 시도하세요.</string>
     <string name="screenshot_unsupported">이 TV는 스크린샷을 지원하지 않습니다</string><string name="screenshot_saved">스크린샷을 갤러리에 저장했습니다</string><string name="screenshot_deleted">스크린샷을 삭제했습니다</string><string name="screenshot_error">화면을 캡처할 수 없습니다</string><string name="screenshot_setup_required">스크린샷 설정이 필요합니다</string><string name="screenshot_setup_title">스크린샷 설정</string><string name="screenshot_setup_description">이 TV가 캡처를 지원하면 안내가 제공됩니다.</string><string name="screenshot_settings_title">스크린샷 설정</string><string name="screenshot_format">이미지 형식</string><string name="screenshot_quality">JPEG 품질</string><string name="screenshot_auto_save">갤러리에 자동 저장</string><string name="screenshot_feedback">소리 및 진동</string><string name="screenshot_support">TV 캡처 지원</string>
+    <string name="screenshot_preview">스크린샷 미리보기</string><string name="screenshot_black_warning">이미지가 거의 검은색입니다. 보호된 콘텐츠가 숨겨졌을 수 있습니다.</string>
 </resources>
 
 

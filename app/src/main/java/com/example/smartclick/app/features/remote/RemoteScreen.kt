@@ -120,7 +120,15 @@ fun RemoteScreen(
                 android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
                 if (state.reason == com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP) showScreenshotSetup = true
             }
-            is ScreenshotState.Captured -> android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
+            is ScreenshotState.Captured -> {
+                if (screenshotSettings.screenshotAutoSave) android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
+                if (state.looksBlack) android.widget.Toast.makeText(context, context.getString(R.string.screenshot_black_warning), android.widget.Toast.LENGTH_LONG).show()
+                if (screenshotSettings.screenshotFeedback) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    android.media.MediaActionSound().apply { load(android.media.MediaActionSound.SHUTTER_CLICK); play(android.media.MediaActionSound.SHUTTER_CLICK) }
+                }
+            }
+            ScreenshotState.Deleted -> android.widget.Toast.makeText(context, context.getString(R.string.screenshot_deleted), android.widget.Toast.LENGTH_SHORT).show()
             else -> Unit
         }
     }
@@ -814,17 +822,15 @@ fun RemoteScreen(
                             onStopVoice = {},
                             canDeleteScreenshot = screenshotViewModel.lastCapturedUri != null,
                             onDeleteScreenshot = {
-                                if (screenshotViewModel.lastCapturedUri != null) {
-                                    screenshotViewModel.delete()
-                                    android.widget.Toast.makeText(context, context.getString(R.string.screenshot_deleted), android.widget.Toast.LENGTH_SHORT).show()
-                                }
+                                if (screenshotViewModel.lastCapturedUri != null) screenshotViewModel.delete()
                             },
                             onTakeScreenshot = {
                                 if (android.os.Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                                     screenshotStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                                 } else screenshotViewModel.capture()
                             },
-                            onScreenshotConfig = { showScreenshotConfig = true }
+                            onScreenshotConfig = { showScreenshotConfig = true },
+                            screenshotUri = screenshotViewModel.lastCapturedUri
                         )
 
                         if (showVoiceSheet) {

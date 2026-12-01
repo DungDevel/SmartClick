@@ -318,6 +318,7 @@
     <string name="auth_loading">Cargando…</string>
     <string name="auth_google_account_unavailable">No hay ninguna cuenta de Google disponible en este dispositivo. Añade una cuenta en los ajustes del dispositivo e inténtalo de nuevo.</string>
     <string name="screenshot_unsupported">Este televisor no admite capturas</string><string name="screenshot_saved">Captura guardada en la galería</string><string name="screenshot_deleted">Captura eliminada</string><string name="screenshot_error">No se pudo capturar la pantalla</string><string name="screenshot_setup_required">Se requiere configurar las capturas</string><string name="screenshot_setup_title">Configurar capturas</string><string name="screenshot_setup_description">Las instrucciones estarán disponibles cuando este televisor admita capturas.</string><string name="screenshot_settings_title">Ajustes de captura</string><string name="screenshot_format">Formato de imagen</string><string name="screenshot_quality">Calidad JPEG</string><string name="screenshot_auto_save">Guardar automáticamente en la galería</string><string name="screenshot_feedback">Sonido y vibración</string><string name="screenshot_support">Compatibilidad del televisor</string>
+    <string name="screenshot_preview">Vista previa de captura</string><string name="screenshot_black_warning">La imagen parece casi negra; es posible que se oculte contenido protegido.</string>
 </resources>
 
 

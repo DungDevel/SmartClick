@@ -104,6 +104,8 @@
     <string name="screenshot_auto_save">Save to gallery automatically</string>
     <string name="screenshot_feedback">Sound and vibration feedback</string>
     <string name="screenshot_support">TV capture support</string>
+    <string name="screenshot_preview">Screenshot preview</string>
+    <string name="screenshot_black_warning">The image looks almost black; protected content may be hidden.</string>
     <string name="send_text_to_tv">Send text to TV</string>
 
     <!-- Channels & Cast -->

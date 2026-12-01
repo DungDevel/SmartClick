@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
@@ -34,8 +35,10 @@ class ScreenshotRepository @Inject constructor(
 ) : IScreenshotRepository {
     private val ownedUris = mutableSetOf<Uri>()
     private var failure: ScreenCaptureResult.Failure? = null
+    private var captureLooksBlack = false
 
     override suspend fun lastFailure() = failure
+    override fun lastCaptureLooksBlack() = captureLooksBlack
 
     override suspend fun capture(): Result<Uri> {
         val controller = session.currentController.value
@@ -53,6 +56,17 @@ class ScreenshotRepository @Inject constructor(
                 val jpeg = prefs.screenshotFormat == "JPEG"
                 val bitmap = BitmapFactory.decodeByteArray(result.bytes, 0, result.bytes.size)
                     ?: return Result.failure(IllegalArgumentException("Invalid image"))
+                var sampled = 0
+                var dark = 0
+                val stepX = (bitmap.width / 32).coerceAtLeast(1)
+                val stepY = (bitmap.height / 32).coerceAtLeast(1)
+                for (y in 0 until bitmap.height step stepY) for (x in 0 until bitmap.width step stepX) {
+                    val pixel = bitmap.getPixel(x, y)
+                    val brightness = ((pixel shr 16 and 0xff) + (pixel shr 8 and 0xff) + (pixel and 0xff)) / 3
+                    sampled++
+                    if (brightness < 16) dark++
+                }
+                captureLooksBlack = sampled > 0 && dark.toFloat() / sampled >= 0.9f
                 if (!prefs.screenshotAutoSave) {
                     val dir = File(context.cacheDir, "screenshots").apply { mkdirs() }
                     val file = File(dir, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat))
@@ -69,6 +83,9 @@ class ScreenshotRepository @Inject constructor(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SmartClick")
                         put(MediaStore.Images.Media.IS_PENDING, 1)
+                    } else {
+                        val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "SmartClick").apply { mkdirs() }
+                        put(MediaStore.Images.Media.DATA, File(directory, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat)).absolutePath)
                     }
                 }
                 val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)

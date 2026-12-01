@@ -318,6 +318,7 @@
     <string name="auth_loading">Carregando…</string>
     <string name="auth_google_account_unavailable">Não há uma Conta do Google disponível neste dispositivo. Adicione uma conta nas configurações do dispositivo e tente novamente.</string>
     <string name="screenshot_unsupported">Esta TV não oferece suporte a capturas de tela</string><string name="screenshot_saved">Captura salva na galeria</string><string name="screenshot_deleted">Captura excluída</string><string name="screenshot_error">Não foi possível capturar a tela</string><string name="screenshot_setup_required">É necessário configurar a captura</string><string name="screenshot_setup_title">Configuração de captura</string><string name="screenshot_setup_description">As instruções estarão disponíveis quando esta TV oferecer suporte à captura.</string><string name="screenshot_settings_title">Configurações de captura</string><string name="screenshot_format">Formato da imagem</string><string name="screenshot_quality">Qualidade JPEG</string><string name="screenshot_auto_save">Salvar automaticamente na galeria</string><string name="screenshot_feedback">Som e vibração</string><string name="screenshot_support">Suporte da TV à captura</string>
+    <string name="screenshot_preview">Prévia da captura</string><string name="screenshot_black_warning">A imagem parece quase preta; conteúdo protegido pode estar oculto.</string>
 </resources>
 
 

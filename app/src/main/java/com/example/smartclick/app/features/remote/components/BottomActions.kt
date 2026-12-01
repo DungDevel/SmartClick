@@ -23,6 +23,18 @@ import androidx.compose.ui.unit.sp
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import androidx.compose.ui.res.stringResource
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.getValue
@@ -37,9 +49,18 @@ fun BottomActions(
     canDeleteScreenshot: Boolean = false,
     onDeleteScreenshot: () -> Unit = {},
     onTakeScreenshot: () -> Unit = {},
-    onScreenshotConfig: () -> Unit = {}
+    onScreenshotConfig: () -> Unit = {},
+    screenshotUri: Uri? = null
 ) {
     val colors = SmartClickThemeTokens.colors
+    val context = LocalContext.current
+    val preview = remember(screenshotUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(screenshotUri) {
+        preview.value = screenshotUri?.let { uri -> withContext(Dispatchers.IO) {
+            if (uri.scheme == "file") BitmapFactory.decodeFile(uri.path)
+            else runCatching { context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) } }.getOrNull()
+        } }
+    }
 
     // Trạng thái nghe giờ hiện trong bảng VoiceSearchSheet, nút chỉ đóng vai trò mở bảng đó
     val isListening = false
@@ -58,6 +79,10 @@ fun BottomActions(
                 Text(stringResource(label), color = colors.tx2.copy(alpha = if (enabled) 1f else .4f), fontSize = 10.sp)
             }
         }
+    }
+    preview.value?.let { bitmap ->
+        Image(bitmap.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.size(56.dp).clip(CircleShape))
+        Spacer(modifier = Modifier.height(8.dp))
     }
     Row(
         modifier = Modifier
