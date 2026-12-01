@@ -334,6 +334,7 @@
     <string name="auth_account_deleted">Hesap silindi.</string>
     <string name="auth_loading">Yükleniyor…</string>
     <string name="auth_google_account_unavailable">Bu cihazda kullanılabilir bir Google hesabı yok. Cihaz ayarlarından bir Google hesabı ekleyip tekrar deneyin.</string>
+    <string name="screenshot_unsupported">Bu TV ekran görüntülerini desteklemiyor</string><string name="screenshot_saved">Ekran görüntüsü galeriye kaydedildi</string><string name="screenshot_deleted">Ekran görüntüsü silindi</string><string name="screenshot_error">Ekran görüntüsü alınamadı</string><string name="screenshot_setup_required">Ekran görüntüsü kurulumu gerekiyor</string><string name="screenshot_setup_title">Ekran görüntüsü kurulumu</string><string name="screenshot_setup_description">Bu TV yakalamayı desteklediğinde yönergeler sunulacak.</string><string name="screenshot_settings_title">Ekran görüntüsü ayarları</string><string name="screenshot_format">Görüntü biçimi</string><string name="screenshot_quality">JPEG kalitesi</string><string name="screenshot_auto_save">Galeriye otomatik kaydet</string><string name="screenshot_feedback">Ses ve titreşim</string><string name="screenshot_support">TV ekran görüntüsü desteği</string>
 </resources>
 
 

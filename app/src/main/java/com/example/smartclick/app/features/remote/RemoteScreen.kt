@@ -83,6 +83,10 @@ fun RemoteScreen(
     val colors = SmartClickThemeTokens.colors
 
     val activeDevice by viewModel.activeDevice.collectAsState()
+    val screenshotViewModel: ScreenshotViewModel = hiltViewModel()
+    val screenshotState by screenshotViewModel.state.collectAsState()
+    val screenshotSupport by screenshotViewModel.support.collectAsState()
+    val screenshotSettings by screenshotViewModel.settingsRepository.settings.collectAsState(initial = com.example.smartclick.app.domain.model.AppSettings())
     val connectionState by viewModel.connectionState.collectAsState()
     val controlsEnabled = connectionState is TvConnectionState.Connected
     val isHapticEnabled by viewModel.isHapticEnabled.collectAsState()
@@ -99,8 +103,40 @@ fun RemoteScreen(
 
     var showPowerOffDialog by remember { mutableStateOf(false) }
     var showVoiceSheet by remember { mutableStateOf(false) }
+    var showScreenshotConfig by remember { mutableStateOf(false) }
+    var showScreenshotSetup by remember { mutableStateOf(false) }
     var showPermissionDialog by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
+
+    LaunchedEffect(screenshotState) {
+        when (val state = screenshotState) {
+            is ScreenshotState.Error -> {
+                val message = when (state.reason) {
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NOT_CONNECTED -> context.getString(R.string.no_tv_connected)
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.UNSUPPORTED -> context.getString(R.string.screenshot_unsupported)
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP -> context.getString(R.string.screenshot_setup_required)
+                    else -> context.getString(R.string.screenshot_error)
+                }
+                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                if (state.reason == com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP) showScreenshotSetup = true
+            }
+            is ScreenshotState.Captured -> android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
+            else -> Unit
+        }
+    }
+
+    if (showScreenshotConfig) {
+        AlertDialog(onDismissRequest = { showScreenshotConfig = false }, title = { Text(stringResource(R.string.screenshot_settings_title)) }, text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFormat(if (screenshotSettings.screenshotFormat == "PNG") "JPEG" else "PNG") } }) { Text("${stringResource(R.string.screenshot_format)}: ${screenshotSettings.screenshotFormat}") }
+                if (screenshotSettings.screenshotFormat == "JPEG") TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotJpegQuality(when (screenshotSettings.screenshotJpegQuality) { "LOW" -> "MEDIUM"; "MEDIUM" -> "HIGH"; else -> "LOW" }) } }) { Text("${stringResource(R.string.screenshot_quality)}: ${screenshotSettings.screenshotJpegQuality}") }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAutoSave(!screenshotSettings.screenshotAutoSave) } }) { Text("${stringResource(R.string.screenshot_auto_save)}: ${if (screenshotSettings.screenshotAutoSave) "✓" else "—"}") }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFeedback(!screenshotSettings.screenshotFeedback) } }) { Text("${stringResource(R.string.screenshot_feedback)}: ${if (screenshotSettings.screenshotFeedback) "✓" else "—"}") }
+                Text("${stringResource(R.string.screenshot_support)}: ${screenshotSupport?.name ?: stringResource(R.string.no_tv_connected)}")
+            }
+        }, confirmButton = { TextButton(onClick = { showScreenshotConfig = false }) { Text(stringResource(R.string.yes)) } })
+    }
+    if (showScreenshotSetup) AlertDialog(onDismissRequest = { showScreenshotSetup = false }, title = { Text(stringResource(R.string.screenshot_setup_title)) }, text = { Text(stringResource(R.string.screenshot_setup_description)) }, confirmButton = { TextButton(onClick = { showScreenshotSetup = false }) { Text(stringResource(R.string.yes)) } })
 
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -167,6 +203,9 @@ fun RemoteScreen(
             showVoiceSheet = false
             showPermissionDialog = true
         }
+    }
+    val screenshotStoragePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) screenshotViewModel.capture() else android.widget.Toast.makeText(context, context.getString(R.string.screenshot_error), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     if (showPermissionDialog) {
@@ -772,7 +811,20 @@ fun RemoteScreen(
                                 showVoiceSheet = true
                                 startVoice()
                             },
-                            onStopVoice = {}
+                            onStopVoice = {},
+                            canDeleteScreenshot = screenshotViewModel.lastCapturedUri != null,
+                            onDeleteScreenshot = {
+                                if (screenshotViewModel.lastCapturedUri != null) {
+                                    screenshotViewModel.delete()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.screenshot_deleted), android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            onTakeScreenshot = {
+                                if (android.os.Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                                    screenshotStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else screenshotViewModel.capture()
+                            },
+                            onScreenshotConfig = { showScreenshotConfig = true }
                         )
 
                         if (showVoiceSheet) {

@@ -334,6 +334,7 @@
     <string name="auth_account_deleted">ลบบัญชีแล้ว</string>
     <string name="auth_loading">กำลังโหลด…</string>
     <string name="auth_google_account_unavailable">ไม่มีบัญชี Google ในอุปกรณ์นี้ โปรดเพิ่มบัญชี Google ในการตั้งค่าอุปกรณ์แล้วลองอีกครั้ง</string>
+    <string name="screenshot_unsupported">ทีวีเครื่องนี้ไม่รองรับภาพหน้าจอ</string><string name="screenshot_saved">บันทึกภาพหน้าจอไปยังแกลเลอรีแล้ว</string><string name="screenshot_deleted">ลบภาพหน้าจอแล้ว</string><string name="screenshot_error">จับภาพหน้าจอไม่สำเร็จ</string><string name="screenshot_setup_required">ต้องตั้งค่าการจับภาพหน้าจอ</string><string name="screenshot_setup_title">ตั้งค่าภาพหน้าจอ</string><string name="screenshot_setup_description">คำแนะนำจะแสดงเมื่อทีวีรองรับการจับภาพ</string><string name="screenshot_settings_title">การตั้งค่าภาพหน้าจอ</string><string name="screenshot_format">รูปแบบภาพ</string><string name="screenshot_quality">คุณภาพ JPEG</string><string name="screenshot_auto_save">บันทึกลงแกลเลอรีอัตโนมัติ</string><string name="screenshot_feedback">เสียงและการสั่น</string><string name="screenshot_support">การรองรับของทีวี</string>
 </resources>
 
 

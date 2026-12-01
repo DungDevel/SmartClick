@@ -337,5 +337,6 @@ Facilement
     <string name="auth_account_deleted">Compte supprimé.</string>
     <string name="auth_loading">Chargement…</string>
     <string name="auth_google_account_unavailable">Aucun compte Google n’est disponible sur cet appareil. Ajoutez-en un dans les paramètres de l’appareil, puis réessayez.</string>
+    <string name="screenshot_unsupported">Ce téléviseur ne prend pas en charge les captures</string><string name="screenshot_saved">Capture enregistrée dans la galerie</string><string name="screenshot_deleted">Capture supprimée</string><string name="screenshot_error">Impossible de capturer l’écran</string><string name="screenshot_setup_required">Configuration requise pour les captures</string><string name="screenshot_setup_title">Configuration des captures</string><string name="screenshot_setup_description">Les instructions seront disponibles lorsque ce téléviseur prendra en charge la capture.</string><string name="screenshot_settings_title">Paramètres de capture</string><string name="screenshot_format">Format d’image</string><string name="screenshot_quality">Qualité JPEG</string><string name="screenshot_auto_save">Enregistrer automatiquement dans la galerie</string><string name="screenshot_feedback">Son et vibration</string><string name="screenshot_support">Prise en charge par le téléviseur</string>
 </resources>
 

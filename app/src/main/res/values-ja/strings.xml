@@ -334,6 +334,7 @@
     <string name="auth_account_deleted">アカウントを削除しました。</string>
     <string name="auth_loading">読み込み中…</string>
     <string name="auth_google_account_unavailable">この端末で利用できる Google アカウントがありません。端末の設定で Google アカウントを追加して、もう一度お試しください。</string>
+    <string name="screenshot_unsupported">このテレビはスクリーンショットに対応していません</string><string name="screenshot_saved">スクリーンショットをギャラリーに保存しました</string><string name="screenshot_deleted">スクリーンショットを削除しました</string><string name="screenshot_error">画面を撮影できませんでした</string><string name="screenshot_setup_required">撮影の設定が必要です</string><string name="screenshot_setup_title">スクリーンショットの設定</string><string name="screenshot_setup_description">このテレビが撮影に対応すると、手順が表示されます。</string><string name="screenshot_settings_title">撮影設定</string><string name="screenshot_format">画像形式</string><string name="screenshot_quality">JPEG画質</string><string name="screenshot_auto_save">ギャラリーに自動保存</string><string name="screenshot_feedback">音と振動</string><string name="screenshot_support">テレビの撮影対応状況</string>
 </resources>
 
 

@@ -91,6 +91,19 @@
     <string name="ch">CH</string>
     <string name="shot">Shot</string>
     <string name="config">Config</string>
+    <string name="screenshot_unsupported">This TV does not support screenshots</string>
+    <string name="screenshot_saved">Screenshot saved to your gallery</string>
+    <string name="screenshot_deleted">Screenshot deleted</string>
+    <string name="screenshot_error">Could not capture screenshot</string>
+    <string name="screenshot_setup_required">Screenshot setup is required</string>
+    <string name="screenshot_setup_title">Screenshot setup</string>
+    <string name="screenshot_setup_description">Setup instructions will be available when this TV supports capture.</string>
+    <string name="screenshot_settings_title">Screenshot settings</string>
+    <string name="screenshot_format">Image format</string>
+    <string name="screenshot_quality">JPEG quality</string>
+    <string name="screenshot_auto_save">Save to gallery automatically</string>
+    <string name="screenshot_feedback">Sound and vibration feedback</string>
+    <string name="screenshot_support">TV capture support</string>
     <string name="send_text_to_tv">Send text to TV</string>
 
     <!-- Channels & Cast -->

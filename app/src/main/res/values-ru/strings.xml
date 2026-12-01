@@ -336,6 +336,7 @@
     <string name="auth_account_deleted">Аккаунт удалён.</string>
     <string name="auth_loading">Загрузка…</string>
     <string name="auth_google_account_unavailable">На этом устройстве нет доступного аккаунта Google. Добавьте аккаунт в настройках устройства и повторите попытку.</string>
+    <string name="screenshot_unsupported">Этот телевизор не поддерживает снимки экрана</string><string name="screenshot_saved">Снимок сохранён в галерее</string><string name="screenshot_deleted">Снимок удалён</string><string name="screenshot_error">Не удалось сделать снимок экрана</string><string name="screenshot_setup_required">Требуется настройка снимков экрана</string><string name="screenshot_setup_title">Настройка снимков экрана</string><string name="screenshot_setup_description">Инструкция появится, когда телевизор будет поддерживать захват.</string><string name="screenshot_settings_title">Настройки снимков экрана</string><string name="screenshot_format">Формат изображения</string><string name="screenshot_quality">Качество JPEG</string><string name="screenshot_auto_save">Автоматически сохранять в галерею</string><string name="screenshot_feedback">Звук и вибрация</string><string name="screenshot_support">Поддержка захвата на ТВ</string>
 </resources>
 
 
