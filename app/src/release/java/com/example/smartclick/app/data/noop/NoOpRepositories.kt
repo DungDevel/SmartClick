@@ -5,8 +5,9 @@ import com.example.smartclick.app.domain.repository.IAuthRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import javax.inject.Inject
 
-class NoOpAuthRepository : IAuthRepository {
+class NoOpAuthRepository @Inject constructor() : IAuthRepository {
     override val isAvailable: Boolean = false
     override val authState = kotlinx.coroutines.flow.MutableStateFlow<AuthState>(AuthState.Guest)
     override suspend fun signInWithGoogleIdToken(idToken: String): AuthResult<AuthUser> = unavailable()
