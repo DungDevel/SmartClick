@@ -33,7 +33,7 @@ object AppOpenAdManager {
     var lastError: LoadAdError? = null
         private set
 
-    private var cachedIsPremium: Boolean = true
+    private var cachedIsPremium: Boolean = false
     private var cachedLastPairedAt: Long = 0L
     private var cachedLastExitAt: Long = 0L
 
