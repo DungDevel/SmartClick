@@ -63,12 +63,21 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
-            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"ca-app-pub-3940256099942544/9257395921\"")
-            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
-            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
-            manifestPlaceholders["ADMOB_APP_ID"] = "ca-app-pub-3940256099942544~3347511713"
+            val testAppId = "ca-app-pub-3940256099942544~3347511713"
+            val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+            val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+            val testAppOpenId = "ca-app-pub-3940256099942544/9257395921"
+            val testNativeId = "ca-app-pub-3940256099942544/2247696110"
+            val useRealAds = localProperties.getProperty("DEBUG_USE_REAL_ADS")?.toBoolean() ?: false
+            fun debugAdId(key: String, testId: String): String =
+                if (useRealAds) localProperties.getProperty(key)?.takeIf { it.isNotBlank() } ?: testId else testId
+
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${debugAdId("ADMOB_BANNER_ID", testBannerId)}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${debugAdId("ADMOB_INTERSTITIAL_ID", testInterstitialId)}\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${debugAdId("ADMOB_APP_OPEN_ID", testAppOpenId)}\"")
+            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"${debugAdId("ADMOB_NATIVE_APPS_ID", testNativeId)}\"")
+            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"${debugAdId("ADMOB_NATIVE_CAST_ID", testNativeId)}\"")
+            manifestPlaceholders["ADMOB_APP_ID"] = debugAdId("ADMOB_APP_ID", testAppId)
         }
         release {
             isMinifyEnabled = false
