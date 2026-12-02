@@ -13,6 +13,6 @@ data class AppSettings(
     val lastExitAt: Long = 0L,
     val screenshotFormat: String = "PNG",
     val screenshotJpegQuality: String = "HIGH",
-    val screenshotAutoSave: Boolean = true,
+    val screenshotAfterCapture: String = "ASK",
     val screenshotFeedback: Boolean = true,
 )

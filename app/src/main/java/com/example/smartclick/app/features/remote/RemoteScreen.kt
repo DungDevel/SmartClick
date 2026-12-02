@@ -16,11 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -72,6 +74,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 // TẠM THỜI: true = bỏ qua yêu cầu Premium để test micro. Nhớ đặt lại false trước khi phát hành.
 private const val VOICE_TEST_UNLOCK = false
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RemoteScreen(
     onNavigateToDevices: () -> Unit = {},
@@ -106,6 +109,7 @@ fun RemoteScreen(
     var showScreenshotConfig by remember { mutableStateOf(false) }
     var showScreenshotSetup by remember { mutableStateOf(false) }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    var showScreenshotPreview by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
 
     LaunchedEffect(screenshotState) {
@@ -121,7 +125,8 @@ fun RemoteScreen(
                 if (state.reason == com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP) showScreenshotSetup = true
             }
             is ScreenshotState.Captured -> {
-                if (screenshotSettings.screenshotAutoSave) android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
+                showScreenshotPreview = true
+                if (screenshotSettings.screenshotAfterCapture == "AUTO_SAVE_PHONE") android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
                 if (state.looksBlack) android.widget.Toast.makeText(context, context.getString(R.string.screenshot_black_warning), android.widget.Toast.LENGTH_LONG).show()
                 if (screenshotSettings.screenshotFeedback) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -133,12 +138,30 @@ fun RemoteScreen(
         }
     }
 
+    if (showScreenshotPreview && screenshotViewModel.lastCapturedUri != null) {
+        ModalBottomSheet(onDismissRequest = { showScreenshotPreview = false }) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.screenshot_preview), style = MaterialTheme.typography.titleMedium)
+                val imageUri = screenshotViewModel.lastCapturedUri
+                if (imageUri != null) {
+                    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, imageUri) {
+                        value = withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { if (imageUri.scheme == "file") android.graphics.BitmapFactory.decodeFile(imageUri.path) else context.contentResolver.openInputStream(imageUri)?.use(android.graphics.BitmapFactory::decodeStream) }.getOrNull() }
+                    }
+                    bitmap?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) }
+                }
+                Button(onClick = { screenshotViewModel.saveToPhone(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_save_phone)) }
+                OutlinedButton(onClick = { screenshotViewModel.delete(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_delete)) }
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+
     if (showScreenshotConfig) {
         AlertDialog(onDismissRequest = { showScreenshotConfig = false }, title = { Text(stringResource(R.string.screenshot_settings_title)) }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFormat(if (screenshotSettings.screenshotFormat == "PNG") "JPEG" else "PNG") } }) { Text("${stringResource(R.string.screenshot_format)}: ${screenshotSettings.screenshotFormat}") }
                 if (screenshotSettings.screenshotFormat == "JPEG") TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotJpegQuality(when (screenshotSettings.screenshotJpegQuality) { "LOW" -> "MEDIUM"; "MEDIUM" -> "HIGH"; else -> "LOW" }) } }) { Text("${stringResource(R.string.screenshot_quality)}: ${screenshotSettings.screenshotJpegQuality}") }
-                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAutoSave(!screenshotSettings.screenshotAutoSave) } }) { Text("${stringResource(R.string.screenshot_auto_save)}: ${if (screenshotSettings.screenshotAutoSave) "✓" else "—"}") }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAfterCapture(if (screenshotSettings.screenshotAfterCapture == "ASK") "AUTO_SAVE_PHONE" else "ASK") } }) { Text("${stringResource(R.string.screenshot_after_capture)}: ${stringResource(if (screenshotSettings.screenshotAfterCapture == "ASK") R.string.screenshot_ask else R.string.screenshot_auto_save)}") }
                 TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFeedback(!screenshotSettings.screenshotFeedback) } }) { Text("${stringResource(R.string.screenshot_feedback)}: ${if (screenshotSettings.screenshotFeedback) "✓" else "—"}") }
                 Text("${stringResource(R.string.screenshot_support)}: ${screenshotSupport?.name ?: stringResource(R.string.no_tv_connected)}")
             }

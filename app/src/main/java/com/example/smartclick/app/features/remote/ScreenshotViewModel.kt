@@ -42,4 +42,12 @@ class ScreenshotViewModel @Inject constructor(private val repository: IScreensho
         val uri = lastCapturedUri ?: return@launch
         if (repository.delete(uri)) { lastCapturedUri = null; _state.value = ScreenshotState.Deleted }
     }
+    fun saveToPhone() = viewModelScope.launch {
+        val uri = lastCapturedUri ?: return@launch
+        repository.saveToPhone(uri).onSuccess { saved ->
+            repository.delete(uri)
+            lastCapturedUri = saved
+            _state.value = ScreenshotState.Captured(saved, repository.lastCaptureLooksBlack())
+        }
+    }
 }

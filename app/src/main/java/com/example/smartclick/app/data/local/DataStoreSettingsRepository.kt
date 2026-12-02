@@ -40,7 +40,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val LAST_EXIT_AT = longPreferencesKey("last_exit_at")
         val SCREENSHOT_FORMAT = stringPreferencesKey("screenshot_format")
         val SCREENSHOT_JPEG_QUALITY = stringPreferencesKey("screenshot_jpeg_quality")
-        val SCREENSHOT_AUTO_SAVE = booleanPreferencesKey("screenshot_auto_save")
+        val SCREENSHOT_AFTER_CAPTURE = stringPreferencesKey("screenshot_after_capture")
         val SCREENSHOT_FEEDBACK = booleanPreferencesKey("screenshot_feedback")
     }
 
@@ -71,7 +71,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 lastExitAt = preferences[PreferencesKeys.LAST_EXIT_AT] ?: 0L,
                 screenshotFormat = preferences[PreferencesKeys.SCREENSHOT_FORMAT] ?: "PNG",
                 screenshotJpegQuality = preferences[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] ?: "HIGH",
-                screenshotAutoSave = preferences[PreferencesKeys.SCREENSHOT_AUTO_SAVE] ?: true,
+                screenshotAfterCapture = preferences[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] ?: "ASK",
                 screenshotFeedback = preferences[PreferencesKeys.SCREENSHOT_FEEDBACK] ?: true
             )
         }
@@ -130,7 +130,7 @@ class DataStoreSettingsRepository @Inject constructor(
 
     override suspend fun setScreenshotFormat(format: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_FORMAT] = format } }
     override suspend fun setScreenshotJpegQuality(quality: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] = quality } }
-    override suspend fun setScreenshotAutoSave(enabled: Boolean) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_AUTO_SAVE] = enabled } }
+    override suspend fun setScreenshotAfterCapture(mode: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] = mode } }
     override suspend fun setScreenshotFeedback(enabled: Boolean) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_FEEDBACK] = enabled } }
 
     override suspend fun setMuteState(deviceId: String, state: Int) {

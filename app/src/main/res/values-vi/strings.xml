@@ -354,4 +354,9 @@ một cách dễ dàng</string>
     <string name="auth_google_account_unavailable">Thiết bị chưa có tài khoản Google. Hãy thêm tài khoản Google trong phần cài đặt thiết bị rồi thử lại.</string>
     <string name="screenshot_unsupported">TV này chưa hỗ trợ chụp màn hình</string><string name="screenshot_saved">Đã lưu ảnh vào thư viện</string><string name="screenshot_deleted">Đã xóa ảnh</string><string name="screenshot_error">Không thể chụp màn hình</string><string name="screenshot_setup_required">Cần thiết lập tính năng chụp ảnh</string><string name="screenshot_setup_title">Thiết lập chụp màn hình</string><string name="screenshot_setup_description">Hướng dẫn sẽ có khi TV này hỗ trợ chụp ảnh.</string><string name="screenshot_settings_title">Cài đặt chụp ảnh</string><string name="screenshot_format">Định dạng ảnh</string><string name="screenshot_quality">Chất lượng JPEG</string><string name="screenshot_auto_save">Tự lưu vào thư viện</string><string name="screenshot_feedback">Âm thanh và rung</string><string name="screenshot_support">Hỗ trợ chụp ảnh của TV</string>
     <string name="screenshot_preview">Xem trước ảnh chụp</string><string name="screenshot_black_warning">Ảnh gần như đen; nội dung được bảo vệ có thể đang bị ẩn.</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
 </resources>
