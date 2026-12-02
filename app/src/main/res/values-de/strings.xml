@@ -188,8 +188,8 @@
     <string name="touchpad_keyboard">Tastatur</string>
     <string name="touchpad_right_click">Rechtsklick</string>
     <string name="login_welcome_back">Willkommen zurück</string>
-    <string name="auth_sign_in_title">Bei SmartClick anmelden</string>
-    <string name="auth_sign_in_optional_subtitle">Die Anmeldung ist optional. Stelle Premium wieder her und synchronisiere Einstellungen.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Melde dich an, um deine Geräte zu synchronisieren</string>
     <string name="login_forgot_password">Passwort vergessen?</string>
     <string name="login_or">ODER</string>
     <string name="login_dont_have_account">Du hast noch kein Konto?</string>

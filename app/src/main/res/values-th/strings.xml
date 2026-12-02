@@ -203,8 +203,8 @@
     <string name="touchpad_keyboard">แป้นพิมพ์</string>
     <string name="touchpad_right_click">คลิกขวา</string>
     <string name="login_welcome_back">ยินดีต้อนรับกลับ</string>
-    <string name="auth_sign_in_title">เข้าสู่ระบบ SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">การเข้าสู่ระบบเป็นทางเลือก เพื่อกู้คืน Premium และซิงค์การตั้งค่า</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">ลงชื่อเข้าใช้เพื่อซิงค์อุปกรณ์ของคุณ</string>
     <string name="login_forgot_password">ลืมรหัสผ่าน?</string>
     <string name="login_or">หรือ</string>
     <string name="login_dont_have_account">ไม่มีบัญชีใช่ไหม?</string>

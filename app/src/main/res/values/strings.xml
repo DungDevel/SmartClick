@@ -217,8 +217,8 @@
     <string name="touchpad_right_click">Right Click</string>
 
     <string name="login_welcome_back">Welcome Back</string>
-    <string name="auth_sign_in_title">Sign in to SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">Sign in is optional. Restore Premium and sync settings.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Sign in to sync your devices</string>
     <string name="login_forgot_password">Forgot password?</string>
     <string name="login_or">OR</string>
     <string name="login_dont_have_account">Don\'t have an account?</string>

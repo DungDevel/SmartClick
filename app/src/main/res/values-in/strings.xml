@@ -203,8 +203,8 @@
     <string name="touchpad_keyboard">Papan ketik</string>
     <string name="touchpad_right_click">Klik kanan</string>
     <string name="login_welcome_back">Selamat datang kembali</string>
-    <string name="auth_sign_in_title">Masuk ke SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">Masuk bersifat opsional. Pulihkan Premium dan sinkronkan setelan.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Masuk untuk menyinkronkan perangkat Anda</string>
     <string name="login_forgot_password">Lupa kata sandi?</string>
     <string name="login_or">ATAU</string>
     <string name="login_dont_have_account">Belum punya akun?</string>

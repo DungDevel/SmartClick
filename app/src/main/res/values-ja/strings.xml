@@ -203,8 +203,8 @@
     <string name="touchpad_keyboard">キーボード</string>
     <string name="touchpad_right_click">右クリック</string>
     <string name="login_welcome_back">おかえりなさい</string>
-    <string name="auth_sign_in_title">SmartClick にログイン</string>
-    <string name="auth_sign_in_optional_subtitle">ログインは任意です。Premiumの復元と設定の同期ができます。</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">ログインしてデバイスを同期</string>
     <string name="login_forgot_password">パスワードをお忘れですか？</string>
     <string name="login_or">または</string>
     <string name="login_dont_have_account">アカウントをお持ちですか？いいえ</string>

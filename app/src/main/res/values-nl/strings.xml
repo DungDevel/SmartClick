@@ -204,8 +204,8 @@
     <string name="touchpad_keyboard">Toetsenbord</string>
     <string name="touchpad_right_click">Rechtsklik</string>
     <string name="login_welcome_back">Welkom terug</string>
-    <string name="auth_sign_in_title">Inloggen bij SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">Inloggen is optioneel. Herstel Premium en synchroniseer instellingen.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Log in om je apparaten te synchroniseren</string>
     <string name="login_forgot_password">Wachtwoord vergeten?</string>
     <string name="login_or">OF</string>
     <string name="login_dont_have_account">Hebt u geen account?</string>
