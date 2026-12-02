@@ -69,12 +69,14 @@ fun BottomActions(
     val boxColor = if (isListening) colors.acc.copy(alpha = 0.25f) else colors.acc.copy(alpha = 0.12f)
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+            .clip(RoundedCornerShape(14.dp)).background(colors.surf)
+            .border(1.dp, colors.tx2.copy(alpha = .18f), RoundedCornerShape(14.dp)),
+        horizontalArrangement = Arrangement.Start
     ) {
         listOf(Triple(R.drawable.trash, R.string.delete, onDeleteScreenshot), Triple(R.drawable.camera, R.string.shot, onTakeScreenshot), Triple(R.drawable.settings, R.string.config, onScreenshotConfig)).forEach { (icon, label, action) ->
             val enabled = label != R.string.delete || canDeleteScreenshot
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(colors.surf).border(1.dp, colors.tx2.copy(alpha = .18f), RoundedCornerShape(14.dp)).clickable(enabled = enabled, onClick = action).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, onClick = action).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(painterResource(icon), contentDescription = stringResource(label), tint = colors.acc.copy(alpha = if (enabled) 1f else .35f), modifier = Modifier.size(22.dp))
                 Text(stringResource(label), color = colors.tx2.copy(alpha = if (enabled) 1f else .4f), fontSize = 10.sp)
             }
