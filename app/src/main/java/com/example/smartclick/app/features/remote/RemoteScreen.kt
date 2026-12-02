@@ -144,10 +144,16 @@ fun RemoteScreen(
                 Text(stringResource(R.string.screenshot_preview), style = MaterialTheme.typography.titleMedium)
                 val imageUri = screenshotViewModel.lastCapturedUri
                 if (imageUri != null) {
-                    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, imageUri) {
-                        value = withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { if (imageUri.scheme == "file") android.graphics.BitmapFactory.decodeFile(imageUri.path) else context.contentResolver.openInputStream(imageUri)?.use(android.graphics.BitmapFactory::decodeStream) }.getOrNull() }
+                    val bitmapState = remember(imageUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                    LaunchedEffect(imageUri) {
+                        bitmapState.value = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching {
+                                if (imageUri.scheme == "file") android.graphics.BitmapFactory.decodeFile(imageUri.path)
+                                else context.contentResolver.openInputStream(imageUri)?.use(android.graphics.BitmapFactory::decodeStream)
+                            }.getOrNull()
+                        }
                     }
-                    bitmap?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) }
+                    bitmapState.value?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) }
                 }
                 Button(onClick = { screenshotViewModel.saveToPhone(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_save_phone)) }
                 OutlinedButton(onClick = { screenshotViewModel.delete(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_delete)) }
