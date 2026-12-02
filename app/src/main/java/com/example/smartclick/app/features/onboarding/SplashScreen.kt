@@ -3,17 +3,13 @@ package com.example.smartclick.app.features.onboarding
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,10 +60,6 @@ fun SplashScreen(
     )
 
     val context = androidx.compose.ui.platform.LocalContext.current
-    var step1Done by remember { mutableStateOf(false) }
-    var step2Done by remember { mutableStateOf(false) }
-    var step3Done by remember { mutableStateOf(false) }
-
     LaunchedEffect(Unit) {
         visible = true
         val startTime = System.currentTimeMillis()
@@ -79,14 +71,10 @@ fun SplashScreen(
         val settings = withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
             entryPoint.settingsRepository.settings.first()
         }
-        step1Done = true
-
         val isOnboarded = settings?.onboardingCompleted == true
         val minDisplayTime = if (isOnboarded) 1000L else delayMs
 
         // Step 2: Ad SDK initialized
-        step2Done = true
-
         // Step 3: Ad preloading and cold-start reopen wait (up to AdPreloader.APP_PRELOAD_MAX_WAIT_MS total)
         if (activity != null) {
             withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
@@ -111,8 +99,6 @@ fun SplashScreen(
                 }
             }
         }
-        step3Done = true
-
         // Ensure minimum display time is respected even when App Open is skipped / ineligible
         val elapsed = System.currentTimeMillis() - startTime
         if (elapsed < minDisplayTime) {
@@ -164,19 +150,7 @@ fun SplashScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val progressStates = listOf(step1Done, step2Done, step3Done)
-                repeat(3) { i ->
-                    val isActive = progressStates[i]
-                    Box(
-                        modifier = Modifier
-                            .height(6.dp)
-                            .width(if (isActive) 24.dp else 6.dp)
-                            .clip(CircleShape)
-                            .background(if (isActive) colors.acc else colors.tx3)
-                    )
-                }
-            }
+            LoadingDots()
         }
     }
 }
