@@ -7,6 +7,7 @@ import com.example.smartclick.app.domain.model.TvDevice
 import kotlinx.coroutines.flow.StateFlow
 
 interface ITvController {
+    val screenCaptureProvider: ScreenCaptureProvider get() = UnsupportedScreenCaptureProvider
     val connectionState: StateFlow<TvConnectionState>
     val device: TvDevice?
 

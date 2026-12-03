@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.smartclick.app.domain.model.AppSettings
@@ -34,6 +35,13 @@ class DataStoreSettingsRepository @Inject constructor(
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val REMOTE_MODE = stringPreferencesKey("remote_mode")
+        val LAST_PAIRED_AT = longPreferencesKey("last_paired_at")
+        val LAST_SCANNING_APP_OPEN_DATE = stringPreferencesKey("last_scanning_app_open_date")
+        val LAST_EXIT_AT = longPreferencesKey("last_exit_at")
+        val SCREENSHOT_FORMAT = stringPreferencesKey("screenshot_format")
+        val SCREENSHOT_JPEG_QUALITY = stringPreferencesKey("screenshot_jpeg_quality")
+        val SCREENSHOT_AFTER_CAPTURE = stringPreferencesKey("screenshot_after_capture")
+        val SCREENSHOT_FEEDBACK = booleanPreferencesKey("screenshot_feedback")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -57,7 +65,14 @@ class DataStoreSettingsRepository @Inject constructor(
                 hapticEnabled = preferences[PreferencesKeys.HAPTIC_ENABLED] ?: true,
                 languageTag = preferences[PreferencesKeys.LANGUAGE_TAG],
                 onboardingCompleted = preferences[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
-                remoteMode = preferences[PreferencesKeys.REMOTE_MODE] ?: "DPAD"
+                remoteMode = preferences[PreferencesKeys.REMOTE_MODE] ?: "DPAD",
+                lastPairedAt = preferences[PreferencesKeys.LAST_PAIRED_AT] ?: 0L,
+                lastScanningAppOpenDate = preferences[PreferencesKeys.LAST_SCANNING_APP_OPEN_DATE] ?: "",
+                lastExitAt = preferences[PreferencesKeys.LAST_EXIT_AT] ?: 0L,
+                screenshotFormat = preferences[PreferencesKeys.SCREENSHOT_FORMAT] ?: "PNG",
+                screenshotJpegQuality = preferences[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] ?: "HIGH",
+                screenshotAfterCapture = preferences[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] ?: "ASK",
+                screenshotFeedback = preferences[PreferencesKeys.SCREENSHOT_FEEDBACK] ?: true
             )
         }
 
@@ -94,6 +109,29 @@ class DataStoreSettingsRepository @Inject constructor(
             preferences[PreferencesKeys.REMOTE_MODE] = mode
         }
     }
+
+    override suspend fun setLastPairedAt(timestamp: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_PAIRED_AT] = timestamp
+        }
+    }
+
+    override suspend fun setLastScanningAppOpenDate(dateStr: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_SCANNING_APP_OPEN_DATE] = dateStr
+        }
+    }
+
+    override suspend fun setLastExitAt(timestamp: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_EXIT_AT] = timestamp
+        }
+    }
+
+    override suspend fun setScreenshotFormat(format: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_FORMAT] = format } }
+    override suspend fun setScreenshotJpegQuality(quality: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] = quality } }
+    override suspend fun setScreenshotAfterCapture(mode: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] = mode } }
+    override suspend fun setScreenshotFeedback(enabled: Boolean) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_FEEDBACK] = enabled } }
 
     override suspend fun setMuteState(deviceId: String, state: Int) {
         muteStateStore.setMuteState(deviceId, state)

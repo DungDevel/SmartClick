@@ -3,6 +3,8 @@ package com.example.smartclick.app.tvconnection.androidtv
 import android.util.Log
 import com.example.smartclick.app.domain.connection.ConnectProgress
 import com.example.smartclick.app.domain.connection.ITvController
+import com.example.smartclick.app.domain.connection.ScreenCaptureProvider
+import com.example.smartclick.app.domain.connection.UnsupportedScreenCaptureProvider
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
@@ -42,7 +44,8 @@ class AndroidTvRemoteSession(
     private val ipAddress: String,
     private val port: Int,
     private val clientCertPair: Pair<PrivateKey, X509Certificate>,
-    private val expectedCertSha256: String?
+    private val expectedCertSha256: String?,
+    override val screenCaptureProvider: ScreenCaptureProvider = UnsupportedScreenCaptureProvider
 ) : ITvController {
 
     private val _connectionState = MutableStateFlow<TvConnectionState>(TvConnectionState.Idle)

@@ -23,6 +23,18 @@ import androidx.compose.ui.unit.sp
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import androidx.compose.ui.res.stringResource
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.getValue
@@ -33,9 +45,22 @@ import com.example.smartclick.app.domain.voice.SpeechState
 fun BottomActions(
     speechState: SpeechState = SpeechState.Idle,
     onStartVoice: () -> Unit = {},
-    onStopVoice: () -> Unit = {}
+    onStopVoice: () -> Unit = {},
+    canDeleteScreenshot: Boolean = false,
+    onDeleteScreenshot: () -> Unit = {},
+    onTakeScreenshot: () -> Unit = {},
+    onScreenshotConfig: () -> Unit = {},
+    screenshotUri: Uri? = null
 ) {
     val colors = SmartClickThemeTokens.colors
+    val context = LocalContext.current
+    val preview = remember(screenshotUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(screenshotUri) {
+        preview.value = screenshotUri?.let { uri -> withContext(Dispatchers.IO) {
+            if (uri.scheme == "file") BitmapFactory.decodeFile(uri.path)
+            else runCatching { context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) } }.getOrNull()
+        } }
+    }
 
     // Trạng thái nghe giờ hiện trong bảng VoiceSearchSheet, nút chỉ đóng vai trò mở bảng đó
     val isListening = false
@@ -43,6 +68,24 @@ fun BottomActions(
 
     val boxColor = if (isListening) colors.acc.copy(alpha = 0.25f) else colors.acc.copy(alpha = 0.12f)
 
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+            .clip(RoundedCornerShape(14.dp)).background(colors.surf)
+            .border(1.dp, colors.tx2.copy(alpha = .18f), RoundedCornerShape(14.dp)),
+        horizontalArrangement = Arrangement.Start
+    ) {
+        listOf(Triple(R.drawable.trash, R.string.delete, onDeleteScreenshot), Triple(R.drawable.camera, R.string.shot, onTakeScreenshot), Triple(R.drawable.settings, R.string.config, onScreenshotConfig)).forEach { (icon, label, action) ->
+            val enabled = label != R.string.delete || canDeleteScreenshot
+            Column(Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, onClick = action).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(painterResource(icon), contentDescription = stringResource(label), tint = colors.acc.copy(alpha = if (enabled) 1f else .35f), modifier = Modifier.size(22.dp))
+                Text(stringResource(label), color = colors.tx2.copy(alpha = if (enabled) 1f else .4f), fontSize = 10.sp)
+            }
+        }
+    }
+    preview.value?.let { bitmap ->
+        Image(bitmap.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.size(56.dp).clip(CircleShape))
+        Spacer(modifier = Modifier.height(8.dp))
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()

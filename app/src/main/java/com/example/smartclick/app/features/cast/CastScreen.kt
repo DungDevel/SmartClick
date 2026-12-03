@@ -34,6 +34,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.example.smartclick.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
+import com.example.smartclick.app.ads.InterstitialAdManager
+import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.ads.findActivity
 
 @Composable
 fun CastScreen(
@@ -47,7 +50,20 @@ fun CastScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val connectionState by viewModel.connectionState.collectAsState()
+    val isPremium by viewModel.isPremium.collectAsState()
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
+    val showCastStopAd = {
+        context.findActivity()?.let { activity ->
+            InterstitialAdManager.showIfEligible(
+                activity = activity,
+                placement = InterstitialPlacement.CAST_STOP,
+                isPremium = isPremium,
+                lastPairedAt = lastPairedAt
+            )
+        }
+        Unit
+    }
     var errorAction by remember { mutableStateOf<CastErrorAction?>(null) }
     val pickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(30)
@@ -155,7 +171,10 @@ fun CastScreen(
                     }
                     if (uiState.isCasting || uiState.playlist.status != com.example.smartclick.app.domain.model.PlaylistStatus.IDLE) {
                         Button(
-                            onClick = viewModel::stopPlaylist,
+                            onClick = {
+                                viewModel.stopPlaylist()
+                                showCastStopAd()
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = colors.red)
                         ) {
                             Text("⏹ " + stringResource(R.string.stop))
@@ -222,7 +241,10 @@ fun CastScreen(
                             text = stringResource(R.string.stop),
                             color = colors.red,
                             fontSize = 12.sp,
-                            modifier = Modifier.clickable { viewModel.stopCasting() }
+                            modifier = Modifier.clickable {
+                                viewModel.stopCasting()
+                                showCastStopAd()
+                            }
                         )
                     }
 
@@ -268,7 +290,10 @@ fun CastScreen(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Button(
-                            onClick = { viewModel.stop() },
+                            onClick = {
+                                viewModel.stop()
+                                showCastStopAd()
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = colors.red)
                         ) {
                             Text("⏹ " + stringResource(R.string.cast_stop), color = Color.White, fontSize = 12.sp)
@@ -360,16 +385,16 @@ fun CastScreen(
             }
         }
 
-        // Bottom Target Action
-        if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.surf)
-            ) {
-                HorizontalDivider(color = colors.bord)
+        // Bottom Target Action & Pinned Native Ad
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.surf)
+        ) {
+            HorizontalDivider(color = colors.bord)
+            if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
                 Box(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
                 ) {
                     val count = uiState.selectedMediaIds.size
                     Button(
@@ -390,8 +415,24 @@ fun CastScreen(
                         )
                     }
                 }
+            } else {
+                Spacer(modifier = Modifier.height(16.dp))
             }
-        } // else block
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 12.dp)
+            ) {
+                com.example.smartclick.app.ads.NativeAdCard(
+                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
+                    isPremium = isPremium,
+                    isCasting = uiState.isCasting,
+                    lastPairedAt = lastPairedAt
+                )
+            }
+        }
     }
 }
 

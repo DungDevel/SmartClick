@@ -4,20 +4,29 @@ import com.example.smartclick.app.domain.connection.Credentials
 import com.example.smartclick.app.domain.connection.Fingerprint
 import com.example.smartclick.app.domain.connection.IProtocolDriver
 import com.example.smartclick.app.domain.connection.ITvController
+import com.example.smartclick.app.domain.connection.AdbClient
+import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.domain.connection.PairingStep
 import com.example.smartclick.app.domain.connection.RawCandidate
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.model.TvProtocol
+import com.example.smartclick.app.tvconnection.adb.AdbCredentialFactory
+import com.example.smartclick.app.tvconnection.adb.AdbScreenCaptureProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
 import java.net.Socket
 import javax.inject.Inject
 
-class FireTvDriver @Inject constructor() : IProtocolDriver {
+class FireTvDriver @Inject constructor(
+    private val adbCredentialFactory: AdbCredentialFactory?,
+    private val adbClient: AdbClient?,
+    private val sdkVersionProvider: SdkVersionProvider?
+) : IProtocolDriver {
+
+    constructor() : this(null, null, null)
 
     override val protocol: TvProtocol = TvProtocol.FIRE_TV
 
@@ -63,16 +72,28 @@ class FireTvDriver @Inject constructor() : IProtocolDriver {
         null
     }
 
-    override fun pair(device: TvDevice): Flow<PairingStep> {
+    override fun pair(device: TvDevice): Flow<PairingStep> = kotlinx.coroutines.flow.flow {
         // Fire TV requires enabling ADB Debugging in developer options
-        return flowOf(
-            PairingStep.Instruction("firetv_adb_developer_options_instruction"),
-            PairingStep.ConfirmOnTv(30_000L),
-            PairingStep.Succeeded(null)
-        )
+        emit(PairingStep.Instruction("firetv_adb_developer_options_instruction"))
+        emit(PairingStep.ConfirmOnTv(30_000L))
+        val credentials = if (
+            (sdkVersionProvider?.sdkInt ?: 0) >= AdbScreenCaptureProvider.MIN_SUPPORTED_SDK &&
+            adbCredentialFactory != null
+        ) {
+            withContext(Dispatchers.Default) { adbCredentialFactory.createCredentials() }
+        } else {
+            null
+        }
+        emit(PairingStep.Succeeded(credentials))
     }
 
     override fun createController(device: TvDevice, credentials: Credentials?): ITvController {
-        return FireTvController(device.ipAddress)
+        return FireTvController(
+            device.ipAddress,
+            credentials = credentials,
+            adbKeyMaterial = adbCredentialFactory?.keyMaterial(credentials),
+            adbClient = adbClient,
+            sdkVersionProvider = sdkVersionProvider
+        )
     }
 }

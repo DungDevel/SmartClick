@@ -27,6 +27,8 @@ import com.example.smartclick.app.domain.connection.NetworkState
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.example.smartclick.app.core.ui.theme.onboardingBackground
+import com.example.smartclick.app.ads.findActivity
+import com.example.smartclick.app.ads.AppOpenAdManager
 
 @Composable
 fun ScanningScreen(
@@ -40,9 +42,22 @@ fun ScanningScreen(
 
     val isWifiOff = networkState !is NetworkState.WifiConnected
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+
     LaunchedEffect(scanState) {
         when (scanState) {
-            is ScanState.Found -> onNext()
+            is ScanState.Found -> {
+                context.findActivity()?.let { activity ->
+                    val application = context.applicationContext as android.app.Application
+                    val entryPoint = dagger.hilt.android.EntryPointAccessors.fromApplication(application, com.example.smartclick.app.SmartClickApplication.ApplicationEntryPoint::class.java)
+                    AppOpenAdManager.showOnScanningIfEligible(
+                        activity = activity,
+                        settingsRepository = entryPoint.settingsRepository,
+                        subscriptionRepository = entryPoint.subscriptionRepository
+                    )
+                }
+                onNext()
+            }
             is ScanState.NotFound -> onFail()
             else -> {}
         }

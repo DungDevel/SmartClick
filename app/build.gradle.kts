@@ -1,5 +1,12 @@
 import java.util.Properties
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,17 +14,16 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.google.services) apply false
 }
 
-val supportEmailFromLocalProperties = rootProject.file("local.properties").let { file ->
-    if (file.isFile) {
-        val localProperties = Properties()
-        file.inputStream().use { localProperties.load(it) }
-        localProperties.getProperty("supportEmail").orEmpty()
-    } else {
-        ""
-    }
+// Firebase config is optional for local/CI builds. The debug/release auth bindings
+// select guest repositories when this file is absent.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
+
+val supportEmailFromLocalProperties = localProperties.getProperty("supportEmail").orEmpty()
 val supportEmail = providers.gradleProperty("supportEmail")
     .orElse(supportEmailFromLocalProperties)
     .get()
@@ -52,6 +58,62 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    buildTypes {
+        debug {
+            val testAppId = "ca-app-pub-3940256099942544~3347511713"
+            val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+            val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+            val testAppOpenId = "ca-app-pub-3940256099942544/9257395921"
+            val testNativeId = "ca-app-pub-3940256099942544/2247696110"
+            val useRealAds = localProperties.getProperty("DEBUG_USE_REAL_ADS")?.toBoolean() ?: false
+            fun debugAdId(key: String, testId: String): String =
+                if (useRealAds) localProperties.getProperty(key)?.takeIf { it.isNotBlank() } ?: testId else testId
+
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${debugAdId("ADMOB_BANNER_ID", testBannerId)}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${debugAdId("ADMOB_INTERSTITIAL_ID", testInterstitialId)}\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${debugAdId("ADMOB_APP_OPEN_ID", testAppOpenId)}\"")
+            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"${debugAdId("ADMOB_NATIVE_APPS_ID", testNativeId)}\"")
+            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"${debugAdId("ADMOB_NATIVE_CAST_ID", testNativeId)}\"")
+            manifestPlaceholders["ADMOB_APP_ID"] = debugAdId("ADMOB_APP_ID", testAppId)
+        }
+        release {
+            isMinifyEnabled = false
+            val admobAppId = localProperties.getProperty("ADMOB_APP_ID") ?: providers.gradleProperty("ADMOB_APP_ID").orNull
+            val bannerId = localProperties.getProperty("ADMOB_BANNER_ID") ?: providers.gradleProperty("ADMOB_BANNER_ID").orNull
+            val interstitialId = localProperties.getProperty("ADMOB_INTERSTITIAL_ID") ?: providers.gradleProperty("ADMOB_INTERSTITIAL_ID").orNull
+            val appOpenId = localProperties.getProperty("ADMOB_APP_OPEN_ID") ?: providers.gradleProperty("ADMOB_APP_OPEN_ID").orNull
+            val nativeAppsId = localProperties.getProperty("ADMOB_NATIVE_APPS_ID") ?: providers.gradleProperty("ADMOB_NATIVE_APPS_ID").orNull
+            val nativeCastId = localProperties.getProperty("ADMOB_NATIVE_CAST_ID") ?: providers.gradleProperty("ADMOB_NATIVE_CAST_ID").orNull
+
+            val testAppId = "ca-app-pub-3940256099942544~3347511713"
+            val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+            val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+            val testAppOpenId = "ca-app-pub-3940256099942544/9257395921"
+            val testNativeId = "ca-app-pub-3940256099942544/2247696110"
+
+            val missing = mutableListOf<String>()
+            if (admobAppId.isNullOrBlank() || admobAppId == testAppId) missing.add("ADMOB_APP_ID")
+            if (bannerId.isNullOrBlank() || bannerId == testBannerId) missing.add("ADMOB_BANNER_ID")
+            if (interstitialId.isNullOrBlank() || interstitialId == testInterstitialId) missing.add("ADMOB_INTERSTITIAL_ID")
+            if (appOpenId.isNullOrBlank() || appOpenId == testAppOpenId) missing.add("ADMOB_APP_OPEN_ID")
+            if (nativeAppsId.isNullOrBlank() || nativeAppsId == testNativeId) missing.add("ADMOB_NATIVE_APPS_ID")
+            if (nativeCastId.isNullOrBlank() || nativeCastId == testNativeId) missing.add("ADMOB_NATIVE_CAST_ID")
+
+            val isBuildingRelease = gradle.startParameter.taskNames.any { it.lowercase().contains("release") }
+            if (isBuildingRelease && missing.isNotEmpty()) {
+                throw GradleException("Release build failed: Missing or test AdMob IDs for release: ${missing.joinToString(", ")}. Please configure them in local.properties.")
+            }
+
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${bannerId ?: testBannerId}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${interstitialId ?: testInterstitialId}\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${appOpenId ?: testAppOpenId}\"")
+            buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"${nativeAppsId ?: testNativeId}\"")
+            buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"${nativeCastId ?: testNativeId}\"")
+            manifestPlaceholders["ADMOB_APP_ID"] = admobAppId ?: testAppId
+        }
     }
 }
 
@@ -146,6 +208,12 @@ dependencies {
     implementation(libs.play.billing)
     implementation(libs.androidx.security.crypto)
     implementation(libs.protobuf.lite)
+    implementation(libs.play.services.ads)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

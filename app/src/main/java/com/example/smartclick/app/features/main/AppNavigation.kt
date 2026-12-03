@@ -9,7 +9,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
 import androidx.compose.runtime.remember
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.smartclick.app.features.auth.LoginScreen
+import com.example.smartclick.app.features.auth.AuthViewModel
+import com.example.smartclick.app.features.auth.shouldShowOnboardingLogin
 import com.example.smartclick.app.features.onboarding.BrandScreen
 import com.example.smartclick.app.features.onboarding.DeviceFoundScreen
 import com.example.smartclick.app.features.onboarding.NotFoundScreen
@@ -29,8 +33,17 @@ object NavRoutes {
     const val DEVICE_FOUND = "device_found"
     const val NOT_FOUND = "not_found"
     const val LOGIN = "login"
+    const val LOGIN_WITH_RETURN = "login?returnTo={returnTo}"
     const val MAIN = "main"
     const val PREMIUM = "premium"
+
+    fun loginRoute(returnTo: String): String = "$LOGIN?returnTo=$returnTo"
+}
+
+private enum class LoginReturnTo {
+    SETTINGS, PREMIUM, ONBOARDING;
+
+    val routeValue: String get() = name.lowercase()
 }
 
 @Composable
@@ -40,6 +53,19 @@ fun AppNavigation(
     viewModel: OnboardingStateViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
+    val authViewModel: AuthViewModel = hiltViewModel()
+
+    androidx.compose.runtime.DisposableEffect(navController, onboardingCompleted) {
+        val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+            val route = destination.route ?: ""
+            val onboardingRoutes = listOf(NavRoutes.SPLASH, NavRoutes.WELCOME, NavRoutes.LANGUAGE, NavRoutes.BRAND, NavRoutes.SCANNING, NavRoutes.DEVICE_FOUND, NavRoutes.NOT_FOUND, NavRoutes.LOGIN, "scan_flow")
+            com.example.smartclick.app.ads.AppOpenAdManager.isInOnboardingOrPairing = !onboardingCompleted || onboardingRoutes.any { route.contains(it) }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
 
     // Map "onboarding" string alias from MainActivity to SPLASH route
     val initialRoute = if (startDestination == "onboarding") NavRoutes.SPLASH else startDestination
@@ -48,7 +74,15 @@ fun AppNavigation(
     val goToMain: () -> Unit = {
         viewModel.markOnboardingCompleted()
         navController.navigate(NavRoutes.MAIN) {
-            popUpTo(initialRoute) { inclusive = true }
+            popUpTo(NavRoutes.WELCOME) { inclusive = true }
+        }
+    }
+    val afterOnboardingScan: () -> Unit = {
+        val authState = authViewModel.currentAuthState
+        if (shouldShowOnboardingLogin(onboardingCompleted, authState, authViewModel.isAvailable)) {
+            navController.navigate(NavRoutes.loginRoute(LoginReturnTo.ONBOARDING.routeValue))
+        } else {
+            goToMain()
         }
     }
 
@@ -116,8 +150,8 @@ fun AppNavigation(
                 val scannerViewModel: DevicesViewModel = hiltViewModel(parentEntry)
                 DeviceFoundScreen(
                     viewModel = scannerViewModel,
-                    onNext = { navController.navigate(NavRoutes.LOGIN) },
-                    onClose = { navController.navigate(NavRoutes.LOGIN) },
+                    onNext = afterOnboardingScan,
+                    onClose = afterOnboardingScan,
                     onLimitExceeded = { navController.navigate(NavRoutes.PREMIUM) }
                 )
             }
@@ -128,29 +162,40 @@ fun AppNavigation(
                 val scannerViewModel: DevicesViewModel = hiltViewModel(parentEntry)
                 NotFoundScreen(
                     onRetry = { navController.popBackStack() },
-                    onNext = {
-                        navController.navigate(NavRoutes.LOGIN) {
-                            popUpTo(NavRoutes.SCANNING) { inclusive = true }
-                        }
-                    },
-                    onSkip = goToMain,
+                    onNext = afterOnboardingScan,
+                    onSkip = afterOnboardingScan,
                     viewModel = scannerViewModel
                 )
             }
         }
         composable(NavRoutes.PREMIUM) {
             UpdateToPremiumScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onNavigateToLogin = { returnTo -> navController.navigate(NavRoutes.loginRoute(returnTo)) }
             )
         }
-        composable(NavRoutes.LOGIN) {
+        composable(
+            route = NavRoutes.LOGIN_WITH_RETURN,
+            arguments = arrayListOf(navArgument("returnTo") { type = NavType.StringType; nullable = true })
+        ) { entry ->
+            val returnTo = entry.arguments?.getString("returnTo") ?: LoginReturnTo.SETTINGS.routeValue
             LoginScreen(
-                onLoginSuccess = goToMain,
-                onSkip = goToMain
+                onLoginSuccess = {
+                    if (returnTo == LoginReturnTo.ONBOARDING.routeValue) goToMain() else navController.popBackStack()
+                },
+                onSkip = if (returnTo == LoginReturnTo.PREMIUM.routeValue) null else ({
+                    if (returnTo == LoginReturnTo.ONBOARDING.routeValue) goToMain() else navController.popBackStack()
+                }),
+                onBack = {
+                    if (returnTo == LoginReturnTo.ONBOARDING.routeValue) goToMain() else navController.popBackStack()
+                }
             )
         }
         composable(NavRoutes.MAIN) {
-            MainAppScreen(onNavigateToPremium = { navController.navigate(NavRoutes.PREMIUM) })
+            MainAppScreen(
+                onNavigateToPremium = { navController.navigate(NavRoutes.PREMIUM) },
+                onNavigateToLogin = { returnTo -> navController.navigate(NavRoutes.loginRoute(returnTo)) }
+            )
         }
     }
 }

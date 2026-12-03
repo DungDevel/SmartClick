@@ -1,5 +1,6 @@
 package com.example.smartclick.app.features.cast
 
+import com.example.smartclick.app.data.fake.FakeSettingsRepository
 import com.example.smartclick.app.domain.cast.CastPlaybackState
 import com.example.smartclick.app.domain.cast.CastCommand
 import com.example.smartclick.app.domain.model.MediaItem
@@ -86,7 +87,7 @@ class CastViewModelTest {
         every { subscriptionRepository.currentPlan } returns MutableStateFlow(SubscriptionPlan.PREMIUM)
         every { featureGate.isFeatureAllowed(PremiumFeature.CAST, SubscriptionPlan.PREMIUM) } returns true
         coEvery { mediaRepository.verifyReadable(any()) } returns Result.success(Unit)
-        viewModel = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController)
+        viewModel = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
     }
 
     @After
@@ -431,7 +432,7 @@ class CastViewModelTest {
         val video = MediaItem("v1", "Video", "content://video", "video/mp4")
         every { mediaRepository.getLocalMedia() } returns MutableStateFlow(listOf(photo, video))
 
-        val testViewModel = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController)
+        val testViewModel = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
         testViewModel.toggleSelection(photo.id)
         testViewModel.toggleSelection(video.id)
 

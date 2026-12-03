@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Zurück</string>
     <string name="selected_state_description">Ausgewählt</string>
     <string name="go">Los</string>
@@ -186,6 +188,8 @@
     <string name="touchpad_keyboard">Tastatur</string>
     <string name="touchpad_right_click">Rechtsklick</string>
     <string name="login_welcome_back">Willkommen zurück</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Melde dich an, um deine Geräte zu synchronisieren</string>
     <string name="login_forgot_password">Passwort vergessen?</string>
     <string name="login_or">ODER</string>
     <string name="login_dont_have_account">Du hast noch kein Konto?</string>
@@ -256,6 +260,7 @@
     <string name="voice_result">Ergebnis: %1$s</string>
     <string name="voice_error_display">Fehler: %1$s</string>
     <string name="voice_error_service_unavailable">Kein Spracherkennungsdienst verfügbar.</string>
+    <string name="voice_error_ready_timeout">Sprachdienst ist nicht bereit, Verbindung oder Mikrofon prüfen.</string>
     <string name="voice_error_permission_denied">Die Mikrofonberechtigung wurde verweigert.</string>
     <string name="voice_error_network">Netzwerkfehler bei der Spracherkennung.</string>
     <string name="voice_error_no_speech">Keine Sprache erkannt. Bitte erneut versuchen.</string>
@@ -281,4 +286,57 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ Diashow (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="auth_password_too_short">Das Passwort muss mindestens 6 Zeichen lang sein.</string>
+    <string name="auth_invalid_credentials">E-Mail-Adresse oder Passwort ist falsch.</string>
+    <string name="auth_email_already_in_use">Für diese E-Mail-Adresse gibt es bereits ein Konto.</string>
+    <string name="auth_account_conflict">Dieses Konto ist mit einer anderen Anmeldemethode verknüpft.</string>
+    <string name="auth_user_disabled">Dieses Konto wurde deaktiviert.</string>
+    <string name="auth_user_not_found">Für diese E-Mail-Adresse wurde kein Konto gefunden.</string>
+    <string name="auth_too_many_requests">Zu viele Versuche. Versuche es später erneut.</string>
+    <string name="auth_network_error">Netzwerkfehler. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="auth_cancelled">Anmeldung abgebrochen.</string>
+    <string name="auth_requires_recent_login">Melde dich erneut an, bevor du dieses Konto löschst.</string>
+    <string name="auth_unknown_error">Die Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.</string>
+    <string name="auth_password_reset_sent">E-Mail zum Zurücksetzen des Passworts wurde gesendet.</string>
+    <string name="auth_account_benefits">Melde dich an, um Premium wiederherzustellen und Einstellungen geräteübergreifend zu synchronisieren.</string>
+    <string name="auth_send_reset_link">E-Mail zum Zurücksetzen senden</string>
+    <string name="auth_already_have_account">Du hast bereits ein Konto?</string>
+    <string name="auth_remembered_password">Kennst du dein Passwort wieder?</string>
+    <string name="auth_use_without_account">Ohne Konto fortfahren</string>
+    <string name="auth_show_password">Passwort anzeigen</string>
+    <string name="auth_hide_password">Passwort ausblenden</string>
+    <string name="auth_delete_account">Konto löschen</string>
+    <string name="auth_delete_account_title">Konto löschen?</string>
+    <string name="auth_delete_account_message">Dadurch wird dein Konto dauerhaft gelöscht. Möglicherweise musst du dich vor der Bestätigung erneut anmelden.</string>
+    <string name="auth_confirm_delete">Dauerhaft löschen</string>
+    <string name="auth_account_deleted">Konto gelöscht.</string>
+    <string name="auth_loading">Wird geladen…</string>
+    <string name="auth_google_account_unavailable">Auf diesem Gerät ist kein Google-Konto verfügbar. Füge in den Geräteeinstellungen ein Google-Konto hinzu und versuche es erneut.</string>
+    <string name="screenshot_unsupported">Dieser Fernseher unterstützt keine Screenshots</string><string name="screenshot_saved">Screenshot in Galerie gespeichert</string><string name="screenshot_deleted">Screenshot gelöscht</string><string name="screenshot_error">Screenshot konnte nicht aufgenommen werden</string><string name="screenshot_setup_required">Screenshot-Einrichtung erforderlich</string><string name="screenshot_setup_title">Screenshot-Einrichtung</string><string name="screenshot_setup_description">Anleitung verfügbar, sobald dieser Fernseher Aufnahmen unterstützt.</string><string name="screenshot_settings_title">Screenshot-Einstellungen</string><string name="screenshot_format">Bildformat</string><string name="screenshot_quality">JPEG-Qualität</string><string name="screenshot_auto_save">Automatisch in Galerie speichern</string><string name="screenshot_feedback">Ton- und Vibrationsfeedback</string><string name="screenshot_support">Screenshot-Unterstützung des Fernsehers</string>
+    <string name="screenshot_preview">Screenshot-Vorschau</string><string name="screenshot_black_warning">Das Bild ist fast schwarz; geschützte Inhalte werden möglicherweise ausgeblendet.</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV Einstellungen &gt; System &gt; Entwickleroptionen &gt; ADB- oder Netzwerkdebugging aktivieren. Gleiches WLAN verwenden.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Einstellungen &gt; Mein Fire TV &gt; Entwickleroptionen &gt; ADB-Debugging aktivieren. Gleiches WLAN verwenden.</string>
+    <string name="adb_test_target_title">ADB-Testziel</string>
+    <string name="adb_test_target_hint">TV-IP oder IP:Port</string>
+    <string name="adb_test_target_run">ADB-Screenshot testen</string>
+    <string name="adb_test_target_idle">Nicht getestet</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Niedrig</string>
+    <string name="screenshot_quality_medium">Mittel</string>
+    <string name="screenshot_quality_high">Hoch</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
+
+

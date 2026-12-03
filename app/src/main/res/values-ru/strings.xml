@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Назад</string>
     <string name="selected_state_description">Выбрано</string>
     <string name="go">Вперед</string>
@@ -204,6 +206,8 @@
     <string name="touchpad_keyboard">Клавиатура</string>
     <string name="touchpad_right_click">Правый клик</string>
     <string name="login_welcome_back">С возвращением</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Войдите, чтобы синхронизировать свои устройства</string>
     <string name="login_forgot_password">Забыли пароль?</string>
     <string name="login_or">ИЛИ</string>
     <string name="login_dont_have_account">Нет аккаунта?</string>
@@ -274,6 +278,7 @@
     <string name="voice_result">Результат: %1$s</string>
     <string name="voice_error_display">Ошибка: %1$s</string>
     <string name="voice_error_service_unavailable">Служба распознавания речи недоступна.</string>
+    <string name="voice_error_ready_timeout">Голосовой сервис не готов, проверьте подключение или микрофон.</string>
     <string name="voice_error_permission_denied">Разрешение на использование микрофона отклонено.</string>
     <string name="voice_error_network">Ошибка сети распознавания речи.</string>
     <string name="voice_error_no_speech">Речь не обнаружена. Повторите попытку.</string>
@@ -301,4 +306,57 @@
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_chinese_simplified">简体中文</string>
     <string name="cast_slideshow_count">▶ Слайд-шоу (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Введите действительный адрес электронной почты.</string>
+    <string name="auth_password_too_short">Пароль должен содержать не менее 6 символов.</string>
+    <string name="auth_invalid_credentials">Неверный адрес электронной почты или пароль.</string>
+    <string name="auth_email_already_in_use">Аккаунт с этим адресом электронной почты уже существует.</string>
+    <string name="auth_account_conflict">Этот аккаунт связан с другим способом входа.</string>
+    <string name="auth_user_disabled">Этот аккаунт отключён.</string>
+    <string name="auth_user_not_found">Аккаунт с таким адресом электронной почты не найден.</string>
+    <string name="auth_too_many_requests">Слишком много попыток. Повторите позже.</string>
+    <string name="auth_network_error">Ошибка сети. Проверьте подключение и повторите попытку.</string>
+    <string name="auth_cancelled">Вход отменён.</string>
+    <string name="auth_requires_recent_login">Войдите снова, прежде чем удалять аккаунт.</string>
+    <string name="auth_unknown_error">Не удалось выполнить запрос. Повторите попытку.</string>
+    <string name="auth_password_reset_sent">Письмо для сброса пароля отправлено.</string>
+    <string name="auth_account_benefits">Войдите, чтобы восстановить Premium и синхронизировать настройки между устройствами.</string>
+    <string name="auth_send_reset_link">Отправить письмо для сброса</string>
+    <string name="auth_already_have_account">Уже есть аккаунт?</string>
+    <string name="auth_remembered_password">Вспомнили пароль?</string>
+    <string name="auth_use_without_account">Продолжить без аккаунта</string>
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
+    <string name="auth_delete_account">Удалить аккаунт</string>
+    <string name="auth_delete_account_title">Удалить аккаунт?</string>
+    <string name="auth_delete_account_message">Аккаунт будет удалён навсегда. Для подтверждения может потребоваться снова войти.</string>
+    <string name="auth_confirm_delete">Удалить навсегда</string>
+    <string name="auth_account_deleted">Аккаунт удалён.</string>
+    <string name="auth_loading">Загрузка…</string>
+    <string name="auth_google_account_unavailable">На этом устройстве нет доступного аккаунта Google. Добавьте аккаунт в настройках устройства и повторите попытку.</string>
+    <string name="screenshot_unsupported">Этот телевизор не поддерживает снимки экрана</string><string name="screenshot_saved">Снимок сохранён в галерее</string><string name="screenshot_deleted">Снимок удалён</string><string name="screenshot_error">Не удалось сделать снимок экрана</string><string name="screenshot_setup_required">Требуется настройка снимков экрана</string><string name="screenshot_setup_title">Настройка снимков экрана</string><string name="screenshot_setup_description">Инструкция появится, когда телевизор будет поддерживать захват.</string><string name="screenshot_settings_title">Настройки снимков экрана</string><string name="screenshot_format">Формат изображения</string><string name="screenshot_quality">Качество JPEG</string><string name="screenshot_auto_save">Автоматически сохранять в галерею</string><string name="screenshot_feedback">Звук и вибрация</string><string name="screenshot_support">Поддержка захвата на ТВ</string>
+    <string name="screenshot_preview">Предпросмотр снимка экрана</string><string name="screenshot_black_warning">Изображение почти чёрное; защищённый контент может быть скрыт.</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">ТВ Настройки &gt; Система &gt; Для разработчиков &gt; включите отладку ADB или по сети. Используйте одну сеть Wi-Fi.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Настройки &gt; Мой Fire TV &gt; Для разработчиков &gt; включите отладку ADB. Используйте одну сеть Wi-Fi.</string>
+    <string name="adb_test_target_title">Цель теста ADB</string>
+    <string name="adb_test_target_hint">IP ТВ или IP:порт</string>
+    <string name="adb_test_target_run">Проверить снимок ADB</string>
+    <string name="adb_test_target_idle">Не проверено</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Низкое</string>
+    <string name="screenshot_quality_medium">Среднее</string>
+    <string name="screenshot_quality_high">Высокое</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
+
+

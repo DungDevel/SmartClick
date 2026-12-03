@@ -43,9 +43,23 @@ jobs:
 
       - name: Assemble release
         run: ./gradlew :app:assembleRelease --stacktrace
+        env:
+            ORG_GRADLE_PROJECT_ADMOB_APP_ID: ca-app-pub-1111111111111111~2222222222
+            ORG_GRADLE_PROJECT_ADMOB_BANNER_ID: ca-app-pub-1111111111111111/3333333333
+            ORG_GRADLE_PROJECT_ADMOB_INTERSTITIAL_ID: ca-app-pub-1111111111111111/4444444444
+            ORG_GRADLE_PROJECT_ADMOB_APP_OPEN_ID: ca-app-pub-1111111111111111/5555555555
+            ORG_GRADLE_PROJECT_ADMOB_NATIVE_APPS_ID: ca-app-pub-1111111111111111/6666666666
+            ORG_GRADLE_PROJECT_ADMOB_NATIVE_CAST_ID: ca-app-pub-1111111111111111/7777777777
 
       - name: Unit tests
         run: ./gradlew testDebugUnitTest :app:testDebugUnitTest :app:testReleaseUnitTest :core:model:testDebugUnitTest :core:tv-api:testDebugUnitTest --stacktrace
+        env:
+            ORG_GRADLE_PROJECT_ADMOB_APP_ID: ca-app-pub-1111111111111111~2222222222
+            ORG_GRADLE_PROJECT_ADMOB_BANNER_ID: ca-app-pub-1111111111111111/3333333333
+            ORG_GRADLE_PROJECT_ADMOB_INTERSTITIAL_ID: ca-app-pub-1111111111111111/4444444444
+            ORG_GRADLE_PROJECT_ADMOB_APP_OPEN_ID: ca-app-pub-1111111111111111/5555555555
+            ORG_GRADLE_PROJECT_ADMOB_NATIVE_APPS_ID: ca-app-pub-1111111111111111/6666666666
+            ORG_GRADLE_PROJECT_ADMOB_NATIVE_CAST_ID: ca-app-pub-1111111111111111/7777777777
 
       - name: Lint
         run: ./gradlew :app:lintDebug lintDebug --stacktrace

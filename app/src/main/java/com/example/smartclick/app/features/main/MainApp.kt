@@ -27,6 +27,7 @@ import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.features.devices.DeviceListScreen
 import com.example.smartclick.app.features.remote.RemoteScreen
+import com.example.smartclick.app.ads.findActivity
 
 sealed class AppTab(val titleResId: Int, val icon: Int) {
     object Remote : AppTab(R.string.tab_remote, R.drawable.lists)
@@ -36,10 +37,25 @@ sealed class AppTab(val titleResId: Int, val icon: Int) {
 }
 
 @Composable
-fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
+fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: (String) -> Unit = {}) {
     var currentTabName by rememberSaveable { mutableStateOf(AppTab.Remote.javaClass.simpleName) }
     var showDeviceFound by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors
+    val isOverlayVisible by com.example.smartclick.app.ads.AppOpenAdManager.isOverlayVisible.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val activity = context.findActivity() as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(activity) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                com.example.smartclick.app.ads.AdPreloader.tryRetryMissingAds(context)
+            }
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose {
+            activity?.lifecycle?.removeObserver(observer)
+        }
+    }
 
     val tabs = listOf(
         AppTab.Remote,
@@ -72,7 +88,7 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
                     )
                     AppTab.Channels -> com.example.smartclick.app.features.channels.ChannelsScreen(onNavigateToDevices = { showDeviceFound = true })
                     AppTab.Cast -> com.example.smartclick.app.features.cast.CastScreen(onNavigateToDevices = { showDeviceFound = true }, onNavigateToPremium = onNavigateToPremium)
-                    AppTab.Settings -> com.example.smartclick.app.features.settings.SettingsScreen()
+                    AppTab.Settings -> com.example.smartclick.app.features.settings.SettingsScreen(onNavigateToLogin)
                 }
             }
 
@@ -167,6 +183,52 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}) {
                     }
                 )
             }
+        }
+
+        if (isOverlayVisible) {
+            AppOpenLoadingOverlay()
+        }
+    }
+}
+
+@Composable
+fun AppOpenLoadingOverlay() {
+    val colors = SmartClickThemeTokens.colors
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.bg)
+            .clickable(enabled = false) {},
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(100.dp)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                color = colors.tx1,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.app_open_loading_message),
+                color = colors.tx2,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(36.dp),
+                color = colors.acc,
+                strokeWidth = 3.dp
+            )
         }
     }
 }

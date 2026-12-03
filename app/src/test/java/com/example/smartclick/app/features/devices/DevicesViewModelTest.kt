@@ -1,6 +1,7 @@
 package com.example.smartclick.app.features.devices
 
 import app.cash.turbine.test
+import com.example.smartclick.app.data.fake.FakeSettingsRepository
 import com.example.smartclick.app.domain.connection.*
 import com.example.smartclick.app.domain.model.SubscriptionPlan
 import com.example.smartclick.app.domain.model.TvDevice
@@ -86,7 +87,8 @@ class DevicesViewModelTest {
             activeTvSession,
             subscriptionRepository,
             tvCredentialStore,
-            pairingLimitPolicy
+            pairingLimitPolicy,
+            FakeSettingsRepository()
         )
     }
 

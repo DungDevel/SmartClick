@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">戻る</string>
     <string name="selected_state_description">選択済み</string>
     <string name="go">移動</string>
@@ -201,6 +203,8 @@
     <string name="touchpad_keyboard">キーボード</string>
     <string name="touchpad_right_click">右クリック</string>
     <string name="login_welcome_back">おかえりなさい</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">ログインしてデバイスを同期</string>
     <string name="login_forgot_password">パスワードをお忘れですか？</string>
     <string name="login_or">または</string>
     <string name="login_dont_have_account">アカウントをお持ちですか？いいえ</string>
@@ -272,6 +276,7 @@
     <string name="voice_result">結果: %1$s</string>
     <string name="voice_error_display">エラー: %1$s</string>
     <string name="voice_error_service_unavailable">利用可能な音声認識サービスがありません。</string>
+    <string name="voice_error_ready_timeout">音声サービスが準備できていません。接続またはマイクを確認してください。</string>
     <string name="voice_error_permission_denied">マイクの権限が拒否されました。</string>
     <string name="voice_error_network">音声認識ネットワークエラー。</string>
     <string name="voice_error_no_speech">音声が検出されませんでした。再試行してください。</string>
@@ -299,4 +304,57 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ スライドショー (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">有効なメールアドレスを入力してください。</string>
+    <string name="auth_password_too_short">パスワードは6文字以上にしてください。</string>
+    <string name="auth_invalid_credentials">メールアドレスまたはパスワードが正しくありません。</string>
+    <string name="auth_email_already_in_use">このメールアドレスはすでにアカウントで使用されています。</string>
+    <string name="auth_account_conflict">このアカウントは別のログイン方法に関連付けられています。</string>
+    <string name="auth_user_disabled">このアカウントは無効になっています。</string>
+    <string name="auth_user_not_found">このメールアドレスのアカウントが見つかりません。</string>
+    <string name="auth_too_many_requests">試行回数が多すぎます。しばらくしてからもう一度お試しください。</string>
+    <string name="auth_network_error">ネットワークエラーです。接続を確認してもう一度お試しください。</string>
+    <string name="auth_cancelled">ログインをキャンセルしました。</string>
+    <string name="auth_requires_recent_login">アカウントを削除する前に、もう一度ログインしてください。</string>
+    <string name="auth_unknown_error">リクエストを完了できませんでした。もう一度お試しください。</string>
+    <string name="auth_password_reset_sent">パスワード再設定メールを送信しました。</string>
+    <string name="auth_account_benefits">ログインするとPremiumを復元し、端末間で設定を同期できます。</string>
+    <string name="auth_send_reset_link">再設定メールを送信</string>
+    <string name="auth_already_have_account">すでにアカウントをお持ちですか？</string>
+    <string name="auth_remembered_password">パスワードを思い出しましたか？</string>
+    <string name="auth_use_without_account">アカウントなしで続行</string>
+    <string name="auth_show_password">パスワードを表示</string>
+    <string name="auth_hide_password">パスワードを非表示</string>
+    <string name="auth_delete_account">アカウントを削除</string>
+    <string name="auth_delete_account_title">アカウントを削除しますか？</string>
+    <string name="auth_delete_account_message">アカウントは完全に削除されます。確認のため再ログインが必要な場合があります。</string>
+    <string name="auth_confirm_delete">完全に削除</string>
+    <string name="auth_account_deleted">アカウントを削除しました。</string>
+    <string name="auth_loading">読み込み中…</string>
+    <string name="auth_google_account_unavailable">この端末で利用できる Google アカウントがありません。端末の設定で Google アカウントを追加して、もう一度お試しください。</string>
+    <string name="screenshot_unsupported">このテレビはスクリーンショットに対応していません</string><string name="screenshot_saved">スクリーンショットをギャラリーに保存しました</string><string name="screenshot_deleted">スクリーンショットを削除しました</string><string name="screenshot_error">画面を撮影できませんでした</string><string name="screenshot_setup_required">撮影の設定が必要です</string><string name="screenshot_setup_title">スクリーンショットの設定</string><string name="screenshot_setup_description">このテレビが撮影に対応すると、手順が表示されます。</string><string name="screenshot_settings_title">撮影設定</string><string name="screenshot_format">画像形式</string><string name="screenshot_quality">JPEG画質</string><string name="screenshot_auto_save">ギャラリーに自動保存</string><string name="screenshot_feedback">音と振動</string><string name="screenshot_support">テレビの撮影対応状況</string>
+    <string name="screenshot_preview">スクリーンショットのプレビュー</string><string name="screenshot_black_warning">画像がほぼ黒です。保護されたコンテンツが非表示の可能性があります。</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">テレビ 設定 &gt; システム &gt; 開発者向けオプションで ADB またはネットワークデバッグを有効にします。同じ Wi-Fi を使用。</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV 設定 &gt; My Fire TV &gt; 開発者向けオプションで ADB デバッグを有効にします。同じ Wi-Fi を使用。</string>
+    <string name="adb_test_target_title">ADB テスト対象</string>
+    <string name="adb_test_target_hint">テレビ IP または IP:ポート</string>
+    <string name="adb_test_target_run">ADB 画面取得をテスト</string>
+    <string name="adb_test_target_idle">未テスト</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">低</string>
+    <string name="screenshot_quality_medium">中</string>
+    <string name="screenshot_quality_high">高</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s：%2$s</string>
 </resources>
+
+

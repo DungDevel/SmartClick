@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.withContext
 
 /**
  * FW-3: Orchestrator thế chỗ DeviceScanAggregator.
@@ -49,10 +50,10 @@ class DiscoveryOrchestrator @Inject constructor(
      * Nhận dạng một TV từ IP nhập thủ công.
      * Tạo một RawCandidate giả lập và chạy fingerprinting.
      */
-    override suspend fun identifyManualIp(ip: String): TvDevice? {
+    override suspend fun identifyManualIp(ip: String): TvDevice? = withContext(ioDispatcher) {
         if (!NetworkSecurityUtils.isPrivateLanAddress(ip)) {
             Log.w(TAG, "Manual IP rejected by network security policy: $ip")
-            return null
+            return@withContext null
         }
         Log.d(TAG, "Manually identifying device at IP: $ip")
         val candidate = RawCandidate(
@@ -62,7 +63,7 @@ class DiscoveryOrchestrator @Inject constructor(
             server = null,
             usn = null
         )
-        return fingerprintEngine.identify(candidate, null)
+        fingerprintEngine.identify(candidate, null)
     }
 
     override fun scanForDevices(brandId: String): Flow<List<TvDevice>> = callbackFlow {

@@ -6,6 +6,8 @@ import com.example.smartclick.app.domain.connection.ICastController
 import com.example.smartclick.app.domain.connection.ITvCredentialStore
 import com.example.smartclick.app.domain.connection.IProtocolDriver
 import com.example.smartclick.app.domain.connection.ITvController
+import com.example.smartclick.app.domain.connection.AdbClient
+import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.domain.connection.PairingStep
 import com.example.smartclick.app.domain.connection.RawCandidate
 import com.example.smartclick.app.domain.model.TvCapability
@@ -16,6 +18,8 @@ import com.example.smartclick.app.tvconnection.cast.google.GoogleCastAuthManager
 import com.example.smartclick.app.tvconnection.cast.google.GoogleCastController
 import com.example.smartclick.app.tvconnection.security.GoogleCastRootCertificates
 import com.example.smartclick.app.tvconnection.security.GoogleCastTrustManager
+import com.example.smartclick.app.tvconnection.adb.AdbCredentialFactory
+import com.example.smartclick.app.tvconnection.adb.AdbScreenCaptureProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.FlowCollector
@@ -26,11 +30,23 @@ import javax.net.ssl.SSLContext
 class AndroidTvDriver : IProtocolDriver {
     private val localMediaServer: LocalMediaServer?
     private val credentialStore: ITvCredentialStore?
+    private val adbClient: AdbClient?
+    private val sdkVersionProvider: SdkVersionProvider?
+    private val adbCredentialFactory: AdbCredentialFactory?
 
     @Inject
-    constructor(localMediaServer: LocalMediaServer?, credentialStore: ITvCredentialStore? = null) {
+    constructor(
+        localMediaServer: LocalMediaServer?,
+        credentialStore: ITvCredentialStore? = null,
+        adbClient: AdbClient? = null,
+        sdkVersionProvider: SdkVersionProvider? = null,
+        adbCredentialFactory: AdbCredentialFactory? = null
+    ) {
         this.localMediaServer = localMediaServer
         this.credentialStore = credentialStore
+        this.adbClient = adbClient
+        this.sdkVersionProvider = sdkVersionProvider
+        this.adbCredentialFactory = adbCredentialFactory
     }
 
     constructor() : this(null)
@@ -68,7 +84,23 @@ class AndroidTvDriver : IProtocolDriver {
         try {
             session.startPairing(object : FlowCollector<PairingStep> {
                 override suspend fun emit(value: PairingStep) {
-                    send(value)
+                    val screenCaptureCredentials = if (
+                        value is PairingStep.Succeeded &&
+                        (sdkVersionProvider?.sdkInt ?: 0) >= AdbScreenCaptureProvider.MIN_SUPPORTED_SDK &&
+                        adbCredentialFactory != null
+                    ) {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                            adbCredentialFactory.createCredentials()
+                        }
+                    } else {
+                        null
+                    }
+                    if (value is PairingStep.Succeeded && screenCaptureCredentials != null) {
+                        val merged = value.credentials?.protocolValues.orEmpty() + screenCaptureCredentials.protocolValues
+                        send(value.copy(credentials = Credentials(merged)))
+                    } else {
+                        send(value)
+                    }
                 }
             })
         } finally {
@@ -78,7 +110,18 @@ class AndroidTvDriver : IProtocolDriver {
 
     override fun createController(device: TvDevice, credentials: Credentials?): ITvController {
         val controlPort = 6466 // Usually the control port is exactly 6466, according to most sources
-        return AndroidTvRemoteSession(device.ipAddress, controlPort, AndroidTvCertificateManager.getOrGenerateClientKeyAndCertificate(), credentials?.protocolValues?.get("cert_sha256"))
+        val screenshotProvider = if (adbClient != null && sdkVersionProvider != null && adbCredentialFactory != null) {
+            AdbScreenCaptureProvider(device, adbCredentialFactory.keyMaterial(credentials), adbClient, sdkVersionProvider)
+        } else {
+            com.example.smartclick.app.domain.connection.UnsupportedScreenCaptureProvider
+        }
+        return AndroidTvRemoteSession(
+            device.ipAddress,
+            controlPort,
+            AndroidTvCertificateManager.getOrGenerateClientKeyAndCertificate(),
+            credentials?.protocolValues?.get("cert_sha256"),
+            screenshotProvider
+        )
     }
 
     override fun createCastController(device: TvDevice, credentials: Credentials?): ICastController? {

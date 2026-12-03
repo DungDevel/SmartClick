@@ -11,6 +11,7 @@ import com.example.smartclick.app.domain.model.SubscriptionPlan
 import com.example.smartclick.app.domain.policy.FeatureGate
 import com.example.smartclick.app.domain.policy.PremiumFeature
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
+import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.repository.IMediaRepository
 import com.example.smartclick.app.domain.connection.IActiveTvSession
@@ -63,7 +64,8 @@ class CastViewModel @Inject constructor(
     private val castMediaUseCase: CastMediaUseCase,
     private val featureGate: FeatureGate,
     private val subscriptionRepository: ISubscriptionRepository,
-    private val playlistController: PlaylistController
+    private val playlistController: PlaylistController,
+    private val settingsRepository: ISettingsRepository
 ) : ViewModel() {
 
     private val _selectedMediaIds = MutableStateFlow<Set<String>>(emptySet())
@@ -71,6 +73,14 @@ class CastViewModel @Inject constructor(
     private val _requestState = MutableStateFlow(CastRequestState.IDLE)
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
+    val isPremium: StateFlow<Boolean> by lazy {
+        subscriptionRepository.currentPlan
+            .map { it == SubscriptionPlan.PREMIUM }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    }
+    val lastPairedAt: StateFlow<Long> = settingsRepository.settings
+        .map { it.lastPairedAt }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
 
     init {
         playlistController.bindScope(viewModelScope)

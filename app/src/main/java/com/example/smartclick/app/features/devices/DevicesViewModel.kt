@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import com.example.smartclick.app.domain.repository.ITvDeviceRepository
+import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.connection.ConnectOutcome
 import com.example.smartclick.app.domain.connection.ITvCredentialStore
 import com.example.smartclick.app.domain.usecase.ConnectToTvUseCase
@@ -18,6 +19,7 @@ import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.connection.NetworkState
 import com.example.smartclick.app.domain.connection.IWifiNetworkProvider
+import com.example.smartclick.app.domain.model.SubscriptionPlan
 import com.example.smartclick.app.domain.policy.PairingLimitPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -51,7 +53,8 @@ class DevicesViewModel @Inject constructor(
     private val activeTvSession: IActiveTvSession,
     private val subscriptionRepository: ISubscriptionRepository,
     private val tvCredentialStore: ITvCredentialStore,
-    private val pairingLimitPolicy: PairingLimitPolicy
+    private val pairingLimitPolicy: PairingLimitPolicy,
+    private val settingsRepository: ISettingsRepository
 ) : ViewModel() {
 
     private val _targetBrand = MutableStateFlow("Roku")
@@ -61,7 +64,15 @@ class DevicesViewModel @Inject constructor(
 
     private val _scanState = MutableStateFlow<ScanState>(ScanState.Idle)
     val scanState: StateFlow<ScanState> = _scanState.asStateFlow()
+    val isPremium: StateFlow<Boolean> by lazy {
+        subscriptionRepository.currentPlan
+            .map { it == SubscriptionPlan.PREMIUM }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    }
 
+    val lastPairedAt: StateFlow<Long> = settingsRepository.settings
+        .map { it.lastPairedAt }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
     private val _pairingStep = MutableStateFlow<PairingStep?>(null)
     val pairingStep: StateFlow<PairingStep?> = _pairingStep.asStateFlow()
 
@@ -204,6 +215,7 @@ class DevicesViewModel @Inject constructor(
             pairTvUseCase(device).collect { step ->
                 _pairingStep.value = step
                 if (step is PairingStep.Succeeded) {
+                    settingsRepository.setLastPairedAt(System.currentTimeMillis())
                     // Sau khi lưu credential (FW-6), tiến hành connect
                     val ref = step.credentials?.let {
                         tvCredentialStore.saveCredentials(device.id, it)

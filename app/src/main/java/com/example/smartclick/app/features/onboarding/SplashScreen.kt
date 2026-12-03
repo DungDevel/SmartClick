@@ -3,17 +3,13 @@ package com.example.smartclick.app.features.onboarding
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,13 +29,19 @@ import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.Typography
+import com.example.smartclick.app.ads.findActivity
+import com.example.smartclick.app.ads.AdPreloader
+import com.example.smartclick.app.ads.AppOpenAdManager
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.example.smartclick.app.core.ui.theme.onboardingBackground
 
 @Composable
-
 fun SplashScreen(
     delayMs: Long = 2200L,
     onNext: () -> Unit
@@ -57,9 +59,51 @@ fun SplashScreen(
         label = "IconScale"
     )
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         visible = true
-        delay(delayMs)
+        val startTime = System.currentTimeMillis()
+        val application = context.applicationContext as android.app.Application
+        val entryPoint = dagger.hilt.android.EntryPointAccessors.fromApplication(application, com.example.smartclick.app.SmartClickApplication.ApplicationEntryPoint::class.java)
+        val activity = context.findActivity()
+
+        // Step 1: DataStore settings loaded
+        val settings = withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+            entryPoint.settingsRepository.settings.first()
+        }
+        val isOnboarded = settings?.onboardingCompleted == true
+        val minDisplayTime = if (isOnboarded) 1000L else delayMs
+
+        // Step 2: Ad SDK initialized
+        // Step 3: Ad preloading and cold-start reopen wait (up to AdPreloader.APP_PRELOAD_MAX_WAIT_MS total)
+        if (activity != null) {
+            withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+                val preloadJob = async {
+                    while (!AdPreloader.isPreloadFinished && !AppOpenAdManager.hasAd()) {
+                        delay(50)
+                    }
+                }
+                val reopenJob = async {
+                    AppOpenAdManager.tryShowColdStartReopen(
+                        activity = activity,
+                        settingsRepository = entryPoint.settingsRepository,
+                        subscriptionRepository = entryPoint.subscriptionRepository
+                    )
+                }
+                awaitAll(preloadJob, reopenJob)
+            }
+        } else {
+            withTimeoutOrNull(AdPreloader.APP_PRELOAD_MAX_WAIT_MS) {
+                while (!AdPreloader.isPreloadFinished) {
+                    delay(50)
+                }
+            }
+        }
+        // Ensure minimum display time is respected even when App Open is skipped / ineligible
+        val elapsed = System.currentTimeMillis() - startTime
+        if (elapsed < minDisplayTime) {
+            delay(minDisplayTime - elapsed)
+        }
         onNext()
     }
 
@@ -106,18 +150,7 @@ fun SplashScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(3) { i ->
-                    val isFirst = i == 0
-                    Box(
-                        modifier = Modifier
-                            .height(6.dp)
-                            .width(if (isFirst) 24.dp else 6.dp)
-                            .clip(CircleShape)
-                            .background(if (isFirst) colors.acc else colors.tx3)
-                    )
-                }
-            }
+            LoadingDots()
         }
     }
 }

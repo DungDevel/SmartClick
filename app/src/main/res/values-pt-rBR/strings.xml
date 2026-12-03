@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Voltar</string>
     <string name="selected_state_description">Selecionado</string>
     <string name="go">Ir</string>
@@ -187,6 +189,8 @@
     <string name="touchpad_keyboard">Teclado</string>
     <string name="touchpad_right_click">Clique direito</string>
     <string name="login_welcome_back">Boas-vindas de volta</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Entre para sincronizar seus dispositivos</string>
     <string name="login_forgot_password">Esqueceu a senha?</string>
     <string name="login_or">OU</string>
     <string name="login_dont_have_account">Ainda não tem uma conta?</string>
@@ -257,6 +261,7 @@
     <string name="voice_result">Resultado: %1$s</string>
     <string name="voice_error_display">Erro: %1$s</string>
     <string name="voice_error_service_unavailable">Nenhum serviço de reconhecimento de fala está disponível.</string>
+    <string name="voice_error_ready_timeout">O serviço de voz não está pronto, verifique a conexão ou o microfone.</string>
     <string name="voice_error_permission_denied">A permissão do microfone foi negada.</string>
     <string name="voice_error_network">Erro de rede no reconhecimento de fala.</string>
     <string name="voice_error_no_speech">Nenhuma fala foi detectada. Tente novamente.</string>
@@ -282,4 +287,57 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ Apresentação de slides (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Digite um endereço de e-mail válido.</string>
+    <string name="auth_password_too_short">A senha precisa ter pelo menos 6 caracteres.</string>
+    <string name="auth_invalid_credentials">E-mail ou senha incorretos.</string>
+    <string name="auth_email_already_in_use">Já existe uma conta com este e-mail.</string>
+    <string name="auth_account_conflict">Esta conta está vinculada a outro método de login.</string>
+    <string name="auth_user_disabled">Esta conta foi desativada.</string>
+    <string name="auth_user_not_found">Nenhuma conta foi encontrada para este e-mail.</string>
+    <string name="auth_too_many_requests">Muitas tentativas. Tente novamente mais tarde.</string>
+    <string name="auth_network_error">Erro de rede. Verifique sua conexão e tente novamente.</string>
+    <string name="auth_cancelled">O login foi cancelado.</string>
+    <string name="auth_requires_recent_login">Faça login novamente antes de excluir esta conta.</string>
+    <string name="auth_unknown_error">Não foi possível concluir a solicitação. Tente novamente.</string>
+    <string name="auth_password_reset_sent">E-mail para redefinir a senha enviado.</string>
+    <string name="auth_account_benefits">Entre para restaurar o Premium e sincronizar configurações entre dispositivos.</string>
+    <string name="auth_send_reset_link">Enviar e-mail de redefinição</string>
+    <string name="auth_already_have_account">Já tem uma conta?</string>
+    <string name="auth_remembered_password">Lembrou sua senha?</string>
+    <string name="auth_use_without_account">Continuar sem uma conta</string>
+    <string name="auth_show_password">Mostrar senha</string>
+    <string name="auth_hide_password">Ocultar senha</string>
+    <string name="auth_delete_account">Excluir conta</string>
+    <string name="auth_delete_account_title">Excluir sua conta?</string>
+    <string name="auth_delete_account_message">Sua conta será excluída permanentemente. Talvez seja necessário entrar novamente para confirmar.</string>
+    <string name="auth_confirm_delete">Excluir permanentemente</string>
+    <string name="auth_account_deleted">Conta excluída.</string>
+    <string name="auth_loading">Carregando…</string>
+    <string name="auth_google_account_unavailable">Não há uma Conta do Google disponível neste dispositivo. Adicione uma conta nas configurações do dispositivo e tente novamente.</string>
+    <string name="screenshot_unsupported">Esta TV não oferece suporte a capturas de tela</string><string name="screenshot_saved">Captura salva na galeria</string><string name="screenshot_deleted">Captura excluída</string><string name="screenshot_error">Não foi possível capturar a tela</string><string name="screenshot_setup_required">É necessário configurar a captura</string><string name="screenshot_setup_title">Configuração de captura</string><string name="screenshot_setup_description">As instruções estarão disponíveis quando esta TV oferecer suporte à captura.</string><string name="screenshot_settings_title">Configurações de captura</string><string name="screenshot_format">Formato da imagem</string><string name="screenshot_quality">Qualidade JPEG</string><string name="screenshot_auto_save">Salvar automaticamente na galeria</string><string name="screenshot_feedback">Som e vibração</string><string name="screenshot_support">Suporte da TV à captura</string>
+    <string name="screenshot_preview">Prévia da captura</string><string name="screenshot_black_warning">A imagem parece quase preta; conteúdo protegido pode estar oculto.</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV Configuracoes &gt; Sistema &gt; Opcoes do desenvolvedor &gt; ative depuracao ADB ou de rede. Use o mesmo Wi-Fi.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Configuracoes &gt; Meu Fire TV &gt; Opcoes do desenvolvedor &gt; ative Depuracao ADB. Use o mesmo Wi-Fi.</string>
+    <string name="adb_test_target_title">Destino de teste ADB</string>
+    <string name="adb_test_target_hint">IP da TV ou IP:porta</string>
+    <string name="adb_test_target_run">Testar captura ADB</string>
+    <string name="adb_test_target_idle">Nao testado</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Baixa</string>
+    <string name="screenshot_quality_medium">Média</string>
+    <string name="screenshot_quality_high">Alta</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
+
+

@@ -16,10 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -32,6 +35,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.Manifest
+import android.os.SystemClock
+import android.util.Log
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.example.smartclick.R
@@ -54,10 +64,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.core.ui.components.ProBadge
+import com.example.smartclick.app.ads.InterstitialAdManager
+import com.example.smartclick.app.ads.InterstitialPlacement
+import com.example.smartclick.app.ads.findActivity
+import com.example.smartclick.app.ads.AdUnitIds
+import com.example.smartclick.app.ads.AdGuard
+import androidx.compose.ui.viewinterop.AndroidView
 
 // TẠM THỜI: true = bỏ qua yêu cầu Premium để test micro. Nhớ đặt lại false trước khi phát hành.
 private const val VOICE_TEST_UNLOCK = false
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RemoteScreen(
     onNavigateToDevices: () -> Unit = {},
@@ -69,6 +86,10 @@ fun RemoteScreen(
     val colors = SmartClickThemeTokens.colors
 
     val activeDevice by viewModel.activeDevice.collectAsState()
+    val screenshotViewModel: ScreenshotViewModel = hiltViewModel()
+    val screenshotState by screenshotViewModel.state.collectAsState()
+    val screenshotSupport by screenshotViewModel.support.collectAsState()
+    val screenshotSettings by screenshotViewModel.settingsRepository.settings.collectAsState(initial = com.example.smartclick.app.domain.model.AppSettings())
     val connectionState by viewModel.connectionState.collectAsState()
     val controlsEnabled = connectionState is TvConnectionState.Connected
     val isHapticEnabled by viewModel.isHapticEnabled.collectAsState()
@@ -85,7 +106,140 @@ fun RemoteScreen(
 
     var showPowerOffDialog by remember { mutableStateOf(false) }
     var showVoiceSheet by remember { mutableStateOf(false) }
+    var showScreenshotConfig by remember { mutableStateOf(false) }
+    var showScreenshotSetup by remember { mutableStateOf(false) }
+    var showPermissionDialog by remember { mutableStateOf(false) }
+    var showScreenshotPreview by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
+
+    LaunchedEffect(screenshotState) {
+        when (val state = screenshotState) {
+            is ScreenshotState.Error -> {
+                val message = when (state.reason) {
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NOT_CONNECTED -> context.getString(R.string.no_tv_connected)
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.UNSUPPORTED -> context.getString(R.string.screenshot_unsupported)
+                    com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP -> context.getString(R.string.screenshot_setup_required)
+                    else -> context.getString(R.string.screenshot_error)
+                }
+                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                if (state.reason == com.example.smartclick.app.domain.connection.ScreenCaptureFailure.NEEDS_SETUP) showScreenshotSetup = true
+            }
+            is ScreenshotState.Captured -> {
+                showScreenshotPreview = true
+                if (screenshotSettings.screenshotAfterCapture == "AUTO_SAVE_PHONE") android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved), android.widget.Toast.LENGTH_SHORT).show()
+                if (state.looksBlack) android.widget.Toast.makeText(context, context.getString(R.string.screenshot_black_warning), android.widget.Toast.LENGTH_LONG).show()
+                if (screenshotSettings.screenshotFeedback) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    android.media.MediaActionSound().apply { load(android.media.MediaActionSound.SHUTTER_CLICK); play(android.media.MediaActionSound.SHUTTER_CLICK) }
+                }
+            }
+            ScreenshotState.Deleted -> android.widget.Toast.makeText(context, context.getString(R.string.screenshot_deleted), android.widget.Toast.LENGTH_SHORT).show()
+            else -> Unit
+        }
+    }
+
+    if (showScreenshotPreview && screenshotViewModel.lastCapturedUri != null) {
+        ModalBottomSheet(onDismissRequest = { showScreenshotPreview = false }) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.screenshot_preview), style = MaterialTheme.typography.titleMedium)
+                val imageUri = screenshotViewModel.lastCapturedUri
+                if (imageUri != null) {
+                    val bitmapState = remember(imageUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                    LaunchedEffect(imageUri) {
+                        bitmapState.value = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching {
+                                if (imageUri.scheme == "file") android.graphics.BitmapFactory.decodeFile(imageUri.path)
+                                else context.contentResolver.openInputStream(imageUri)?.use(android.graphics.BitmapFactory::decodeStream)
+                            }.getOrNull()
+                        }
+                    }
+                    bitmapState.value?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) }
+                }
+                Button(onClick = { screenshotViewModel.saveToPhone(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_save_phone)) }
+                OutlinedButton(onClick = { screenshotViewModel.delete(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_delete)) }
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+
+    if (showScreenshotConfig) {
+        AlertDialog(onDismissRequest = { showScreenshotConfig = false }, title = { Text(stringResource(R.string.screenshot_settings_title)) }, text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFormat(if (screenshotSettings.screenshotFormat == "PNG") "JPEG" else "PNG") } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_format), stringResource(if (screenshotSettings.screenshotFormat == "PNG") R.string.screenshot_format_png else R.string.screenshot_format_jpeg))) }
+                if (screenshotSettings.screenshotFormat == "JPEG") TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotJpegQuality(when (screenshotSettings.screenshotJpegQuality) { "LOW" -> "MEDIUM"; "MEDIUM" -> "HIGH"; else -> "LOW" }) } }) {
+                    val qualityLabel = when (screenshotSettings.screenshotJpegQuality) {
+                        "LOW" -> stringResource(R.string.screenshot_quality_low)
+                        "MEDIUM" -> stringResource(R.string.screenshot_quality_medium)
+                        "HIGH" -> stringResource(R.string.screenshot_quality_high)
+                        else -> screenshotSettings.screenshotJpegQuality
+                    }
+                    Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_quality), qualityLabel))
+                }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAfterCapture(if (screenshotSettings.screenshotAfterCapture == "ASK") "AUTO_SAVE_PHONE" else "ASK") } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_after_capture), stringResource(if (screenshotSettings.screenshotAfterCapture == "ASK") R.string.screenshot_ask else R.string.screenshot_auto_save))) }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFeedback(!screenshotSettings.screenshotFeedback) } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_feedback), stringResource(if (screenshotSettings.screenshotFeedback) R.string.screenshot_feedback_enabled else R.string.screenshot_feedback_disabled))) }
+                Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_support), screenshotSupport?.name ?: stringResource(R.string.no_tv_connected)))
+            }
+        }, confirmButton = { TextButton(onClick = { showScreenshotConfig = false }) { Text(stringResource(R.string.yes)) } })
+    }
+    if (showScreenshotSetup) AlertDialog(onDismissRequest = { showScreenshotSetup = false }, title = { Text(stringResource(R.string.screenshot_setup_title)) }, text = {
+        val setupText = if (activeDevice?.protocol == com.example.smartclick.app.domain.model.TvProtocol.FIRE_TV) R.string.firetv_adb_developer_options_instruction else R.string.androidtv_adb_developer_options_instruction
+        Text(stringResource(setupText))
+    }, confirmButton = { TextButton(onClick = { showScreenshotSetup = false }) { Text(stringResource(R.string.yes)) } })
+
+    val lastPairedAt by viewModel.lastPairedAt.collectAsState()
+    var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lastPairedAt) {
+        val diff = System.currentTimeMillis() - lastPairedAt
+        if (diff >= 0 && diff < 60_000L) {
+            delay(60_000L - diff)
+            clockTrigger = System.currentTimeMillis()
+        }
+    }
+    val shouldSuppress = remember(lastPairedAt, clockTrigger) {
+        AdGuard.shouldSuppress(lastPairedAt)
+    }
+
+    val isTouchpadOrNumpad = activeMode == RemoteMode.TOUCHPAD || activeMode == RemoteMode.NUMPAD
+    val showBanner = !isPremium && isTouchpadOrNumpad && !shouldSuppress
+
+    val adView = remember {
+        AdView(context).apply {
+            setAdSize(AdSize.BANNER)
+            adUnitId = AdUnitIds.BANNER
+            val startTime = SystemClock.elapsedRealtime()
+            Log.d("AdsDebug", "Remote Banner load started")
+            adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    Log.d("AdsDebug", "Remote Banner loaded in ${duration}ms")
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    val duration = SystemClock.elapsedRealtime() - startTime
+                    Log.d("AdsDebug", "Remote Banner failed to load after ${duration}ms: code=${error.code}, msg=${error.message}")
+                }
+            }
+        }
+    }
+
+    var hasLoadedAd by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showBanner) {
+        if (showBanner && !hasLoadedAd) {
+            hasLoadedAd = true
+            adView.loadAd(AdRequest.Builder().build())
+        }
+        if (showBanner) {
+            adView.resume()
+        } else {
+            adView.pause()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            adView.destroy()
+        }
+    }
 
     val recordAudioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -95,8 +249,35 @@ fun RemoteScreen(
         } else {
             viewModel.cancelDictationSession()
             showVoiceSheet = false
-            android.widget.Toast.makeText(context, context.getString(R.string.voice_error_permission_denied), android.widget.Toast.LENGTH_SHORT).show()
+            showPermissionDialog = true
         }
+    }
+    val screenshotStoragePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) screenshotViewModel.capture() else android.widget.Toast.makeText(context, context.getString(R.string.screenshot_error), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    if (showPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermissionDialog = false },
+            title = { Text(stringResource(R.string.voice_permission_dialog_title)) },
+            text = { Text(stringResource(R.string.voice_permission_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPermissionDialog = false
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }) {
+                    Text(stringResource(R.string.open_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 
     DisposableEffect(viewModel) {
@@ -584,7 +765,7 @@ fun RemoteScreen(
                     Column(
                         modifier = Modifier
                             .alpha(controlsAlpha)
-                            .fillMaxSize()
+                            .weight(1f)
                             .verticalScroll(scrollState)
                             .padding(horizontal = 16.dp, vertical = 16.dp)
                     ) {
@@ -678,7 +859,18 @@ fun RemoteScreen(
                                 showVoiceSheet = true
                                 startVoice()
                             },
-                            onStopVoice = {}
+                            onStopVoice = {},
+                            canDeleteScreenshot = screenshotViewModel.lastCapturedUri != null,
+                            onDeleteScreenshot = {
+                                if (screenshotViewModel.lastCapturedUri != null) screenshotViewModel.delete()
+                            },
+                            onTakeScreenshot = {
+                                if (android.os.Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                                    screenshotStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else screenshotViewModel.capture()
+                            },
+                            onScreenshotConfig = { showScreenshotConfig = true },
+                            screenshotUri = screenshotViewModel.lastCapturedUri
                         )
 
                         if (showVoiceSheet) {
@@ -689,8 +881,36 @@ fun RemoteScreen(
                                     viewModel.cancelVoiceSession()
                                     showVoiceSheet = false
                                 },
-                                onFinished = { showVoiceSheet = false },
+                                onFinished = {
+                                    showVoiceSheet = false
+                                    context.findActivity()?.let { activity ->
+                                        InterstitialAdManager.recordSuccessfulVoiceSession()
+                                        InterstitialAdManager.showIfEligible(
+                                            activity = activity,
+                                            placement = InterstitialPlacement.VOICE_RESULT,
+                                            isPremium = isPremium,
+                                            lastPairedAt = lastPairedAt
+                                        )
+                                    }
+                                },
                                 onRetry = { startVoice() }
+                            )
+                        }
+                    }
+
+                    if (showBanner) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AndroidView(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .height(50.dp),
+                                factory = { adView }
                             )
                         }
                     }

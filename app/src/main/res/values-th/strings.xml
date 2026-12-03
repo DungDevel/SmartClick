@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">ย้อนกลับ</string>
     <string name="selected_state_description">เลือกแล้ว</string>
     <string name="go">ไป</string>
@@ -201,6 +203,8 @@
     <string name="touchpad_keyboard">แป้นพิมพ์</string>
     <string name="touchpad_right_click">คลิกขวา</string>
     <string name="login_welcome_back">ยินดีต้อนรับกลับ</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">ลงชื่อเข้าใช้เพื่อซิงค์อุปกรณ์ของคุณ</string>
     <string name="login_forgot_password">ลืมรหัสผ่าน?</string>
     <string name="login_or">หรือ</string>
     <string name="login_dont_have_account">ไม่มีบัญชีใช่ไหม?</string>
@@ -272,6 +276,7 @@
     <string name="voice_result">ผลลัพธ์: %1$s</string>
     <string name="voice_error_display">ข้อผิดพลาด: %1$s</string>
     <string name="voice_error_service_unavailable">ไม่มีบริการจดจำเสียง</string>
+    <string name="voice_error_ready_timeout">บริการเสียงยังไม่พร้อมใช้งาน ตรวจสอบการเชื่อมต่อหรือไมโครโฟน</string>
     <string name="voice_error_permission_denied">สิทธิ์ไมโครโฟนถูกปฏิเสธ</string>
     <string name="voice_error_network">ข้อผิดพลาดเครือข่ายจดจำเสียง</string>
     <string name="voice_error_no_speech">ไม่พบเสียงพูด ลองอีกครั้ง</string>
@@ -299,4 +304,57 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ สไลด์โชว์ (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">กรอกอีเมลที่ถูกต้อง</string>
+    <string name="auth_password_too_short">รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร</string>
+    <string name="auth_invalid_credentials">อีเมลหรือรหัสผ่านไม่ถูกต้อง</string>
+    <string name="auth_email_already_in_use">มีบัญชีที่ใช้อีเมลนี้อยู่แล้ว</string>
+    <string name="auth_account_conflict">บัญชีนี้เชื่อมโยงกับวิธีลงชื่อเข้าใช้อื่น</string>
+    <string name="auth_user_disabled">บัญชีนี้ถูกปิดใช้งาน</string>
+    <string name="auth_user_not_found">ไม่พบบัญชีสำหรับอีเมลนี้</string>
+    <string name="auth_too_many_requests">พยายามหลายครั้งเกินไป โปรดลองอีกครั้งภายหลัง</string>
+    <string name="auth_network_error">เครือข่ายมีปัญหา ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="auth_cancelled">ยกเลิกการลงชื่อเข้าใช้แล้ว</string>
+    <string name="auth_requires_recent_login">ลงชื่อเข้าใช้อีกครั้งก่อนลบบัญชีนี้</string>
+    <string name="auth_unknown_error">ดำเนินการตามคำขอไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="auth_password_reset_sent">ส่งอีเมลรีเซ็ตรหัสผ่านแล้ว</string>
+    <string name="auth_account_benefits">ลงชื่อเข้าใช้เพื่อกู้คืน Premium และซิงค์การตั้งค่าระหว่างอุปกรณ์</string>
+    <string name="auth_send_reset_link">ส่งอีเมลรีเซ็ต</string>
+    <string name="auth_already_have_account">มีบัญชีอยู่แล้วหรือไม่</string>
+    <string name="auth_remembered_password">จำรหัสผ่านได้แล้วหรือไม่</string>
+    <string name="auth_use_without_account">ดำเนินการต่อโดยไม่ใช้บัญชี</string>
+    <string name="auth_show_password">แสดงรหัสผ่าน</string>
+    <string name="auth_hide_password">ซ่อนรหัสผ่าน</string>
+    <string name="auth_delete_account">ลบบัญชี</string>
+    <string name="auth_delete_account_title">ลบบัญชีของคุณหรือไม่</string>
+    <string name="auth_delete_account_message">บัญชีจะถูกลบอย่างถาวร คุณอาจต้องลงชื่อเข้าใช้อีกครั้งเพื่อยืนยัน</string>
+    <string name="auth_confirm_delete">ลบอย่างถาวร</string>
+    <string name="auth_account_deleted">ลบบัญชีแล้ว</string>
+    <string name="auth_loading">กำลังโหลด…</string>
+    <string name="auth_google_account_unavailable">ไม่มีบัญชี Google ในอุปกรณ์นี้ โปรดเพิ่มบัญชี Google ในการตั้งค่าอุปกรณ์แล้วลองอีกครั้ง</string>
+    <string name="screenshot_unsupported">ทีวีเครื่องนี้ไม่รองรับภาพหน้าจอ</string><string name="screenshot_saved">บันทึกภาพหน้าจอไปยังแกลเลอรีแล้ว</string><string name="screenshot_deleted">ลบภาพหน้าจอแล้ว</string><string name="screenshot_error">จับภาพหน้าจอไม่สำเร็จ</string><string name="screenshot_setup_required">ต้องตั้งค่าการจับภาพหน้าจอ</string><string name="screenshot_setup_title">ตั้งค่าภาพหน้าจอ</string><string name="screenshot_setup_description">คำแนะนำจะแสดงเมื่อทีวีรองรับการจับภาพ</string><string name="screenshot_settings_title">การตั้งค่าภาพหน้าจอ</string><string name="screenshot_format">รูปแบบภาพ</string><string name="screenshot_quality">คุณภาพ JPEG</string><string name="screenshot_auto_save">บันทึกลงแกลเลอรีอัตโนมัติ</string><string name="screenshot_feedback">เสียงและการสั่น</string><string name="screenshot_support">การรองรับของทีวี</string>
+    <string name="screenshot_preview">ตัวอย่างภาพหน้าจอ</string><string name="screenshot_black_warning">ภาพเกือบเป็นสีดำ เนื้อหาที่มีการป้องกันอาจถูกซ่อนไว้</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">ทีวี การตั้งค่า &gt; ระบบ &gt; ตัวเลือกนักพัฒนา &gt; เปิดดีบัก ADB หรือเครือข่าย ใช้ Wi-Fi เดียวกัน</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV การตั้งค่า &gt; My Fire TV &gt; ตัวเลือกนักพัฒนา &gt; เปิด ADB Debugging ใช้ Wi-Fi เดียวกัน</string>
+    <string name="adb_test_target_title">เป้าหมายทดสอบ ADB</string>
+    <string name="adb_test_target_hint">IP ทีวี หรือ IP:พอร์ต</string>
+    <string name="adb_test_target_run">ทดสอบจับภาพ ADB</string>
+    <string name="adb_test_target_idle">ยังไม่ได้ทดสอบ</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">ต่ำ</string>
+    <string name="screenshot_quality_medium">ปานกลาง</string>
+    <string name="screenshot_quality_high">สูง</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
+
+

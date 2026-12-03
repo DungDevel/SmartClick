@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
+    <string name="app_open_loading_message">Opening SmartClick...</string>
+    <string name="ad_label">Ad · Sponsored</string>
     <string name="back">Kembali</string>
     <string name="selected_state_description">Dipilih</string>
     <string name="go">Maju</string>
@@ -201,6 +203,8 @@
     <string name="touchpad_keyboard">Papan ketik</string>
     <string name="touchpad_right_click">Klik kanan</string>
     <string name="login_welcome_back">Selamat datang kembali</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Masuk untuk menyinkronkan perangkat Anda</string>
     <string name="login_forgot_password">Lupa kata sandi?</string>
     <string name="login_or">ATAU</string>
     <string name="login_dont_have_account">Belum punya akun?</string>
@@ -272,6 +276,7 @@ Dengan Mudah</string>
     <string name="voice_result">Hasil: %1$s</string>
     <string name="voice_error_display">Galat: %1$s</string>
     <string name="voice_error_service_unavailable">Tidak ada layanan pengenalan suara yang tersedia.</string>
+    <string name="voice_error_ready_timeout">Layanan suara belum siap, periksa koneksi atau mikrofon.</string>
     <string name="voice_error_permission_denied">Izin mikrofon ditolak.</string>
     <string name="voice_error_network">Galat jaringan pengenalan suara.</string>
     <string name="voice_error_no_speech">Tidak ada suara terdeteksi. Coba lagi.</string>
@@ -299,4 +304,57 @@ Dengan Mudah</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="cast_slideshow_count">▶ Tayangan slide (%1$d)</string>
+    <string name="voice_permission_dialog_title">Microphone Permission Required</string>
+    <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="auth_invalid_email">Masukkan alamat email yang valid.</string>
+    <string name="auth_password_too_short">Kata sandi harus terdiri dari minimal 6 karakter.</string>
+    <string name="auth_invalid_credentials">Email atau kata sandi salah.</string>
+    <string name="auth_email_already_in_use">Email ini sudah digunakan oleh akun lain.</string>
+    <string name="auth_account_conflict">Akun ini terhubung ke metode masuk lain.</string>
+    <string name="auth_user_disabled">Akun ini telah dinonaktifkan.</string>
+    <string name="auth_user_not_found">Akun untuk email ini tidak ditemukan.</string>
+    <string name="auth_too_many_requests">Terlalu banyak percobaan. Coba lagi nanti.</string>
+    <string name="auth_network_error">Kesalahan jaringan. Periksa koneksi lalu coba lagi.</string>
+    <string name="auth_cancelled">Proses masuk dibatalkan.</string>
+    <string name="auth_requires_recent_login">Masuk kembali sebelum menghapus akun ini.</string>
+    <string name="auth_unknown_error">Permintaan tidak dapat diselesaikan. Coba lagi.</string>
+    <string name="auth_password_reset_sent">Email untuk mengatur ulang kata sandi telah dikirim.</string>
+    <string name="auth_account_benefits">Masuk untuk memulihkan Premium dan menyinkronkan setelan di berbagai perangkat.</string>
+    <string name="auth_send_reset_link">Kirim email pengaturan ulang</string>
+    <string name="auth_already_have_account">Sudah punya akun?</string>
+    <string name="auth_remembered_password">Ingat kata sandi Anda?</string>
+    <string name="auth_use_without_account">Lanjutkan tanpa akun</string>
+    <string name="auth_show_password">Tampilkan kata sandi</string>
+    <string name="auth_hide_password">Sembunyikan kata sandi</string>
+    <string name="auth_delete_account">Hapus akun</string>
+    <string name="auth_delete_account_title">Hapus akun Anda?</string>
+    <string name="auth_delete_account_message">Akun Anda akan dihapus secara permanen. Anda mungkin perlu masuk kembali untuk mengonfirmasi.</string>
+    <string name="auth_confirm_delete">Hapus permanen</string>
+    <string name="auth_account_deleted">Akun dihapus.</string>
+    <string name="auth_loading">Memuat…</string>
+    <string name="auth_google_account_unavailable">Tidak ada akun Google di perangkat ini. Tambahkan akun Google melalui setelan perangkat, lalu coba lagi.</string>
+    <string name="screenshot_unsupported">TV ini tidak mendukung tangkapan layar</string><string name="screenshot_saved">Tangkapan layar disimpan ke galeri</string><string name="screenshot_deleted">Tangkapan layar dihapus</string><string name="screenshot_error">Tidak dapat mengambil tangkapan layar</string><string name="screenshot_setup_required">Penyiapan tangkapan layar diperlukan</string><string name="screenshot_setup_title">Penyiapan tangkapan layar</string><string name="screenshot_setup_description">Petunjuk tersedia saat TV ini mendukung tangkapan layar.</string><string name="screenshot_settings_title">Setelan tangkapan layar</string><string name="screenshot_format">Format gambar</string><string name="screenshot_quality">Kualitas JPEG</string><string name="screenshot_auto_save">Simpan otomatis ke galeri</string><string name="screenshot_feedback">Suara dan getaran</string><string name="screenshot_support">Dukungan tangkapan layar TV</string>
+    <string name="screenshot_preview">Pratinjau tangkapan layar</string><string name="screenshot_black_warning">Gambar tampak hampir hitam; konten yang dilindungi mungkin disembunyikan.</string>
+    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_save_phone">Save to phone</string>
+    <string name="screenshot_delete">Delete</string>
+    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV Setelan &gt; Sistem &gt; Opsi developer &gt; aktifkan debugging ADB atau jaringan. Gunakan Wi-Fi yang sama.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Settings &gt; My Fire TV &gt; Developer Options &gt; aktifkan ADB Debugging. Gunakan Wi-Fi yang sama.</string>
+    <string name="adb_test_target_title">Target uji ADB</string>
+    <string name="adb_test_target_hint">IP TV atau IP:port</string>
+    <string name="adb_test_target_run">Uji tangkapan ADB</string>
+    <string name="adb_test_target_idle">Belum diuji</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Rendah</string>
+    <string name="screenshot_quality_medium">Sedang</string>
+    <string name="screenshot_quality_high">Tinggi</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
+
+

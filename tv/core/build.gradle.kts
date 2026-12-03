@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.okhttp3)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.nanohttpd)
+    implementation(libs.dadb)
     implementation("net.sf.kxml:kxml2:2.3.0")
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("org.bouncycastle:bcprov-jdk15to18:1.77")

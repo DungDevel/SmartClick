@@ -30,7 +30,9 @@ data class SmartClickColors(
     val red: Color = Red,
     val tx1: Color,
     val tx2: Color,
-    val tx3: Color
+    val tx3: Color,
+    val adPillBg: Color,
+    val adPillText: Color
 ) {
     val primaryGradient: Brush
         get() = Brush.linearGradient(
@@ -50,6 +52,8 @@ val DarkSmartClickColors = SmartClickColors(
     tx1 = DarkText1,
     tx2 = DarkText2,
     tx3 = DarkText3,
+    adPillBg = Color(0xFF3B0764),
+    adPillText = Color(0xFFD8B4FE),
     gradStart = Color(0xFF24456D),
     gradMid = Color(0xFF172F4F),
     gradEnd = Accent
@@ -65,6 +69,8 @@ val LightSmartClickColors = SmartClickColors(
     tx1 = LightText1,
     tx2 = LightText2,
     tx3 = LightText3,
+    adPillBg = Color(0xFFF3E8FF),
+    adPillText = Color(0xFF7E22CE),
     gradStart = Color(0xFF183A61),
     gradMid = Color(0xFF102B4E),
     gradEnd = Accent

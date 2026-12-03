@@ -5,7 +5,9 @@ import android.content.Context
 import android.util.Log
 import com.android.billingclient.api.*
 import com.example.smartclick.app.domain.model.PricingPlan
+import com.example.smartclick.app.domain.model.AuthState
 import com.example.smartclick.app.domain.model.SubscriptionPlan
+import com.example.smartclick.app.domain.repository.IAuthRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -32,6 +36,7 @@ data class PlanPrice(
 private const val PLAN_WEEKLY = "weekly"
 private const val PLAN_ANNUAL = "annual"
 private const val PLAN_LIFETIME = "lifetime"
+private val PREMIUM_PRODUCT_IDS = setOf(PLAN_WEEKLY, PLAN_ANNUAL, PLAN_LIFETIME)
 
 fun buildPlans(prices: Map<String, PlanPrice>): List<PricingPlan> {
     val order = listOf(PLAN_WEEKLY, PLAN_ANNUAL, PLAN_LIFETIME)
@@ -56,7 +61,8 @@ fun buildPlans(prices: Map<String, PlanPrice>): List<PricingPlan> {
 
 @Singleton
 class PlayBillingRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val authRepository: IAuthRepository
 ) : ISubscriptionRepository, PurchasesUpdatedListener {
 
     companion object {
@@ -67,13 +73,16 @@ class PlayBillingRepository @Inject constructor(
         private const val PREMIUM_TEST_MODE = true
         private const val TEST_PREFS = "smartclick_billing_test"
         private const val TEST_KEY = "test_premium"
+        private const val TEST_OWNER_UID_HASH_KEY = "premium_owner_uid_hash"
     }
 
     private val applicationScope = CoroutineScope(Dispatchers.IO)
     private val testPrefs = context.getSharedPreferences(TEST_PREFS, Context.MODE_PRIVATE)
-    private val _currentPlan = MutableStateFlow(
-        if (PREMIUM_TEST_MODE && testPrefs.getBoolean(TEST_KEY, false)) SubscriptionPlan.PREMIUM
-        else SubscriptionPlan.FREE
+    private val purchaseAccountHashes = MutableStateFlow<Set<String>>(emptySet())
+    private val testOwnerUidHash = MutableStateFlow(
+        if (PREMIUM_TEST_MODE && testPrefs.getBoolean(TEST_KEY, false)) {
+            testPrefs.getString(TEST_OWNER_UID_HASH_KEY, null)
+        } else null
     )
     private val _billingMessages = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
@@ -89,9 +98,16 @@ class PlayBillingRepository @Inject constructor(
         connectToBillingService()
     }
 
-    override val currentPlan: Flow<SubscriptionPlan> = _currentPlan
+    override val currentPlan: Flow<SubscriptionPlan> = combine(
+        authRepository.authState,
+        purchaseAccountHashes,
+        testOwnerUidHash
+    ) { authState, purchaseHashes, testOwnerHash ->
+        if (isPremiumForAccount(authState, purchaseHashes, testOwnerHash)) SubscriptionPlan.PREMIUM
+        else SubscriptionPlan.FREE
+    }.distinctUntilChanged()
 
-    override val isPremium: Flow<Boolean> = _currentPlan.map { it == SubscriptionPlan.PREMIUM }
+    override val isPremium: Flow<Boolean> = currentPlan.map { it == SubscriptionPlan.PREMIUM }
 
     override val billingMessages: Flow<String> = _billingMessages
 
@@ -110,9 +126,14 @@ class PlayBillingRepository @Inject constructor(
     }
 
     override fun launchBillingFlow(activity: Any, planId: String) {
+        val uid = (authRepository.authState.value as? AuthState.SignedIn)?.user?.uid ?: return
+        val accountHash = obfuscatedAccountId(uid)
         if (PREMIUM_TEST_MODE) {
-            testPrefs.edit().putBoolean(TEST_KEY, true).apply()
-            _currentPlan.value = SubscriptionPlan.PREMIUM
+            testPrefs.edit()
+                .putBoolean(TEST_KEY, true)
+                .putString(TEST_OWNER_UID_HASH_KEY, accountHash)
+                .apply()
+            testOwnerUidHash.value = accountHash
             _billingMessages.tryEmit(context.getString(R.string.billing_test_upgraded))
             return
         }
@@ -144,6 +165,7 @@ class PlayBillingRepository @Inject constructor(
         val productDetailsParamsList = listOf(productDetailsParamsBuilder.build())
         val billingFlowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(productDetailsParamsList)
+            .setObfuscatedAccountId(accountHash)
             .build()
 
         val billingResult = billingClient.launchBillingFlow(act, billingFlowParams)
@@ -274,13 +296,15 @@ class PlayBillingRepository @Inject constructor(
     }
 
     private fun processPurchases(purchases: List<Purchase>) {
-        var hasPremium = false
         var hasPending = false
+        val purchaseHashes = mutableSetOf<String>()
 
         for (purchase in purchases) {
             when (purchase.purchaseState) {
                 Purchase.PurchaseState.PURCHASED -> {
-                    hasPremium = true
+                    if (purchase.products.any(PREMIUM_PRODUCT_IDS::contains)) {
+                        purchase.accountIdentifiers?.obfuscatedAccountId?.let(purchaseHashes::add)
+                    }
                     if (!purchase.isAcknowledged) {
                         acknowledgePurchase(purchase)
                     }
@@ -298,8 +322,7 @@ class PlayBillingRepository @Inject constructor(
             _billingMessages.tryEmit(context.getString(R.string.billing_processing_pending))
         }
 
-        val testPremium = PREMIUM_TEST_MODE && testPrefs.getBoolean(TEST_KEY, false)
-        _currentPlan.value = if (hasPremium || testPremium) SubscriptionPlan.PREMIUM else SubscriptionPlan.FREE
+        purchaseAccountHashes.value = purchaseHashes
     }
 
     private fun acknowledgePurchase(purchase: Purchase, retryCount: Int = 3) {

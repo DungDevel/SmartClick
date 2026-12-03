@@ -1,0 +1,230 @@
+package com.example.smartclick.app.ads
+
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.example.smartclick.BuildConfig
+import com.example.smartclick.R
+import com.example.smartclick.app.core.ui.theme.SmartClickColors
+import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
+import com.google.android.gms.ads.*
+import com.google.android.gms.ads.nativead.MediaView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
+import kotlinx.coroutines.delay
+
+private const val TAG = "AdsDebug"
+
+@Composable
+fun NativeAdCard(
+    unitId: String,
+    isPremium: Boolean,
+    isCasting: Boolean,
+    lastPairedAt: Long
+) {
+    if (isPremium) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
+        return
+    }
+    if (isCasting) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Casting active") }
+        return
+    }
+
+    var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lastPairedAt) {
+        val diff = System.currentTimeMillis() - lastPairedAt
+        if (diff >= 0 && diff < 60_000L) {
+            delay(60_000L - diff)
+            clockTrigger = System.currentTimeMillis()
+        }
+    }
+
+    val skipLimits = AppOpenAdManager.debugSkipLimits
+    val shouldSuppress = remember(lastPairedAt, clockTrigger, skipLimits) {
+        if (BuildConfig.DEBUG && skipLimits) false
+        else AdGuard.shouldSuppress(lastPairedAt)
+    }
+
+    if (shouldSuppress) {
+        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: AdGuard grace period") }
+        return
+    }
+
+    val context = LocalContext.current
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+    var loadFailed by remember { mutableStateOf(false) }
+
+    DisposableEffect(unitId) {
+        val cached = AdPreloader.getCachedNativeAd(unitId)
+        if (cached != null) {
+            Log.d(TAG, "Native ($unitId) loaded from cache (Card)")
+            nativeAd = cached
+            loadFailed = false
+        } else {
+            Log.d(TAG, "Native ($unitId) load started (Card)")
+            val startTime = SystemClock.elapsedRealtime()
+            val appContext = context.applicationContext
+            val runLoad = {
+                val adLoader = AdLoader.Builder(appContext, unitId)
+                    .forNativeAd { ad ->
+                        val duration = SystemClock.elapsedRealtime() - startTime
+                        Log.d(TAG, "Native ($unitId) loaded in ${duration}ms (Card)")
+                        nativeAd?.let { AdPreloader.returnNativeAdToCache(unitId, it) }
+                        nativeAd = ad
+                        loadFailed = false
+                    }
+                    .withAdListener(object : AdListener() {
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            val duration = SystemClock.elapsedRealtime() - startTime
+                            Log.d(TAG, "Native ($unitId) failed to load after ${duration}ms: code=${error.code}, msg=${error.message} (Card)")
+                            loadFailed = true
+                        }
+                    })
+                    .build()
+                adLoader.loadAd(AdRequest.Builder().build())
+            }
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                runLoad()
+            } else {
+                Handler(Looper.getMainLooper()).post(runLoad)
+            }
+        }
+
+        onDispose {
+            nativeAd?.let { ad ->
+                AdPreloader.returnNativeAdToCache(unitId, ad)
+            }
+            nativeAd = null
+        }
+    }
+
+    val currentAd = nativeAd
+    if (currentAd == null) {
+        LaunchedEffect(unitId, loadFailed) {
+            if (loadFailed) {
+                Log.d(TAG, "Native ($unitId) hidden: load failed")
+            } else {
+                Log.d(TAG, "Native ($unitId) hidden: ad not loaded (cache/load pending)")
+            }
+        }
+        return
+    }
+    val colors = SmartClickThemeTokens.colors
+    val adLabel = stringResource(R.string.ad_label)
+
+    AndroidView(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(colors.surf)
+            .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
+            .padding(12.dp),
+        factory = { ctx ->
+            val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
+            view.layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            setupNativeAdView(view, currentAd, adLabel, colors)
+            view
+        },
+        update = { view ->
+            setupNativeAdView(view, currentAd, adLabel, colors)
+        }
+    )
+}
+
+private fun setupNativeAdView(
+    view: NativeAdView,
+    ad: NativeAd,
+    labelText: String,
+    colors: SmartClickColors
+) {
+    val mediaView = view.findViewById<MediaView>(R.id.ad_media)
+    val mediaContainer = view.findViewById<android.view.View>(R.id.ad_media_container)
+    val headlineView = view.findViewById<android.widget.TextView>(R.id.ad_headline)
+    val bodyView = view.findViewById<android.widget.TextView>(R.id.ad_body)
+    val ctaView = view.findViewById<android.widget.Button>(R.id.ad_call_to_action)
+    val advertiserView = view.findViewById<android.widget.TextView>(R.id.ad_notification_view)
+    val iconView = view.findViewById<android.widget.ImageView>(R.id.ad_app_icon)
+
+    view.mediaView = mediaView
+    view.headlineView = headlineView
+    view.bodyView = bodyView
+    view.callToActionView = ctaView
+    // advertiserView is NOT registered as view.advertiserView so it acts as a static ad label
+    view.iconView = iconView
+
+    // Media container styling & clipping (12dp rounded corners)
+    val mediaBg = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+        cornerRadius = 12f * view.resources.displayMetrics.density
+        setColor(colors.surfEl.toArgb())
+    }
+    mediaContainer?.background = mediaBg
+    mediaContainer?.clipToOutline = true
+
+    // Ad label pill styling (always visible, using theme tokens)
+    advertiserView?.visibility = android.view.View.VISIBLE
+    advertiserView?.text = labelText
+    val pillDrawable = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+        cornerRadius = 50f * view.resources.displayMetrics.density
+        setColor(colors.adPillBg.toArgb())
+    }
+    advertiserView?.background = pillDrawable
+    advertiserView?.setTextColor(colors.adPillText.toArgb())
+
+    // Headline styling
+    headlineView?.text = ad.headline
+    headlineView?.setTextColor(colors.tx1.toArgb())
+
+    // Icon handling
+    if (ad.icon != null && ad.icon?.drawable != null) {
+        iconView?.setImageDrawable(ad.icon?.drawable)
+        iconView?.visibility = android.view.View.VISIBLE
+    } else {
+        iconView?.visibility = android.view.View.GONE
+    }
+
+    // Body styling & visibility
+    if (!ad.body.isNullOrEmpty()) {
+        bodyView?.text = ad.body
+        bodyView?.setTextColor(colors.tx2.toArgb())
+        bodyView?.visibility = android.view.View.VISIBLE
+    } else {
+        bodyView?.visibility = android.view.View.GONE
+    }
+
+    // CTA Button styling & visibility
+    if (!ad.callToAction.isNullOrEmpty()) {
+        ctaView?.visibility = android.view.View.VISIBLE
+        ctaView?.text = ad.callToAction
+        val ctaDrawable = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 18f * view.resources.displayMetrics.density
+            setColor(colors.acc.toArgb())
+        }
+        ctaView?.background = ctaDrawable
+        ctaView?.setTextColor(android.graphics.Color.WHITE)
+    } else {
+        ctaView?.visibility = android.view.View.GONE
+    }
+
+    view.setNativeAd(ad)
+}
