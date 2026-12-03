@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
     <string name="app_open_loading_message">Opening SmartClick...</string>
@@ -343,6 +343,12 @@
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV Ustawienia &gt; System &gt; Opcje programistyczne &gt; wlacz debugowanie ADB lub sieciowe. Uzyj tej samej sieci Wi-Fi.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Ustawienia &gt; Moj Fire TV &gt; Opcje programistyczne &gt; wlacz debugowanie ADB. Uzyj tej samej sieci Wi-Fi.</string>
+    <string name="adb_test_target_title">Cel testu ADB</string>
+    <string name="adb_test_target_hint">IP TV lub IP:port</string>
+    <string name="adb_test_target_run">Testuj zrzut ADB</string>
+    <string name="adb_test_target_idle">Nie testowano</string>
 </resources>
 
 

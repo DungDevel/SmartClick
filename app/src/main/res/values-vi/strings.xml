@@ -359,4 +359,10 @@ một cách dễ dàng</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">Trên TV, mở Cài đặt &gt; Hệ thống &gt; Tùy chọn nhà phát triển và bật gỡ lỗi ADB hoặc qua mạng. Dùng cùng mạng Wi-Fi nội bộ.</string>
+    <string name="firetv_adb_developer_options_instruction">Trên Fire TV, mở Cài đặt &gt; My Fire TV &gt; Tùy chọn nhà phát triển và bật Gỡ lỗi ADB. Dùng cùng mạng Wi-Fi nội bộ.</string>
+    <string name="adb_test_target_title">Đích kiểm tra ADB</string>
+    <string name="adb_test_target_hint">IP của TV hoặc IP:cổng</string>
+    <string name="adb_test_target_run">Kiểm tra chụp ảnh ADB</string>
+    <string name="adb_test_target_idle">Chưa kiểm tra</string>
 </resources>

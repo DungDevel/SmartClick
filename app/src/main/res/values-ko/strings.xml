@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
     <string name="app_open_loading_message">Opening SmartClick...</string>
@@ -341,6 +341,12 @@
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV 설정 &gt; 시스템 &gt; 개발자 옵션에서 ADB 또는 네트워크 디버깅을 켜세요. 같은 Wi-Fi를 사용하세요.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV 설정 &gt; My Fire TV &gt; 개발자 옵션에서 ADB 디버깅을 켜세요. 같은 Wi-Fi를 사용하세요.</string>
+    <string name="adb_test_target_title">ADB 테스트 대상</string>
+    <string name="adb_test_target_hint">TV IP 또는 IP:포트</string>
+    <string name="adb_test_target_run">ADB 화면 캡처 테스트</string>
+    <string name="adb_test_target_idle">테스트 안 함</string>
 </resources>
 
 

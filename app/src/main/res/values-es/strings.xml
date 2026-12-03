@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartClick</string>
     <string name="app_open_loading_message">Opening SmartClick...</string>
@@ -324,6 +324,12 @@
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="androidtv_adb_developer_options_instruction">TV Ajustes &gt; Sistema &gt; Opciones de desarrollador &gt; activa depuracion ADB o de red. Usa el mismo Wi-Fi.</string>
+    <string name="firetv_adb_developer_options_instruction">Fire TV Configuracion &gt; Mi Fire TV &gt; Opciones para desarrolladores &gt; activa Depuracion ADB. Usa el mismo Wi-Fi.</string>
+    <string name="adb_test_target_title">Destino de prueba ADB</string>
+    <string name="adb_test_target_hint">IP de TV o IP:puerto</string>
+    <string name="adb_test_target_run">Probar captura ADB</string>
+    <string name="adb_test_target_idle">Sin probar</string>
 </resources>
 
 

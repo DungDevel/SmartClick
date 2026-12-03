@@ -173,7 +173,10 @@ fun RemoteScreen(
             }
         }, confirmButton = { TextButton(onClick = { showScreenshotConfig = false }) { Text(stringResource(R.string.yes)) } })
     }
-    if (showScreenshotSetup) AlertDialog(onDismissRequest = { showScreenshotSetup = false }, title = { Text(stringResource(R.string.screenshot_setup_title)) }, text = { Text(stringResource(R.string.screenshot_setup_description)) }, confirmButton = { TextButton(onClick = { showScreenshotSetup = false }) { Text(stringResource(R.string.yes)) } })
+    if (showScreenshotSetup) AlertDialog(onDismissRequest = { showScreenshotSetup = false }, title = { Text(stringResource(R.string.screenshot_setup_title)) }, text = {
+        val setupText = if (activeDevice?.protocol == com.example.smartclick.app.domain.model.TvProtocol.FIRE_TV) R.string.firetv_adb_developer_options_instruction else R.string.androidtv_adb_developer_options_instruction
+        Text(stringResource(setupText))
+    }, confirmButton = { TextButton(onClick = { showScreenshotSetup = false }) { Text(stringResource(R.string.yes)) } })
 
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
