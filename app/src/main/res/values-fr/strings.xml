@@ -350,5 +350,13 @@ Facilement
     <string name="adb_test_target_hint">IP du televiseur ou IP:port</string>
     <string name="adb_test_target_run">Tester la capture ADB</string>
     <string name="adb_test_target_idle">Pas encore teste</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Faible</string>
+    <string name="screenshot_quality_medium">Moyenne</string>
+    <string name="screenshot_quality_high">Élevée</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 

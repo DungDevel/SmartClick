@@ -347,6 +347,14 @@ Dengan Mudah</string>
     <string name="adb_test_target_hint">IP TV atau IP:port</string>
     <string name="adb_test_target_run">Uji tangkapan ADB</string>
     <string name="adb_test_target_idle">Belum diuji</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Rendah</string>
+    <string name="screenshot_quality_medium">Sedang</string>
+    <string name="screenshot_quality_high">Tinggi</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

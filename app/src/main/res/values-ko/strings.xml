@@ -347,6 +347,14 @@
     <string name="adb_test_target_hint">TV IP 또는 IP:포트</string>
     <string name="adb_test_target_run">ADB 화면 캡처 테스트</string>
     <string name="adb_test_target_idle">테스트 안 함</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">낮음</string>
+    <string name="screenshot_quality_medium">보통</string>
+    <string name="screenshot_quality_high">높음</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

@@ -349,6 +349,14 @@
     <string name="adb_test_target_hint">IP TV lub IP:port</string>
     <string name="adb_test_target_run">Testuj zrzut ADB</string>
     <string name="adb_test_target_idle">Nie testowano</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Niska</string>
+    <string name="screenshot_quality_medium">Średnia</string>
+    <string name="screenshot_quality_high">Wysoka</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

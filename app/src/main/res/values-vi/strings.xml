@@ -365,4 +365,12 @@ một cách dễ dàng</string>
     <string name="adb_test_target_hint">IP của TV hoặc IP:cổng</string>
     <string name="adb_test_target_run">Kiểm tra chụp ảnh ADB</string>
     <string name="adb_test_target_idle">Chưa kiểm tra</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Thấp</string>
+    <string name="screenshot_quality_medium">Vừa</string>
+    <string name="screenshot_quality_high">Cao</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>

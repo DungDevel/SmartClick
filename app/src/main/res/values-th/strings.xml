@@ -347,6 +347,14 @@
     <string name="adb_test_target_hint">IP ทีวี หรือ IP:พอร์ต</string>
     <string name="adb_test_target_run">ทดสอบจับภาพ ADB</string>
     <string name="adb_test_target_idle">ยังไม่ได้ทดสอบ</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">ต่ำ</string>
+    <string name="screenshot_quality_medium">ปานกลาง</string>
+    <string name="screenshot_quality_high">สูง</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

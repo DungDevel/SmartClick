@@ -347,6 +347,14 @@
     <string name="adb_test_target_hint">テレビ IP または IP:ポート</string>
     <string name="adb_test_target_run">ADB 画面取得をテスト</string>
     <string name="adb_test_target_idle">未テスト</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">低</string>
+    <string name="screenshot_quality_medium">中</string>
+    <string name="screenshot_quality_high">高</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s：%2$s</string>
 </resources>
 
 

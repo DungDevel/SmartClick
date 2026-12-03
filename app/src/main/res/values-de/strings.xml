@@ -329,6 +329,14 @@
     <string name="adb_test_target_hint">TV-IP oder IP:Port</string>
     <string name="adb_test_target_run">ADB-Screenshot testen</string>
     <string name="adb_test_target_idle">Nicht getestet</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Niedrig</string>
+    <string name="screenshot_quality_medium">Mittel</string>
+    <string name="screenshot_quality_high">Hoch</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

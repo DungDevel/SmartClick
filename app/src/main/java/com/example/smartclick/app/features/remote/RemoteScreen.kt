@@ -165,11 +165,19 @@ fun RemoteScreen(
     if (showScreenshotConfig) {
         AlertDialog(onDismissRequest = { showScreenshotConfig = false }, title = { Text(stringResource(R.string.screenshot_settings_title)) }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFormat(if (screenshotSettings.screenshotFormat == "PNG") "JPEG" else "PNG") } }) { Text("${stringResource(R.string.screenshot_format)}: ${screenshotSettings.screenshotFormat}") }
-                if (screenshotSettings.screenshotFormat == "JPEG") TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotJpegQuality(when (screenshotSettings.screenshotJpegQuality) { "LOW" -> "MEDIUM"; "MEDIUM" -> "HIGH"; else -> "LOW" }) } }) { Text("${stringResource(R.string.screenshot_quality)}: ${screenshotSettings.screenshotJpegQuality}") }
-                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAfterCapture(if (screenshotSettings.screenshotAfterCapture == "ASK") "AUTO_SAVE_PHONE" else "ASK") } }) { Text("${stringResource(R.string.screenshot_after_capture)}: ${stringResource(if (screenshotSettings.screenshotAfterCapture == "ASK") R.string.screenshot_ask else R.string.screenshot_auto_save)}") }
-                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFeedback(!screenshotSettings.screenshotFeedback) } }) { Text("${stringResource(R.string.screenshot_feedback)}: ${if (screenshotSettings.screenshotFeedback) "✓" else "—"}") }
-                Text("${stringResource(R.string.screenshot_support)}: ${screenshotSupport?.name ?: stringResource(R.string.no_tv_connected)}")
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFormat(if (screenshotSettings.screenshotFormat == "PNG") "JPEG" else "PNG") } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_format), stringResource(if (screenshotSettings.screenshotFormat == "PNG") R.string.screenshot_format_png else R.string.screenshot_format_jpeg))) }
+                if (screenshotSettings.screenshotFormat == "JPEG") TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotJpegQuality(when (screenshotSettings.screenshotJpegQuality) { "LOW" -> "MEDIUM"; "MEDIUM" -> "HIGH"; else -> "LOW" }) } }) {
+                    val qualityLabel = when (screenshotSettings.screenshotJpegQuality) {
+                        "LOW" -> stringResource(R.string.screenshot_quality_low)
+                        "MEDIUM" -> stringResource(R.string.screenshot_quality_medium)
+                        "HIGH" -> stringResource(R.string.screenshot_quality_high)
+                        else -> screenshotSettings.screenshotJpegQuality
+                    }
+                    Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_quality), qualityLabel))
+                }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotAfterCapture(if (screenshotSettings.screenshotAfterCapture == "ASK") "AUTO_SAVE_PHONE" else "ASK") } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_after_capture), stringResource(if (screenshotSettings.screenshotAfterCapture == "ASK") R.string.screenshot_ask else R.string.screenshot_auto_save))) }
+                TextButton(onClick = { coroutineScope.launch { screenshotViewModel.settingsRepository.setScreenshotFeedback(!screenshotSettings.screenshotFeedback) } }) { Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_feedback), stringResource(if (screenshotSettings.screenshotFeedback) R.string.screenshot_feedback_enabled else R.string.screenshot_feedback_disabled))) }
+                Text(stringResource(R.string.screenshot_config_value, stringResource(R.string.screenshot_support), screenshotSupport?.name ?: stringResource(R.string.no_tv_connected)))
             }
         }, confirmButton = { TextButton(onClick = { showScreenshotConfig = false }) { Text(stringResource(R.string.yes)) } })
     }

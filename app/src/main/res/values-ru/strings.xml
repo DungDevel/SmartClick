@@ -349,6 +349,14 @@
     <string name="adb_test_target_hint">IP ТВ или IP:порт</string>
     <string name="adb_test_target_run">Проверить снимок ADB</string>
     <string name="adb_test_target_idle">Не проверено</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Низкое</string>
+    <string name="screenshot_quality_medium">Среднее</string>
+    <string name="screenshot_quality_high">Высокое</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 

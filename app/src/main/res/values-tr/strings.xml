@@ -347,6 +347,14 @@
     <string name="adb_test_target_hint">TV IP veya IP:baglanti noktasi</string>
     <string name="adb_test_target_run">ADB ekran goruntusunu test et</string>
     <string name="adb_test_target_idle">Test edilmedi</string>
+    <string name="screenshot_format_png">PNG</string>
+    <string name="screenshot_format_jpeg">JPEG</string>
+    <string name="screenshot_quality_low">Düşük</string>
+    <string name="screenshot_quality_medium">Orta</string>
+    <string name="screenshot_quality_high">Yüksek</string>
+    <string name="screenshot_feedback_enabled">✓</string>
+    <string name="screenshot_feedback_disabled">—</string>
+    <string name="screenshot_config_value">%1$s: %2$s</string>
 </resources>
 
 
