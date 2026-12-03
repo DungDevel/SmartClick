@@ -4,6 +4,7 @@ import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import com.example.smartclick.BuildConfig
 import com.example.smartclick.app.ads.AdPreloader
 import com.example.smartclick.app.ads.AdUnitIds
@@ -11,6 +12,9 @@ import com.example.smartclick.app.ads.AppOpenAdManager
 import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.InterstitialPlacement
 import com.example.smartclick.app.domain.model.AppLaunchConfig
+import com.example.smartclick.app.domain.connection.AdbClient
+import com.example.smartclick.app.domain.connection.SdkVersionProvider
+import com.example.smartclick.app.tvconnection.adb.AdbCredentialFactory
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
@@ -35,17 +39,39 @@ data class AdsTestUiState(
     val lastScanningAppOpenDate: String = "",
     val lastExitAt: Long = 0L,
     val skipLimits: Boolean = false,
-    val lastActionResult: String = "Chưa có hành động nào được kiểm thử."
+    val lastActionResult: String = "Chưa có hành động nào được kiểm thử.",
+    val adbTestResult: String = ""
 )
 
 @HiltViewModel
 class AdsTestViewModel @Inject constructor(
     private val settingsRepository: ISettingsRepository,
-    private val subscriptionRepository: ISubscriptionRepository
+    private val subscriptionRepository: ISubscriptionRepository,
+    private val adbClient: AdbClient,
+    private val adbCredentialFactory: AdbCredentialFactory,
+    private val sdkVersionProvider: SdkVersionProvider
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AdsTestUiState())
     val uiState: StateFlow<AdsTestUiState> = _uiState.asStateFlow()
+
+    fun testAdbTarget(target: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(adbTestResult = "…") }
+            try {
+                if (sdkVersionProvider.sdkInt < 26) error("Unsupported Android API")
+                val host = target.trim().substringBefore(':')
+                val port = target.trim().substringAfter(':', "5555").toInt()
+                val keyMaterial = adbCredentialFactory.keyMaterial(adbCredentialFactory.createCredentials())!!
+                val png = adbClient.capturePng(host, port, keyMaterial)
+                _uiState.update { it.copy(adbTestResult = "OK · ${png.size} bytes PNG") }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                _uiState.update { it.copy(adbTestResult = e.message ?: e.javaClass.simpleName) }
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {

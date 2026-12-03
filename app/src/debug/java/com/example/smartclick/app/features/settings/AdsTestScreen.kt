@@ -37,6 +37,7 @@ fun AdsTestScreen(
     val context = LocalContext.current
     val activity = context.findActivity()
     val scrollState = rememberScrollState()
+    var adbTarget by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -60,6 +61,14 @@ fun AdsTestScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.adb_test_target_title), fontWeight = FontWeight.Bold, color = colors.tx1)
+                    OutlinedTextField(value = adbTarget, onValueChange = { adbTarget = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.adb_test_target_hint)) }, singleLine = true)
+                    Button(onClick = { viewModel.testAdbTarget(adbTarget) }, enabled = adbTarget.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.adb_test_target_run)) }
+                    Text(uiState.adbTestResult.ifBlank { stringResource(R.string.adb_test_target_idle) }, color = colors.tx2)
+                }
+            }
             // Status Card
             Card(
                 colors = CardDefaults.cardColors(containerColor = colors.surf),
