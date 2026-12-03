@@ -1,11 +1,18 @@
 package com.example.smartclick.app.tvconnection.firetv
 
 import com.example.smartclick.app.domain.connection.ITvController
+import com.example.smartclick.app.domain.connection.AdbClient
+import com.example.smartclick.app.domain.connection.Credentials
+import com.example.smartclick.app.domain.connection.AdbKeyMaterial
+import com.example.smartclick.app.domain.connection.ScreenCaptureProvider
+import com.example.smartclick.app.domain.connection.UnsupportedScreenCaptureProvider
+import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.model.TvApp
+import com.example.smartclick.app.tvconnection.adb.AdbScreenCaptureProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +26,25 @@ import java.nio.ByteOrder
 
 class FireTvController(
     private val ipAddress: String,
-    private val port: Int = 5555
+    private val port: Int = 5555,
+    credentials: Credentials? = null,
+    adbKeyMaterial: AdbKeyMaterial? = null,
+    adbClient: AdbClient? = null,
+    sdkVersionProvider: SdkVersionProvider? = null
 ) : ITvController {
+
+    override val screenCaptureProvider: ScreenCaptureProvider = if (
+        adbClient != null && sdkVersionProvider != null
+    ) {
+        AdbScreenCaptureProvider(
+            TvDevice(id = "firetv-$ipAddress", name = "Amazon Fire TV", ipAddress = ipAddress, macAddress = ""),
+            adbKeyMaterial,
+            adbClient,
+            sdkVersionProvider
+        )
+    } else {
+        UnsupportedScreenCaptureProvider
+    }
 
     private val _connectionState = MutableStateFlow<TvConnectionState>(TvConnectionState.Idle)
     override val connectionState: StateFlow<TvConnectionState> = _connectionState.asStateFlow()
