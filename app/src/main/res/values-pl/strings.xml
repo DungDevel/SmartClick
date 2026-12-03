@@ -206,8 +206,8 @@
     <string name="touchpad_keyboard">Klawiatura</string>
     <string name="touchpad_right_click">Prawy klik</string>
     <string name="login_welcome_back">Witaj ponownie</string>
-    <string name="auth_sign_in_title">Zaloguj się do SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">Logowanie jest opcjonalne. Przywróć Premium i synchronizuj ustawienia.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Zaloguj się, aby synchronizować swoje urządzenia</string>
     <string name="login_forgot_password">Nie pamiętasz hasła?</string>
     <string name="login_or">LUB</string>
     <string name="login_dont_have_account">Nie masz konta?</string>

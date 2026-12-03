@@ -203,8 +203,8 @@
     <string name="touchpad_keyboard">키보드</string>
     <string name="touchpad_right_click">오른쪽 클릭</string>
     <string name="login_welcome_back">환영합니다</string>
-    <string name="auth_sign_in_title">SmartClick 로그인</string>
-    <string name="auth_sign_in_optional_subtitle">로그인은 선택 사항입니다. Premium을 복원하고 설정을 동기화하세요.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">로그인하여 기기를 동기화하세요</string>
     <string name="login_forgot_password">비밀번호를 잊으셨나요?</string>
     <string name="login_or">또는</string>
     <string name="login_dont_have_account">계정이 없으신가요?</string>

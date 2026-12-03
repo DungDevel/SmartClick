@@ -206,8 +206,8 @@
     <string name="touchpad_keyboard">Клавиатура</string>
     <string name="touchpad_right_click">Правый клик</string>
     <string name="login_welcome_back">С возвращением</string>
-    <string name="auth_sign_in_title">Войти в SmartClick</string>
-    <string name="auth_sign_in_optional_subtitle">Вход необязателен. Восстановите Premium и синхронизируйте настройки.</string>
+    <string name="auth_sign_in_title">SmartClick</string>
+    <string name="auth_sign_in_optional_subtitle">Войдите, чтобы синхронизировать свои устройства</string>
     <string name="login_forgot_password">Забыли пароль?</string>
     <string name="login_or">ИЛИ</string>
     <string name="login_dont_have_account">Нет аккаунта?</string>
