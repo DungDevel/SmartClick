@@ -170,7 +170,7 @@ class DiscoveryOrchestratorTest {
     }
 
     @Test
-    fun `identifyManualIp calls deviceIdentifier and returns device`() = runTest {
+    fun `identifyManualIp calls deviceIdentifier and returns device`() = runTest(testDispatcher) {
         val ip = "192.168.1.50"
         val expectedDevice = TvDevice("d_manual", "Manual TV", ip, "mac_manual", protocol = TvProtocol.ROKU_ECP)
 
@@ -316,7 +316,7 @@ class DiscoveryOrchestratorTest {
     }
 
     @Test
-    fun `identifyManualIp rejects public IP address due to security policy`() = runTest {
+    fun `identifyManualIp rejects public IP address due to security policy`() = runTest(testDispatcher) {
         val publicIp = "8.8.8.8"
         val result = orchestrator.identifyManualIp(publicIp)
         assertNull(result)
