@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartclick.app.domain.connection.IActiveTvSession
+import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.IScreenshotRepository
@@ -25,12 +26,14 @@ sealed interface ScreenshotState {
 }
 
 @HiltViewModel
-class ScreenshotViewModel @Inject constructor(private val repository: IScreenshotRepository, private val session: IActiveTvSession, val settingsRepository: ISettingsRepository) : ViewModel() {
+class ScreenshotViewModel @Inject constructor(private val repository: IScreenshotRepository, private val session: IActiveTvSession, val settingsRepository: ISettingsRepository, private val debugCaptureOverride: DebugScreenCaptureOverride) : ViewModel() {
     private val _state = MutableStateFlow<ScreenshotState>(ScreenshotState.Idle)
     val state = _state.asStateFlow()
     var lastCapturedUri: Uri? = null
         private set
-    val support = session.currentController.map { it?.screenCaptureProvider?.support() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val support = session.currentController.map { controller ->
+        debugCaptureOverride.providerOrNull()?.support() ?: controller?.screenCaptureProvider?.support()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     fun capture() = viewModelScope.launch {
         if (session.currentController.value == null) { _state.value = ScreenshotState.Error(ScreenCaptureFailure.NOT_CONNECTED); return@launch }
         _state.value = ScreenshotState.Capturing

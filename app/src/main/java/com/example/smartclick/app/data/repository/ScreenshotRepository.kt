@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.smartclick.app.domain.connection.IActiveTvSession
+import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
 import com.example.smartclick.app.domain.connection.ScreenCaptureResult
 import com.example.smartclick.app.domain.repository.ISettingsRepository
@@ -31,7 +32,8 @@ fun screenshotDisplayName(timestamp: Long, format: String): String {
 class ScreenshotRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val session: IActiveTvSession,
-    private val settings: ISettingsRepository
+    private val settings: ISettingsRepository,
+    private val debugCaptureOverride: DebugScreenCaptureOverride
 ) : IScreenshotRepository {
     private val ownedUris = mutableSetOf<Uri>()
     private var failure: ScreenCaptureResult.Failure? = null
@@ -61,7 +63,8 @@ class ScreenshotRepository @Inject constructor(
             failure = ScreenCaptureResult.Failure(ScreenCaptureFailure.NOT_CONNECTED)
             return Result.failure(IllegalStateException("NOT_CONNECTED"))
         }
-        return when (val result = controller.screenCaptureProvider.capture()) {
+        val provider = debugCaptureOverride.providerOrNull() ?: controller.screenCaptureProvider
+        return when (val result = provider.capture()) {
             is ScreenCaptureResult.Failure -> {
                 failure = result
                 return Result.failure(IllegalStateException(result.reason.name))

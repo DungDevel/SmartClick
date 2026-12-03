@@ -13,6 +13,7 @@ import com.example.smartclick.app.ads.InterstitialAdManager
 import com.example.smartclick.app.ads.InterstitialPlacement
 import com.example.smartclick.app.domain.model.AppLaunchConfig
 import com.example.smartclick.app.domain.connection.AdbClient
+import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.tvconnection.adb.AdbCredentialFactory
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
@@ -49,7 +50,8 @@ class AdsTestViewModel @Inject constructor(
     private val subscriptionRepository: ISubscriptionRepository,
     private val adbClient: AdbClient,
     private val adbCredentialFactory: AdbCredentialFactory,
-    private val sdkVersionProvider: SdkVersionProvider
+    private val sdkVersionProvider: SdkVersionProvider,
+    private val fakeScreenshot: DebugScreenCaptureOverride
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AdsTestUiState())
@@ -72,6 +74,10 @@ class AdsTestViewModel @Inject constructor(
             }
         }
     }
+
+    fun setFakeScreenshotBlack(enabled: Boolean) = fakeScreenshot.setBlackImage(enabled)
+    val fakeScreenshotEnabled: Boolean get() = fakeScreenshot.enabled
+    val fakeScreenshotBlack: Boolean get() = fakeScreenshot.blackImage
 
     init {
         viewModelScope.launch {

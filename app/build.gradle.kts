@@ -69,6 +69,7 @@ android {
             val testAppOpenId = "ca-app-pub-3940256099942544/9257395921"
             val testNativeId = "ca-app-pub-3940256099942544/2247696110"
             val useRealAds = localProperties.getProperty("DEBUG_USE_REAL_ADS")?.toBoolean() ?: false
+            val fakeScreenshot = localProperties.getProperty("DEBUG_FAKE_SCREENSHOT")?.toBoolean() ?: false
             fun debugAdId(key: String, testId: String): String =
                 if (useRealAds) localProperties.getProperty(key)?.takeIf { it.isNotBlank() } ?: testId else testId
 
@@ -77,6 +78,7 @@ android {
             buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${debugAdId("ADMOB_APP_OPEN_ID", testAppOpenId)}\"")
             buildConfigField("String", "ADMOB_NATIVE_APPS_ID", "\"${debugAdId("ADMOB_NATIVE_APPS_ID", testNativeId)}\"")
             buildConfigField("String", "ADMOB_NATIVE_CAST_ID", "\"${debugAdId("ADMOB_NATIVE_CAST_ID", testNativeId)}\"")
+            buildConfigField("boolean", "DEBUG_FAKE_SCREENSHOT", fakeScreenshot.toString())
             manifestPlaceholders["ADMOB_APP_ID"] = debugAdId("ADMOB_APP_ID", testAppId)
         }
         release {

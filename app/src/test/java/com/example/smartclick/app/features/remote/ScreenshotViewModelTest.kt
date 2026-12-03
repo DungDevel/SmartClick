@@ -3,6 +3,7 @@ package com.example.smartclick.app.features.remote
 import android.net.Uri
 import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.ITvController
+import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
 import com.example.smartclick.app.domain.connection.ScreenCaptureResult
 import com.example.smartclick.app.domain.connection.TvConnectionState
@@ -39,7 +40,7 @@ class ScreenshotViewModelTest {
         Dispatchers.setMain(dispatcher)
         every { session.currentController } returns currentController
         every { session.connectionState } returns MutableStateFlow(TvConnectionState.Idle)
-        viewModel = ScreenshotViewModel(repository, session, mockk<ISettingsRepository>(relaxed = true))
+        viewModel = ScreenshotViewModel(repository, session, mockk<ISettingsRepository>(relaxed = true), mockk<DebugScreenCaptureOverride>(relaxed = true))
     }
 
     @After fun tearDown() { Dispatchers.resetMain() }

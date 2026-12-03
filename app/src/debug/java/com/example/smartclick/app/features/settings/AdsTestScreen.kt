@@ -69,6 +69,18 @@ fun AdsTestScreen(
                     Text(uiState.adbTestResult.ifBlank { stringResource(R.string.adb_test_target_idle) }, color = colors.tx2)
                 }
             }
+            if (viewModel.fakeScreenshotEnabled) {
+                var blackScreenshot by remember { mutableStateOf(viewModel.fakeScreenshotBlack) }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Use black fake screenshot", color = colors.tx1, modifier = Modifier.weight(1f))
+                        Switch(checked = blackScreenshot, onCheckedChange = {
+                            blackScreenshot = it
+                            viewModel.setFakeScreenshotBlack(it)
+                        })
+                    }
+                }
+            }
             // Status Card
             Card(
                 colors = CardDefaults.cardColors(containerColor = colors.surf),
