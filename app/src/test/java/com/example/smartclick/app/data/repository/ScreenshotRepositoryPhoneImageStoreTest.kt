@@ -16,6 +16,12 @@ import org.junit.Test
 
 class ScreenshotRepositoryPhoneImageStoreTest {
     @Test
+    fun `auto save mode chooses library path without unsaved cache destination`() {
+        assertEquals(ScreenshotStorageDestination.PHONE_LIBRARY, screenshotStorageDestination("AUTO_SAVE_PHONE"))
+        assertEquals(ScreenshotStorageDestination.UNSAVED_CACHE, screenshotStorageDestination("ASK"))
+    }
+
+    @Test
     fun `saved library image is deleted through phone image store`() = runTest {
         val context = mockk<Context>()
         every { context.cacheDir } returns File(System.getProperty("java.io.tmpdir"))
