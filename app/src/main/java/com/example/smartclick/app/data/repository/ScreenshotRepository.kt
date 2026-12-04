@@ -9,10 +9,12 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.smartclick.app.domain.connection.IActiveTvSession
+import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
 import com.example.smartclick.app.domain.connection.ScreenCaptureResult
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.IScreenshotRepository
+import com.example.smartclick.app.domain.repository.PhoneImageStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -31,7 +33,9 @@ fun screenshotDisplayName(timestamp: Long, format: String): String {
 class ScreenshotRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val session: IActiveTvSession,
-    private val settings: ISettingsRepository
+    private val settings: ISettingsRepository,
+    private val debugCaptureOverride: DebugScreenCaptureOverride,
+    private val phoneImageStore: PhoneImageStore
 ) : IScreenshotRepository {
     private val ownedUris = mutableSetOf<Uri>()
     private var failure: ScreenCaptureResult.Failure? = null
@@ -61,7 +65,8 @@ class ScreenshotRepository @Inject constructor(
             failure = ScreenCaptureResult.Failure(ScreenCaptureFailure.NOT_CONNECTED)
             return Result.failure(IllegalStateException("NOT_CONNECTED"))
         }
-        return when (val result = controller.screenCaptureProvider.capture()) {
+        val provider = debugCaptureOverride.providerOrNull() ?: controller.screenCaptureProvider
+        return when (val result = provider.capture()) {
             is ScreenCaptureResult.Failure -> {
                 failure = result
                 return Result.failure(IllegalStateException(result.reason.name))
@@ -127,7 +132,7 @@ class ScreenshotRepository @Inject constructor(
     override suspend fun delete(uri: Uri): Boolean {
         if (!ownedUris.contains(uri)) return false
         return try {
-            val deleted = if (uri.scheme == "file") uri.path?.let(::File)?.delete() == true else context.contentResolver.delete(uri, null, null) > 0
+            val deleted = phoneImageStore.delete(uri)
             if (deleted) ownedUris.remove(uri)
             if (deleted && uri.scheme == "file") lastTemporaryFile = null
             deleted
@@ -135,27 +140,5 @@ class ScreenshotRepository @Inject constructor(
         catch (_: Exception) { false }
     }
 
-    override suspend fun saveToPhone(uri: Uri): Result<Uri> = runCatching {
-        val name = uri.lastPathSegment?.substringAfterLast('/') ?: error("Missing image name")
-        val jpeg = name.endsWith(".jpg", true)
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, if (jpeg) "image/jpeg" else "image/png")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SmartClick")
-                put(MediaStore.Images.Media.IS_PENDING, 1)
-            } else {
-                val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "SmartClick").apply { mkdirs() }
-                put(MediaStore.Images.Media.DATA, File(directory, name).absolutePath)
-            }
-        }
-        val destination = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Unable to create media entry")
-        try {
-            val source = context.contentResolver.openInputStream(uri) ?: File(uri.path!!).inputStream()
-            source.use { input -> context.contentResolver.openOutputStream(destination)?.use(input::copyTo) ?: error("Unable to write image") }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) context.contentResolver.update(destination, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
-            ownedUris.add(destination)
-            destination
-        } catch (e: Exception) { context.contentResolver.delete(destination, null, null); throw e }
-    }
+    override suspend fun saveToPhone(uri: Uri): Result<Uri> = phoneImageStore.save(uri).onSuccess(ownedUris::add)
 }

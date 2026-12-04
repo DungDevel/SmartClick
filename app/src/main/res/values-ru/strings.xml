@@ -337,7 +337,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Сохранено на телефон</string>
     <string name="androidtv_adb_developer_options_instruction">ТВ Настройки &gt; Система &gt; Для разработчиков &gt; включите отладку ADB или по сети. Используйте одну сеть Wi-Fi.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Настройки &gt; Мой Fire TV &gt; Для разработчиков &gt; включите отладку ADB. Используйте одну сеть Wi-Fi.</string>
     <string name="adb_test_target_title">Цель теста ADB</string>
@@ -357,6 +357,9 @@
     <string name="apps_connect_tv">Подключить телевизор</string>
     <string name="apps_tv_icon_description">Изображение телевизора</string>
     <string name="apps_not_supported">Этот телевизор не поддерживает просмотр списка приложений.</string>
+
+    <string name="screenshot_save_failed">Не удалось сохранить снимок экрана: %1$s</string>
+    <string name="screenshot_save_permission_denied">В разрешении на доступ к хранилищу отказано. Разрешите доступ и повторите попытку.</string>
 </resources>
 
 

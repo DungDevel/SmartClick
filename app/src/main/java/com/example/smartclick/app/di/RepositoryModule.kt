@@ -17,6 +17,9 @@ abstract class RepositoryModule {
     abstract fun bindScreenshotRepository(impl: com.example.smartclick.app.data.repository.ScreenshotRepository): com.example.smartclick.app.domain.repository.IScreenshotRepository
 
     @Binds
+    abstract fun bindPhoneImageStore(impl: com.example.smartclick.app.data.repository.MediaStorePhoneImageStore): com.example.smartclick.app.domain.repository.PhoneImageStore
+
+    @Binds
     abstract fun bindActiveTvSession(
         impl: com.example.smartclick.app.tvconnection.ActiveTvSession
     ): com.example.smartclick.app.domain.connection.IActiveTvSession

@@ -353,7 +353,7 @@ một cách dễ dàng</string>
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Đã lưu về điện thoại</string>
     <string name="androidtv_adb_developer_options_instruction">Trên TV, mở Cài đặt &gt; Hệ thống &gt; Tùy chọn nhà phát triển và bật gỡ lỗi ADB hoặc qua mạng. Dùng cùng mạng Wi-Fi nội bộ.</string>
     <string name="firetv_adb_developer_options_instruction">Trên Fire TV, mở Cài đặt &gt; My Fire TV &gt; Tùy chọn nhà phát triển và bật Gỡ lỗi ADB. Dùng cùng mạng Wi-Fi nội bộ.</string>
     <string name="adb_test_target_title">Đích kiểm tra ADB</string>
@@ -373,4 +373,7 @@ một cách dễ dàng</string>
     <string name="apps_connect_tv">Kết nối TV của bạn</string>
     <string name="apps_tv_icon_description">Hình minh họa TV</string>
     <string name="apps_not_supported">TV này chưa hỗ trợ xem danh sách ứng dụng.</string>
+
+    <string name="screenshot_save_failed">Không thể lưu ảnh chụp: %1$s</string>
+    <string name="screenshot_save_permission_denied">Quyền lưu trữ đã bị từ chối. Hãy cấp quyền rồi thử lại.</string>
 </resources>

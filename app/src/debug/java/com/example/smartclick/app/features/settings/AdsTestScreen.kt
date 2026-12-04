@@ -69,6 +69,30 @@ fun AdsTestScreen(
                     Text(uiState.adbTestResult.ifBlank { stringResource(R.string.adb_test_target_idle) }, color = colors.tx2)
                 }
             }
+            if (viewModel.fakeScreenshotEnabled) {
+                var blackScreenshot by remember { mutableStateOf(viewModel.fakeScreenshotBlack) }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.fake_tv_debug_title), fontWeight = FontWeight.Bold, color = colors.tx1)
+                        Text(if (uiState.fakeTvConnected) stringResource(R.string.fake_tv_debug_connected) else stringResource(R.string.fake_tv_debug_disconnected), color = colors.tx2)
+                        Button(
+                            onClick = { if (uiState.fakeTvConnected) viewModel.disconnectFakeTv() else viewModel.connectFakeTv() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(if (uiState.fakeTvConnected) R.string.fake_tv_debug_disconnect else R.string.fake_tv_debug_connect))
+                        }
+                    }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Use black fake screenshot", color = colors.tx1, modifier = Modifier.weight(1f))
+                        Switch(checked = blackScreenshot, onCheckedChange = {
+                            blackScreenshot = it
+                            viewModel.setFakeScreenshotBlack(it)
+                        })
+                    }
+                }
+            }
             // Status Card
             Card(
                 colors = CardDefaults.cardColors(containerColor = colors.surf),

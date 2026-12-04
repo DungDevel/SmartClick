@@ -338,7 +338,7 @@ Facilement
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Enregistré sur le téléphone</string>
     <string name="androidtv_adb_developer_options_instruction">TV Parametres &gt; Systeme &gt; Options developpeur &gt; activez le debogage ADB ou reseau. Utilisez le meme Wi-Fi.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Parametres &gt; Ma Fire TV &gt; Options developpeur &gt; activez le debogage ADB. Utilisez le meme Wi-Fi.</string>
     <string name="adb_test_target_title">Cible de test ADB</string>
@@ -358,5 +358,8 @@ Facilement
     <string name="apps_connect_tv">Connecter votre téléviseur</string>
     <string name="apps_tv_icon_description">Illustration de téléviseur</string>
     <string name="apps_not_supported">Ce téléviseur ne permet pas d’afficher la liste des applications.</string>
+
+    <string name="screenshot_save_failed">Capture non enregistrée : %1$s</string>
+    <string name="screenshot_save_permission_denied">Autorisation de stockage refusée. Accordez-la puis réessayez.</string>
 </resources>
 

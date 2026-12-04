@@ -335,7 +335,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">スマートフォンに保存しました</string>
     <string name="androidtv_adb_developer_options_instruction">テレビ 設定 &gt; システム &gt; 開発者向けオプションで ADB またはネットワークデバッグを有効にします。同じ Wi-Fi を使用。</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV 設定 &gt; My Fire TV &gt; 開発者向けオプションで ADB デバッグを有効にします。同じ Wi-Fi を使用。</string>
     <string name="adb_test_target_title">ADB テスト対象</string>
@@ -355,6 +355,9 @@
     <string name="apps_connect_tv">テレビを接続</string>
     <string name="apps_tv_icon_description">テレビのイラスト</string>
     <string name="apps_not_supported">このテレビではアプリ一覧を表示できません。</string>
+
+    <string name="screenshot_save_failed">スクリーンショットを保存できませんでした: %1$s</string>
+    <string name="screenshot_save_permission_denied">ストレージ権限が拒否されました。権限を許可して再試行してください。</string>
 </resources>
 
 

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="fake_tv_debug_title" translatable="false">Fake TV (debug)</string>
+    <string name="fake_tv_debug_connected" translatable="false">Fake TV (debug) connected</string>
+    <string name="fake_tv_debug_disconnected" translatable="false">Fake TV (debug) disconnected</string>
+    <string name="fake_tv_debug_connect" translatable="false">Connect fake TV</string>
+    <string name="fake_tv_debug_disconnect" translatable="false">Disconnect fake TV</string>
     <string name="ads_test_debug_title" translatable="false">Ads test (debug)</string>
     <string name="ads_test_screen_title" translatable="false">Bảng Kiểm Thử Quảng Cáo (Debug)</string>
     <string name="ads_test_current_status" translatable="false">Trạng thái hiện tại</string>

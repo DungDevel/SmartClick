@@ -335,7 +335,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">已保存到手机</string>
     <string name="androidtv_adb_developer_options_instruction">电视 设置 &gt; 系统 &gt; 开发者选项 &gt; 启用 ADB 或网络调试。两台设备连接同一 Wi-Fi。</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV 设置 &gt; My Fire TV &gt; 开发者选项 &gt; 启用 ADB 调试。两台设备连接同一 Wi-Fi。</string>
     <string name="adb_test_target_title">ADB 测试目标</string>
@@ -355,6 +355,9 @@
     <string name="apps_connect_tv">连接您的电视</string>
     <string name="apps_tv_icon_description">电视插图</string>
     <string name="apps_not_supported">此电视不支持查看应用列表。</string>
+
+    <string name="screenshot_save_failed">无法保存屏幕截图：%1$s</string>
+    <string name="screenshot_save_permission_denied">存储权限被拒绝。请授予权限后重试。</string>
 </resources>
 
 

@@ -318,7 +318,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Guardado en el teléfono</string>
     <string name="androidtv_adb_developer_options_instruction">TV Ajustes &gt; Sistema &gt; Opciones de desarrollador &gt; activa depuracion ADB o de red. Usa el mismo Wi-Fi.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Configuracion &gt; Mi Fire TV &gt; Opciones para desarrolladores &gt; activa Depuracion ADB. Usa el mismo Wi-Fi.</string>
     <string name="adb_test_target_title">Destino de prueba ADB</string>
@@ -338,6 +338,9 @@
     <string name="apps_connect_tv">Conectar tu televisor</string>
     <string name="apps_tv_icon_description">Ilustración de TV</string>
     <string name="apps_not_supported">Este televisor no permite ver la lista de aplicaciones.</string>
+
+    <string name="screenshot_save_failed">No se pudo guardar la captura: %1$s</string>
+    <string name="screenshot_save_permission_denied">Se denegó el permiso de almacenamiento. Concédelo e inténtalo de nuevo.</string>
 </resources>
 
 

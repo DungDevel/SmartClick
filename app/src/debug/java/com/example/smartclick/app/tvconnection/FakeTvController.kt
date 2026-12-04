@@ -2,13 +2,11 @@ package com.example.smartclick.app.tvconnection
 
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
-import com.example.smartclick.app.domain.connection.ConnectProgress
 
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,15 +40,6 @@ class FakeTvController @Inject constructor() : ITvController {
         }
 
         _device = device
-        _connectionState.value = TvConnectionState.Connecting(ConnectProgress.CONNECTING_SOCKET)
-        delay(500)
-
-        _connectionState.value = TvConnectionState.Connecting(ConnectProgress.WAITING_FOR_USER_ACCEPT_ON_TV)
-        delay(2000)
-
-        _connectionState.value = TvConnectionState.Connecting(ConnectProgress.SAVING_PAIRING_KEY)
-        delay(500)
-
         _connectionState.value = TvConnectionState.Connected(device = device)
         return Result.success(Unit)
     }
