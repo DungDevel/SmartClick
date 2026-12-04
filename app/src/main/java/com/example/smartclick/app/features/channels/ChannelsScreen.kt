@@ -48,6 +48,7 @@ import com.example.smartclick.app.ads.AdBanner
 import com.example.smartclick.app.ads.NativeAdCard
 import com.example.smartclick.app.core.ui.components.ProBadge
 import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
+import com.example.smartclick.app.domain.usecase.ErrorReason
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import kotlinx.coroutines.delay
 
@@ -145,7 +146,18 @@ fun ChannelsScreen(
                     InstalledChannelsState.Empty -> AppsMessage(R.string.channels_apps_empty)
                     InstalledChannelsState.NoActiveDevice -> NoConnectedTvContent(onConnect = onNavigateToDevices)
                     InstalledChannelsState.NotSupported -> AppsMessage(R.string.apps_not_supported)
-                    is InstalledChannelsState.Error -> AppsMessage(R.string.channels_apps_error_unknown)
+                    is InstalledChannelsState.Error -> Column(Modifier.padding(16.dp)) {
+                        val message = when (apps.reason) {
+                            ErrorReason.LOST_CONNECTION -> R.string.channels_apps_error_connection
+                            ErrorReason.TIMEOUT -> R.string.channels_apps_error_timeout
+                            ErrorReason.PARSE -> R.string.channels_apps_error_parse
+                            ErrorReason.UNKNOWN -> R.string.channels_apps_error_unknown
+                        }
+                        Text(stringResource(message), color = colors.tx2)
+                        Button(onClick = viewModel::retryApps) {
+                            Text(stringResource(R.string.channels_apps_retry))
+                        }
+                    }
                 }
                 var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(lastPairedAt) {
