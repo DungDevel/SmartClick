@@ -335,7 +335,7 @@ Dengan Mudah</string>
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Disimpan ke ponsel</string>
     <string name="androidtv_adb_developer_options_instruction">TV Setelan &gt; Sistem &gt; Opsi developer &gt; aktifkan debugging ADB atau jaringan. Gunakan Wi-Fi yang sama.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Settings &gt; My Fire TV &gt; Developer Options &gt; aktifkan ADB Debugging. Gunakan Wi-Fi yang sama.</string>
     <string name="adb_test_target_title">Target uji ADB</string>
@@ -355,6 +355,9 @@ Dengan Mudah</string>
     <string name="apps_connect_tv">Sambungkan TV Anda</string>
     <string name="apps_tv_icon_description">Ilustrasi TV</string>
     <string name="apps_not_supported">TV ini tidak mendukung tampilan daftar aplikasinya.</string>
+
+    <string name="screenshot_save_failed">Tidak dapat menyimpan tangkapan layar: %1$s</string>
+    <string name="screenshot_save_permission_denied">Izin penyimpanan ditolak. Berikan izin lalu coba lagi.</string>
 </resources>
 
 

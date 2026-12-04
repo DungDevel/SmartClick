@@ -317,7 +317,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Auf dem Telefon gespeichert</string>
     <string name="androidtv_adb_developer_options_instruction">TV Einstellungen &gt; System &gt; Entwickleroptionen &gt; ADB- oder Netzwerkdebugging aktivieren. Gleiches WLAN verwenden.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Einstellungen &gt; Mein Fire TV &gt; Entwickleroptionen &gt; ADB-Debugging aktivieren. Gleiches WLAN verwenden.</string>
     <string name="adb_test_target_title">ADB-Testziel</string>
@@ -337,6 +337,9 @@
     <string name="apps_connect_tv">Fernseher verbinden</string>
     <string name="apps_tv_icon_description">TV-Abbildung</string>
     <string name="apps_not_supported">Dieser Fernseher unterstützt die Anzeige der App-Liste nicht.</string>
+
+    <string name="screenshot_save_failed">Screenshot konnte nicht gespeichert werden: %1$s</string>
+    <string name="screenshot_save_permission_denied">Die Speicherberechtigung wurde verweigert. Erteile sie und versuche es erneut.</string>
 </resources>
 
 

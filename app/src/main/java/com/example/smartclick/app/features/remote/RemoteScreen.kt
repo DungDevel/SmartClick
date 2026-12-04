@@ -112,6 +112,10 @@ fun RemoteScreen(
     var showScreenshotPreview by remember { mutableStateOf(false) }
     val isPremium by viewModel.isPremium.collectAsState()
 
+    val screenshotSavePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) screenshotViewModel.saveToPhone() else screenshotViewModel.savePermissionDenied()
+    }
+
     LaunchedEffect(screenshotState) {
         when (val state = screenshotState) {
             is ScreenshotState.Error -> {
@@ -133,6 +137,20 @@ fun RemoteScreen(
                     android.media.MediaActionSound().apply { load(android.media.MediaActionSound.SHUTTER_CLICK); play(android.media.MediaActionSound.SHUTTER_CLICK) }
                 }
             }
+            is ScreenshotState.Saving -> Unit
+            is ScreenshotState.Saved -> {
+                showScreenshotPreview = false
+                android.widget.Toast.makeText(context, context.getString(R.string.screenshot_saved_phone), android.widget.Toast.LENGTH_SHORT).show()
+            }
+            is ScreenshotState.SaveFailed -> {
+                showScreenshotPreview = true
+                val message = if (state.permissionDenied) {
+                    context.getString(R.string.screenshot_save_permission_denied)
+                } else {
+                    context.getString(R.string.screenshot_save_failed, state.detail ?: context.getString(R.string.screenshot_error))
+                }
+                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+            }
             ScreenshotState.Deleted -> android.widget.Toast.makeText(context, context.getString(R.string.screenshot_deleted), android.widget.Toast.LENGTH_SHORT).show()
             else -> Unit
         }
@@ -142,6 +160,23 @@ fun RemoteScreen(
         ModalBottomSheet(onDismissRequest = { showScreenshotPreview = false }) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.screenshot_preview), style = MaterialTheme.typography.titleMedium)
+                val looksBlack = when (val state = screenshotState) {
+                    is ScreenshotState.Captured -> state.looksBlack
+                    is ScreenshotState.Saving -> state.looksBlack
+                    is ScreenshotState.Saved -> state.looksBlack
+                    is ScreenshotState.SaveFailed -> state.looksBlack
+                    else -> false
+                }
+                if (looksBlack) {
+                    Text(stringResource(R.string.screenshot_black_warning), color = MaterialTheme.colorScheme.error)
+                }
+                val saveFailed = screenshotState as? ScreenshotState.SaveFailed
+                if (saveFailed != null && !saveFailed.permissionDenied) {
+                    Text(
+                        stringResource(R.string.screenshot_save_failed, saveFailed.detail ?: stringResource(R.string.screenshot_error)),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 val imageUri = screenshotViewModel.lastCapturedUri
                 if (imageUri != null) {
                     val bitmapState = remember(imageUri) { mutableStateOf<android.graphics.Bitmap?>(null) }
@@ -155,7 +190,15 @@ fun RemoteScreen(
                     }
                     bitmapState.value?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.screenshot_preview), modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) }
                 }
-                Button(onClick = { screenshotViewModel.saveToPhone(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_save_phone)) }
+                Button(
+                    onClick = {
+                        if (android.os.Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                            screenshotSavePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        } else screenshotViewModel.saveToPhone()
+                    },
+                    enabled = screenshotState !is ScreenshotState.Saving,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.screenshot_save_phone)) }
                 OutlinedButton(onClick = { screenshotViewModel.delete(); showScreenshotPreview = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.screenshot_delete)) }
                 Spacer(Modifier.height(12.dp))
             }
@@ -253,9 +296,8 @@ fun RemoteScreen(
         }
     }
     val screenshotStoragePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) screenshotViewModel.capture() else android.widget.Toast.makeText(context, context.getString(R.string.screenshot_error), android.widget.Toast.LENGTH_SHORT).show()
+        if (granted) screenshotViewModel.capture() else android.widget.Toast.makeText(context, context.getString(R.string.screenshot_save_permission_denied), android.widget.Toast.LENGTH_SHORT).show()
     }
-
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
@@ -865,7 +907,7 @@ fun RemoteScreen(
                                 if (screenshotViewModel.lastCapturedUri != null) screenshotViewModel.delete()
                             },
                             onTakeScreenshot = {
-                                if (android.os.Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                                if (android.os.Build.VERSION.SDK_INT < 29 && screenshotSettings.screenshotAfterCapture == "AUTO_SAVE_PHONE" && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                                     screenshotStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                                 } else screenshotViewModel.capture()
                             },

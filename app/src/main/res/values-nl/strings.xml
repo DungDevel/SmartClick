@@ -335,7 +335,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Op de telefoon opgeslagen</string>
     <string name="androidtv_adb_developer_options_instruction">TV Instellingen &gt; Systeem &gt; Opties voor ontwikkelaars &gt; schakel ADB- of netwerkdebugging in. Gebruik hetzelfde wifi.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Instellingen &gt; Mijn Fire TV &gt; Opties voor ontwikkelaars &gt; schakel ADB-debugging in. Gebruik hetzelfde wifi.</string>
     <string name="adb_test_target_title">ADB-testdoel</string>
@@ -355,6 +355,9 @@
     <string name="apps_connect_tv">Verbind je tv</string>
     <string name="apps_tv_icon_description">Tv-afbeelding</string>
     <string name="apps_not_supported">Deze tv ondersteunt het bekijken van de applijst niet.</string>
+
+    <string name="screenshot_save_failed">Screenshot opslaan mislukt: %1$s</string>
+    <string name="screenshot_save_permission_denied">Opslagtoestemming is geweigerd. Sta de toestemming toe en probeer het opnieuw.</string>
 </resources>
 
 

@@ -390,4 +390,7 @@ Effortlessly
     <string name="apps_connect_tv">Connect your TV</string>
     <string name="apps_tv_icon_description">TV illustration</string>
     <string name="apps_not_supported">This TV does not support viewing its app list.</string>
+
+    <string name="screenshot_save_failed">Could not save screenshot: %1$s</string>
+    <string name="screenshot_save_permission_denied">Storage permission was denied. Grant permission and try again.</string>
 </resources>

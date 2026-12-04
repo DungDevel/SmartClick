@@ -335,7 +335,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">บันทึกลงในโทรศัพท์แล้ว</string>
     <string name="androidtv_adb_developer_options_instruction">ทีวี การตั้งค่า &gt; ระบบ &gt; ตัวเลือกนักพัฒนา &gt; เปิดดีบัก ADB หรือเครือข่าย ใช้ Wi-Fi เดียวกัน</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV การตั้งค่า &gt; My Fire TV &gt; ตัวเลือกนักพัฒนา &gt; เปิด ADB Debugging ใช้ Wi-Fi เดียวกัน</string>
     <string name="adb_test_target_title">เป้าหมายทดสอบ ADB</string>
@@ -355,6 +355,9 @@
     <string name="apps_connect_tv">เชื่อมต่อทีวีของคุณ</string>
     <string name="apps_tv_icon_description">ภาพประกอบทีวี</string>
     <string name="apps_not_supported">ทีวีเครื่องนี้ไม่รองรับการดูรายการแอป</string>
+
+    <string name="screenshot_save_failed">บันทึกภาพหน้าจอไม่ได้: %1$s</string>
+    <string name="screenshot_save_permission_denied">ไม่ได้รับอนุญาตให้เข้าถึงพื้นที่จัดเก็บ โปรดอนุญาตแล้วลองอีกครั้ง</string>
 </resources>
 
 

@@ -335,7 +335,7 @@
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
-    <string name="screenshot_saved_phone">Saved to your phone</string>
+    <string name="screenshot_saved_phone">Telefona kaydedildi</string>
     <string name="androidtv_adb_developer_options_instruction">TV Ayarlar &gt; Sistem &gt; Gelistirici secenekleri &gt; ADB veya ag hata ayiklamayi acin. Ayni Wi-Fi agini kullanin.</string>
     <string name="firetv_adb_developer_options_instruction">Fire TV Ayarlar &gt; My Fire TV &gt; Gelistirici secenekleri &gt; ADB hata ayiklamayi acin. Ayni Wi-Fi agini kullanin.</string>
     <string name="adb_test_target_title">ADB test hedefi</string>
@@ -355,6 +355,9 @@
     <string name="apps_connect_tv">TV’nizi bağlayın</string>
     <string name="apps_tv_icon_description">TV çizimi</string>
     <string name="apps_not_supported">Bu TV, uygulama listesini görüntülemeyi desteklemiyor.</string>
+
+    <string name="screenshot_save_failed">Ekran görüntüsü kaydedilemedi: %1$s</string>
+    <string name="screenshot_save_permission_denied">Depolama izni reddedildi. İzin verip tekrar deneyin.</string>
 </resources>
 
 

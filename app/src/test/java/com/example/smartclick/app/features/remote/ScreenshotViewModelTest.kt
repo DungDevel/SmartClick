@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -74,5 +75,71 @@ class ScreenshotViewModelTest {
         advanceUntilIdle()
         assertNull(viewModel.lastCapturedUri)
         assertEquals(ScreenshotState.Deleted, viewModel.state.value)
+    }
+
+    @Test fun saveSuccessMovesToSavedStateAndDeleteRemainsAvailableForLibraryCopy() = runTest(dispatcher) {
+        val temporary = mockk<Uri>()
+        val saved = mockk<Uri>()
+        currentController.value = controller
+        coEvery { repository.capture() } returns Result.success(temporary)
+        every { repository.lastCaptureLooksBlack() } returns false
+        coEvery { repository.saveToPhone(temporary) } returns Result.success(saved)
+        coEvery { repository.delete(temporary) } returns true
+        coEvery { repository.delete(saved) } returns true
+
+        viewModel.capture()
+        advanceUntilIdle()
+        viewModel.saveToPhone()
+        advanceUntilIdle()
+
+        assertEquals(saved, viewModel.lastCapturedUri)
+        assertEquals(ScreenshotState.Saved(saved, false), viewModel.state.value)
+        coVerify(exactly = 1) { repository.delete(temporary) }
+
+        viewModel.delete()
+        advanceUntilIdle()
+        assertNull(viewModel.lastCapturedUri)
+        assertEquals(ScreenshotState.Deleted, viewModel.state.value)
+        coVerify(exactly = 1) { repository.delete(saved) }
+    }
+
+    @Test fun saveFailureKeepsCapturedImageAndRetryCanSucceed() = runTest(dispatcher) {
+        val temporary = mockk<Uri>()
+        val saved = mockk<Uri>()
+        currentController.value = controller
+        coEvery { repository.capture() } returns Result.success(temporary)
+        every { repository.lastCaptureLooksBlack() } returns false
+        coEvery { repository.saveToPhone(temporary) } returnsMany listOf(
+            Result.failure(IllegalStateException("Unable to write image")),
+            Result.success(saved)
+        )
+        coEvery { repository.delete(temporary) } returns true
+
+        viewModel.capture()
+        advanceUntilIdle()
+        viewModel.saveToPhone()
+        advanceUntilIdle()
+
+        assertEquals(temporary, viewModel.lastCapturedUri)
+        assertEquals("Unable to write image", (viewModel.state.value as ScreenshotState.SaveFailed).detail)
+        viewModel.saveToPhone()
+        advanceUntilIdle()
+
+        assertEquals(saved, viewModel.lastCapturedUri)
+        assertEquals(ScreenshotState.Saved(saved, false), viewModel.state.value)
+        coVerify(exactly = 2) { repository.saveToPhone(temporary) }
+    }
+
+    @Test fun blackCaptureSetsWarningFlagForPreview() = runTest(dispatcher) {
+        val uri = mockk<Uri>()
+        currentController.value = controller
+        coEvery { repository.capture() } returns Result.success(uri)
+        every { repository.lastCaptureLooksBlack() } returns true
+
+        viewModel.capture()
+        advanceUntilIdle()
+
+        val captured = viewModel.state.value as ScreenshotState.Captured
+        assertTrue(captured.looksBlack)
     }
 }
