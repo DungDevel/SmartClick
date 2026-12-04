@@ -82,8 +82,6 @@
     <string name="your_tv_apps">TV Uygulamalarınız</string>
     <string name="channels_apps_loading">Uygulamalar yükleniyor…</string>
     <string name="channels_apps_empty">Bu TV\'de katalog uygulaması yüklü değil.</string>
-    <string name="channels_apps_no_device">Yüklü uygulamaları görmek için bir TV bağlayın.</string>
-    <string name="channels_apps_not_supported">Bu TV, yüklü uygulamaları listelemeyi desteklemiyor.</string>
     <string name="channels_apps_error_connection">TV\'ye bağlanılamadı.</string>
     <string name="channels_apps_error_timeout">TV yanıt vermesi çok uzun sürdü.</string>
     <string name="channels_apps_error_parse">TV geçersiz bir uygulama listesi döndürdü.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Tekrar Dene</string>
     <string name="channels_app_launch_success">Uygulama başlatma isteği gönderildi.</string>
     <string name="channels_app_launch_failed">TV bu uygulamayı başlatamadı.</string>
-    <string name="channels">Kanallar</string>
-    <string name="popular">Popüler</string>
-    <string name="recommended">Önerilen</string>
     <string name="cast_title">Medya Yayınla</string>
     <string name="cast_desc">Ekranınızı veya medyanızı paylaşın</string>
     <string name="cast_pick_media">Bir foto veya video seçin</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Bağlı TV yok</string>
+    <string name="apps_no_tv_description">Uygulamalarını görmek ve açmak için bir TV bağlayın.</string>
+    <string name="apps_connect_tv">TV’nizi bağlayın</string>
+    <string name="apps_tv_icon_description">TV çizimi</string>
+    <string name="apps_not_supported">Bu TV, uygulama listesini görüntülemeyi desteklemiyor.</string>
 </resources>
 
 

@@ -82,8 +82,6 @@
     <string name="your_tv_apps">您的电视应用</string>
     <string name="channels_apps_loading">正在加载应用...</string>
     <string name="channels_apps_empty">此电视未安装目录应用。</string>
-    <string name="channels_apps_no_device">连接电视以查看其已安装的应用。</string>
-    <string name="channels_apps_not_supported">此电视不支持列出已安装的应用。</string>
     <string name="channels_apps_error_connection">无法连接到电视。</string>
     <string name="channels_apps_error_timeout">电视响应超时。</string>
     <string name="channels_apps_error_parse">电视返回了无效的应用列表。</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">重试</string>
     <string name="channels_app_launch_success">应用启动请求已发送。</string>
     <string name="channels_app_launch_failed">电视无法启动此应用。</string>
-    <string name="channels">频道</string>
-    <string name="popular">热门</string>
-    <string name="recommended">推荐</string>
     <string name="cast_title">投屏媒体</string>
     <string name="cast_desc">分享您的屏幕或媒体</string>
     <string name="cast_pick_media">选择照片或视频</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s：%2$s</string>
+    <string name="apps_no_tv_title">未连接电视</string>
+    <string name="apps_no_tv_description">连接电视以查看并打开电视上的应用。</string>
+    <string name="apps_connect_tv">连接您的电视</string>
+    <string name="apps_tv_icon_description">电视插图</string>
+    <string name="apps_not_supported">此电视不支持查看应用列表。</string>
 </resources>
 
 

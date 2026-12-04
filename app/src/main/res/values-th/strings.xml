@@ -82,8 +82,6 @@
     <string name="your_tv_apps">แอปทีวีของคุณ</string>
     <string name="channels_apps_loading">กำลังโหลดแอป...</string>
     <string name="channels_apps_empty">ไม่มีแอปแคตตาล็อกติดตั้งอยู่บนทีวีนี้</string>
-    <string name="channels_apps_no_device">เชื่อมต่อทีวีเพื่อดูแอปที่ติดตั้ง</string>
-    <string name="channels_apps_not_supported">ทีวีนี้ไม่รองรับการแสดงรายการแอปที่ติดตั้ง</string>
     <string name="channels_apps_error_connection">ไม่สามารถเชื่อมต่อกับทีวี</string>
     <string name="channels_apps_error_timeout">ทีวีตอบสนองช้าเกินไป</string>
     <string name="channels_apps_error_parse">ทีวีส่งรายการแอปที่ไม่ถูกต้อง</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">ลองอีกครั้ง</string>
     <string name="channels_app_launch_success">ส่งคำขอเปิดแอปแล้ว</string>
     <string name="channels_app_launch_failed">ทีวีไม่สามารถเปิดแอปนี้ได้</string>
-    <string name="channels">ช่อง</string>
-    <string name="popular">ยอดนิยม</string>
-    <string name="recommended">แนะนำ</string>
     <string name="cast_title">แคสต์สื่อ</string>
     <string name="cast_desc">แชร์หน้าจอหรือสื่อของคุณ</string>
     <string name="cast_pick_media">เลือกรูปภาพหรือวิดีโอ</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">ยังไม่ได้เชื่อมต่อทีวี</string>
+    <string name="apps_no_tv_description">เชื่อมต่อทีวีเพื่อดูและเปิดแอปของทีวี</string>
+    <string name="apps_connect_tv">เชื่อมต่อทีวีของคุณ</string>
+    <string name="apps_tv_icon_description">ภาพประกอบทีวี</string>
+    <string name="apps_not_supported">ทีวีเครื่องนี้ไม่รองรับการดูรายการแอป</string>
 </resources>
 
 

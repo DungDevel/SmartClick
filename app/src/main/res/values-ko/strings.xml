@@ -82,8 +82,6 @@
     <string name="your_tv_apps">내 TV 앱</string>
     <string name="channels_apps_loading">앱 로딩 중...</string>
     <string name="channels_apps_empty">이 TV에 설치된 카탈로그 앱이 없습니다.</string>
-    <string name="channels_apps_no_device">설치된 앱을 보려면 TV를 연결하세요.</string>
-    <string name="channels_apps_not_supported">이 TV는 설치된 앱 목록을 지원하지 않습니다.</string>
     <string name="channels_apps_error_connection">TV에 연결할 수 없습니다.</string>
     <string name="channels_apps_error_timeout">TV 응답 시간이 초과되었습니다.</string>
     <string name="channels_apps_error_parse">TV가 잘못된 앱 목록을 반환했습니다.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">다시 시도</string>
     <string name="channels_app_launch_success">앱 실행 요청이 전송되었습니다.</string>
     <string name="channels_app_launch_failed">TV가 이 앱을 실행할 수 없습니다.</string>
-    <string name="channels">채널</string>
-    <string name="popular">인기</string>
-    <string name="recommended">추천</string>
     <string name="cast_title">미디어 전송</string>
     <string name="cast_desc">화면 또는 미디어 공유</string>
     <string name="cast_pick_media">사진 또는 비디오 선택</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">연결된 TV가 없습니다</string>
+    <string name="apps_no_tv_description">TV를 연결하면 앱을 확인하고 실행할 수 있습니다.</string>
+    <string name="apps_connect_tv">TV 연결</string>
+    <string name="apps_tv_icon_description">TV 그림</string>
+    <string name="apps_not_supported">이 TV에서는 앱 목록을 볼 수 없습니다.</string>
 </resources>
 
 

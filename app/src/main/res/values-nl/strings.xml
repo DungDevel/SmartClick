@@ -82,8 +82,6 @@
     <string name="your_tv_apps">Uw tv-apps</string>
     <string name="channels_apps_loading">Apps laden…</string>
     <string name="channels_apps_empty">Er zijn geen catalogus-apps geïnstalleerd op deze tv.</string>
-    <string name="channels_apps_no_device">Verbind een tv om de geïnstalleerde apps te zien.</string>
-    <string name="channels_apps_not_supported">Deze tv ondersteunt het weergeven van geïnstalleerde apps niet.</string>
     <string name="channels_apps_error_connection">Kan geen verbinding maken met de tv.</string>
     <string name="channels_apps_error_timeout">De tv deed er te lang over om te reageren.</string>
     <string name="channels_apps_error_parse">De tv heeft een ongeldige app-lijst geretourneerd.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Opnieuw proberen</string>
     <string name="channels_app_launch_success">Verzoek om app te starten verzonden.</string>
     <string name="channels_app_launch_failed">De tv kan deze app niet starten.</string>
-    <string name="channels">Kanalen</string>
-    <string name="popular">Populair</string>
-    <string name="recommended">Aanbevolen</string>
     <string name="cast_title">Media casten</string>
     <string name="cast_desc">Deel uw scherm of media</string>
     <string name="cast_pick_media">Kies een foto of video</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Geen tv verbonden</string>
+    <string name="apps_no_tv_description">Verbind een tv om de apps te bekijken en te openen.</string>
+    <string name="apps_connect_tv">Verbind je tv</string>
+    <string name="apps_tv_icon_description">Tv-afbeelding</string>
+    <string name="apps_not_supported">Deze tv ondersteunt het bekijken van de applijst niet.</string>
 </resources>
 
 

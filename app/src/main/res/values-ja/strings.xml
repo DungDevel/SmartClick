@@ -82,8 +82,6 @@
     <string name="your_tv_apps">マイテレビアプリ</string>
     <string name="channels_apps_loading">アプリを読み込み中...</string>
     <string name="channels_apps_empty">このテレビにインストールされているカタログアプリはありません。</string>
-    <string name="channels_apps_no_device">インストールされているアプリを表示するにはテレビを接続してください。</string>
-    <string name="channels_apps_not_supported">このテレビはインストール済みアプリの一覧表示をサポートしていません。</string>
     <string name="channels_apps_error_connection">テレビに接続できませんでした。</string>
     <string name="channels_apps_error_timeout">テレビの応答がタイムアウトしました。</string>
     <string name="channels_apps_error_parse">テレビが無効なアプリリストを返しました。</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">再試行</string>
     <string name="channels_app_launch_success">アプリ起動リクエストが送信されました。</string>
     <string name="channels_app_launch_failed">テレビはこのアプリを起動できませんでした。</string>
-    <string name="channels">チャンネル</string>
-    <string name="popular">人気</string>
-    <string name="recommended">おすすめ</string>
     <string name="cast_title">メディアをキャスト</string>
     <string name="cast_desc">画面やメディアを共有</string>
     <string name="cast_pick_media">写真や動画を選択</string>
@@ -355,6 +350,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s：%2$s</string>
+    <string name="apps_no_tv_title">テレビが接続されていません</string>
+    <string name="apps_no_tv_description">テレビを接続すると、アプリを表示して起動できます。</string>
+    <string name="apps_connect_tv">テレビを接続</string>
+    <string name="apps_tv_icon_description">テレビのイラスト</string>
+    <string name="apps_not_supported">このテレビではアプリ一覧を表示できません。</string>
 </resources>
 
 
