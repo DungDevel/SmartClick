@@ -1,6 +1,7 @@
 package com.example.smartclick.app.features.settings
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,12 +15,17 @@ import com.example.smartclick.app.ads.InterstitialPlacement
 import com.example.smartclick.app.domain.model.AppLaunchConfig
 import com.example.smartclick.app.domain.connection.AdbClient
 import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
+import com.example.smartclick.app.domain.connection.IActiveTvSession
+import com.example.smartclick.app.domain.model.TvDevice
+import com.example.smartclick.app.domain.model.TvProtocol
+import com.example.smartclick.app.tvconnection.FakeTvController
 import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.tvconnection.adb.AdbCredentialFactory
 import com.example.smartclick.app.domain.usecase.InstalledChannelsState
 import com.example.smartclick.app.domain.repository.ISettingsRepository
 import com.example.smartclick.app.domain.repository.ISubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import android.text.format.DateFormat
@@ -41,7 +47,8 @@ data class AdsTestUiState(
     val lastExitAt: Long = 0L,
     val skipLimits: Boolean = false,
     val lastActionResult: String = "Chưa có hành động nào được kiểm thử.",
-    val adbTestResult: String = ""
+    val adbTestResult: String = "",
+    val fakeTvConnected: Boolean = false
 )
 
 @HiltViewModel
@@ -51,7 +58,10 @@ class AdsTestViewModel @Inject constructor(
     private val adbClient: AdbClient,
     private val adbCredentialFactory: AdbCredentialFactory,
     private val sdkVersionProvider: SdkVersionProvider,
-    private val fakeScreenshot: DebugScreenCaptureOverride
+    private val fakeScreenshot: DebugScreenCaptureOverride,
+    private val activeTvSession: IActiveTvSession,
+    private val fakeTvController: FakeTvController,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AdsTestUiState())
@@ -78,6 +88,45 @@ class AdsTestViewModel @Inject constructor(
     fun setFakeScreenshotBlack(enabled: Boolean) = fakeScreenshot.setBlackImage(enabled)
     val fakeScreenshotEnabled: Boolean get() = fakeScreenshot.enabled
     val fakeScreenshotBlack: Boolean get() = fakeScreenshot.blackImage
+
+    fun connectFakeTv() {
+        if (!fakeScreenshot.enabled) return
+        viewModelScope.launch {
+            val currentController = activeTvSession.currentController.value
+            if (currentController != null && currentController !== fakeTvController) {
+                currentController.disconnect()
+            }
+            val device = TvDevice(
+                id = "smartclick-fake-tv-debug",
+                name = context.getString(com.example.smartclick.R.string.fake_tv_debug_title),
+                ipAddress = "127.0.0.1",
+                macAddress = "00:00:00:00:00:00",
+                brand = "Debug",
+                isPaired = true,
+                protocol = TvProtocol.UNKNOWN
+            )
+            activeTvSession.setActiveController(fakeTvController)
+            val result = fakeTvController.connect(device)
+            if (result.isSuccess) {
+                _uiState.update { it.copy(fakeTvConnected = true) }
+            } else {
+                activeTvSession.setActiveController(null)
+                Log.w("AdsDebug", "Fake TV connection failed", result.exceptionOrNull())
+                _uiState.update { it.copy(fakeTvConnected = false) }
+            }
+        }
+    }
+
+    fun disconnectFakeTv() {
+        if (!fakeScreenshot.enabled) return
+        viewModelScope.launch {
+            if (activeTvSession.currentController.value === fakeTvController) {
+                fakeTvController.disconnect()
+                activeTvSession.setActiveController(null)
+            }
+            _uiState.update { it.copy(fakeTvConnected = false) }
+        }
+    }
 
     init {
         viewModelScope.launch {
