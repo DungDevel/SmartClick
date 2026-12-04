@@ -358,6 +358,9 @@
 
     <string name="screenshot_save_failed">スクリーンショットを保存できませんでした: %1$s</string>
     <string name="screenshot_save_permission_denied">ストレージ権限が拒否されました。権限を許可して再試行してください。</string>
+    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
 </resources>
+
+
 
 

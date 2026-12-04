@@ -27,6 +27,7 @@ import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 import com.example.smartclick.app.core.ui.theme.raisedSurface
 import com.example.smartclick.app.features.devices.DeviceListScreen
 import com.example.smartclick.app.features.remote.RemoteScreen
+import com.example.smartclick.app.features.screenshots.CapturedScreenshotsScreen
 import com.example.smartclick.app.ads.findActivity
 
 sealed class AppTab(val titleResId: Int, val icon: Int) {
@@ -40,6 +41,7 @@ sealed class AppTab(val titleResId: Int, val icon: Int) {
 fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: (String) -> Unit = {}) {
     var currentTabName by rememberSaveable { mutableStateOf(AppTab.Remote.javaClass.simpleName) }
     var showDeviceFound by remember { mutableStateOf(false) }
+    var showCapturedScreenshots by remember { mutableStateOf(false) }
     val colors = SmartClickThemeTokens.colors
     val isOverlayVisible by com.example.smartclick.app.ads.AppOpenAdManager.isOverlayVisible.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -84,6 +86,7 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: (Stri
                 when (currentTab) {
                     AppTab.Remote -> RemoteScreen(
                         onNavigateToDevices = { showDeviceFound = true },
+                        onOpenCapturedScreenshots = { showCapturedScreenshots = true },
                         onNavigateToPremium = onNavigateToPremium
                     )
                     AppTab.Channels -> com.example.smartclick.app.features.channels.ChannelsScreen(onNavigateToDevices = { showDeviceFound = true })
@@ -183,6 +186,14 @@ fun MainAppScreen(onNavigateToPremium: () -> Unit = {}, onNavigateToLogin: (Stri
                     }
                 )
             }
+        }
+
+        AnimatedVisibility(
+            visible = showCapturedScreenshots,
+            enter = slideInVertically(initialOffsetY = { it }),
+            exit = slideOutVertically(targetOffsetY = { it })
+        ) {
+            CapturedScreenshotsScreen(onClose = { showCapturedScreenshots = false })
         }
 
         if (isOverlayVisible) {

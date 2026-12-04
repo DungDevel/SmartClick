@@ -361,5 +361,8 @@ Facilement
 
     <string name="screenshot_save_failed">Capture non enregistrée : %1$s</string>
     <string name="screenshot_save_permission_denied">Autorisation de stockage refusée. Accordez-la puis réessayez.</string>
+    <string name="gallery_title">Captures d’écran</string><string name="gallery_empty">Aucune capture pour le moment</string><string name="gallery_unsaved">Non enregistrée</string><string name="gallery_selected">%1$d sélectionnées</string><string name="gallery_delete">Supprimer</string><string name="gallery_cancel">Annuler</string><string name="gallery_confirm_delete">Supprimer %1$d captures ?</string><string name="gallery_saved">Enregistrée</string><string name="gallery_back">Fermer</string><string name="gallery_thumbnail_description">Capture d’écran</string><string name="gallery_error_generic">Certaines captures n’ont pas pu être supprimées.</string>    <string name="gallery_permission_denied">Autorisation de stockage refusée. Impossible de supprimer les captures.</string>
 </resources>
+
+
 
