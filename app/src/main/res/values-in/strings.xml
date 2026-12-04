@@ -82,8 +82,6 @@
     <string name="your_tv_apps">Aplikasi TV Anda</string>
     <string name="channels_apps_loading">Memuat aplikasi...</string>
     <string name="channels_apps_empty">Tidak ada aplikasi katalog yang terpasang di TV ini.</string>
-    <string name="channels_apps_no_device">Sambungkan TV untuk melihat aplikasi yang terpasang.</string>
-    <string name="channels_apps_not_supported">TV ini tidak mendukung daftar aplikasi terpasang.</string>
     <string name="channels_apps_error_connection">Tidak dapat terhubung ke TV.</string>
     <string name="channels_apps_error_timeout">TV terlalu lama merespons.</string>
     <string name="channels_apps_error_parse">TV mengembalikan daftar aplikasi yang tidak valid.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Coba Lagi</string>
     <string name="channels_app_launch_success">Permintaan peluncuran aplikasi terkirim.</string>
     <string name="channels_app_launch_failed">TV tidak dapat meluncurkan aplikasi ini.</string>
-    <string name="channels">Saluran</string>
-    <string name="popular">Populer</string>
-    <string name="recommended">Direkomendasikan</string>
     <string name="cast_title">Kirim Media</string>
     <string name="cast_desc">Bagikan layar atau media Anda</string>
     <string name="cast_pick_media">Pilih foto atau video</string>
@@ -355,6 +350,11 @@ Dengan Mudah</string>
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Tidak ada TV yang terhubung</string>
+    <string name="apps_no_tv_description">Sambungkan TV untuk melihat dan membuka aplikasinya.</string>
+    <string name="apps_connect_tv">Sambungkan TV Anda</string>
+    <string name="apps_tv_icon_description">Ilustrasi TV</string>
+    <string name="apps_not_supported">TV ini tidak mendukung tampilan daftar aplikasinya.</string>
 </resources>
 
 

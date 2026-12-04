@@ -82,8 +82,6 @@
     <string name="your_tv_apps">Aplikacje TV</string>
     <string name="channels_apps_loading">Ładowanie aplikacji…</string>
     <string name="channels_apps_empty">Brak zainstalowanych aplikacji katalogowych na tym telewizorze.</string>
-    <string name="channels_apps_no_device">Podłącz telewizor, aby zobaczyć zainstalowane aplikacje.</string>
-    <string name="channels_apps_not_supported">Ten telewizor nie obsługuje listy zainstalowanych aplikacji.</string>
     <string name="channels_apps_error_connection">Nie można połączyć się z telewizorem.</string>
     <string name="channels_apps_error_timeout">Telewizor zbyt długo odpowiadał.</string>
     <string name="channels_apps_error_parse">Telewizor zwrócił nieprawidłową listę aplikacji.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Spróbuj ponownie</string>
     <string name="channels_app_launch_success">Wysłano żądanie uruchomienia aplikacji.</string>
     <string name="channels_app_launch_failed">Telewizor nie mógł uruchomić tej aplikacji.</string>
-    <string name="channels">Kanały</string>
-    <string name="popular">Popularne</string>
-    <string name="recommended">Polecane</string>
     <string name="cast_title">Przesyłaj media</string>
     <string name="cast_desc">Udostępniaj ekran lub media</string>
     <string name="cast_pick_media">Wybierz zdjęcie lub wideo</string>
@@ -357,6 +352,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Nie połączono telewizora</string>
+    <string name="apps_no_tv_description">Połącz telewizor, aby wyświetlać i otwierać jego aplikacje.</string>
+    <string name="apps_connect_tv">Połącz telewizor</string>
+    <string name="apps_tv_icon_description">Ilustracja telewizora</string>
+    <string name="apps_not_supported">Ten telewizor nie obsługuje wyświetlania listy aplikacji.</string>
 </resources>
 
 

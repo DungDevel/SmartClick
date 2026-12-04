@@ -82,8 +82,6 @@
     <string name="your_tv_apps">Le App della TV</string>
     <string name="channels_apps_loading">Caricamento app…</string>
     <string name="channels_apps_empty">Nessuna app del catalogo è installata su questa TV.</string>
-    <string name="channels_apps_no_device">Connetti una TV per visualizzare le app installate.</string>
-    <string name="channels_apps_not_supported">Questa TV non supporta l\'elenco delle app installate.</string>
     <string name="channels_apps_error_connection">Impossibile connettersi alla TV.</string>
     <string name="channels_apps_error_timeout">La TV ha impiegato troppo tempo a rispondere.</string>
     <string name="channels_apps_error_parse">La TV ha restituito un elenco di app non valido.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Riprova</string>
     <string name="channels_app_launch_success">Richiesta di avvio app inviata alla TV.</string>
     <string name="channels_app_launch_failed">La TV non è riuscita ad avviare questa app.</string>
-    <string name="channels">Canali</string>
-    <string name="popular">Popolari</string>
-    <string name="recommended">Consigliati</string>
     <string name="cast_title">Trasmetti contenuti</string>
     <string name="cast_desc">Condividi lo schermo o contenuti multimediali</string>
     <string name="cast_pick_media">Scegli una foto o un video</string>
@@ -356,6 +351,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Nessuna TV connessa</string>
+    <string name="apps_no_tv_description">Connetti una TV per vedere e aprire le sue app.</string>
+    <string name="apps_connect_tv">Connetti la tua TV</string>
+    <string name="apps_tv_icon_description">Illustrazione TV</string>
+    <string name="apps_not_supported">Questa TV non supporta la visualizzazione dell’elenco delle app.</string>
 </resources>
 
 

@@ -82,8 +82,6 @@
     <string name="your_tv_apps">Приложения TV</string>
     <string name="channels_apps_loading">Загрузка приложений…</string>
     <string name="channels_apps_empty">На этом телевизоре не установлены приложения из каталога.</string>
-    <string name="channels_apps_no_device">Подключите телевизор, чтобы увидеть установленные приложения.</string>
-    <string name="channels_apps_not_supported">Этот телевизор не поддерживает просмотр списка установленных приложений.</string>
     <string name="channels_apps_error_connection">Не удалось подключиться к телевизору.</string>
     <string name="channels_apps_error_timeout">Телевизор слишком долго не отвечает.</string>
     <string name="channels_apps_error_parse">Телевизор вернул неверный список приложений.</string>
@@ -91,9 +89,6 @@
     <string name="channels_apps_retry">Повторить</string>
     <string name="channels_app_launch_success">Запрос на запуск приложения отправлен.</string>
     <string name="channels_app_launch_failed">Телевизор не смог запустить это приложение.</string>
-    <string name="channels">Каналы</string>
-    <string name="popular">Популярные</string>
-    <string name="recommended">Рекомендуемые</string>
     <string name="cast_title">Трансляция медиа</string>
     <string name="cast_desc">Транслируйте экран или медиафайлы</string>
     <string name="cast_pick_media">Выберите фото или видео</string>
@@ -357,6 +352,11 @@
     <string name="screenshot_feedback_enabled">✓</string>
     <string name="screenshot_feedback_disabled">—</string>
     <string name="screenshot_config_value">%1$s: %2$s</string>
+    <string name="apps_no_tv_title">Телевизор не подключен</string>
+    <string name="apps_no_tv_description">Подключите телевизор, чтобы просматривать и открывать его приложения.</string>
+    <string name="apps_connect_tv">Подключить телевизор</string>
+    <string name="apps_tv_icon_description">Изображение телевизора</string>
+    <string name="apps_not_supported">Этот телевизор не поддерживает просмотр списка приложений.</string>
 </resources>
 
 
