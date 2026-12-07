@@ -15,11 +15,14 @@ class LocaleResourcesConsistencyTest {
         val resRoot = File("src/main/res")
         val base = readResources(File(resRoot, "values"))
         val galleryKeys = setOf(
-            "gallery_title", "gallery_empty", "gallery_unsaved", "gallery_selected", "gallery_delete",
+            "gallery_title", "gallery_empty", "gallery_unsaved", "gallery_delete",
             "gallery_cancel", "gallery_confirm_delete", "gallery_saved", "gallery_back",
             "gallery_thumbnail_description", "gallery_error_generic", "gallery_permission_denied",
             "gallery_delete_accessibility", "gallery_selection_selected", "gallery_selection_unselected",
-            "gallery_deleted_count"
+            "gallery_deleted_count", "gallery_download", "gallery_close_image", "gallery_exit_selection",
+            "gallery_close_gallery", "gallery_download_partial", "gallery_download_error",
+            "gallery_download_permission_denied", "gallery_downloading", "gallery_download_accessibility",
+            "gallery_selected_count", "gallery_download_success_count"
         )
         val localeFolders = mapOf(
             "in" to "values-in", "it" to "values-it", "ja" to "values-ja", "ko" to "values-ko",

@@ -131,6 +131,101 @@ class CapturedScreenshotsViewModelTest {
         collector.cancel()
     }
 
+    @Test fun thumbnailTapOpensViewerAndLongPressStartsSelection() = runTest(dispatcher) {
+        val first = image("first", 20, true)
+        val second = image("second", 10, false)
+        store.images = listOf(first, second)
+        viewModel.refresh(); advanceUntilIdle()
+
+        viewModel.tapThumbnail(first.uri)
+        assertEquals(first.uri, viewModel.state.value.viewerUri)
+        assertTrue(viewModel.state.value.selected.isEmpty())
+        assertTrue(viewModel.handleBack())
+        assertNull(viewModel.state.value.viewerUri)
+        viewModel.longPressThumbnail(first.uri)
+        assertTrue(viewModel.state.value.selectionMode)
+        assertEquals(setOf(first.uri), viewModel.state.value.selected)
+        viewModel.tapThumbnail(second.uri)
+        assertEquals(setOf(first.uri, second.uri), viewModel.state.value.selected)
+        viewModel.tapThumbnail(first.uri)
+        assertEquals(setOf(second.uri), viewModel.state.value.selected)
+    }
+
+    @Test fun deselectingLastImageExitsModeAndBackExitsSelectionBeforeScreen() = runTest(dispatcher) {
+        val first = image("first", 20, true)
+        store.images = listOf(first)
+        viewModel.refresh(); advanceUntilIdle()
+        viewModel.longPressThumbnail(first.uri)
+        assertTrue(viewModel.handleBack())
+        assertFalse(viewModel.state.value.selectionMode)
+        assertFalse(viewModel.handleBack())
+        viewModel.longPressThumbnail(first.uri)
+        viewModel.tapThumbnail(first.uri)
+        assertFalse(viewModel.state.value.selectionMode)
+    }
+
+    @Test fun downloadSelectionSavesOnlyUnsavedAndRemovesItsCacheCopy() = runTest(dispatcher) {
+        val temporary = image("temp", 20, true)
+        val saved = image("saved", 10, false)
+        store.images = listOf(temporary, saved)
+        val effects = mutableListOf<GalleryEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect(effects::add) }
+        viewModel.refresh(); advanceUntilIdle()
+        viewModel.longPressThumbnail(temporary.uri)
+        viewModel.tapThumbnail(saved.uri)
+        assertTrue(viewModel.canDownloadSelection())
+        viewModel.downloadSelected(); advanceUntilIdle()
+
+        assertEquals(listOf(temporary.uri), store.savedSources)
+        assertEquals(listOf(temporary.uri), store.unsavedDeleted)
+        val visible = viewModel.state.value.images
+        assertEquals(2, visible.size)
+        assertFalse(visible.any { it.uri == temporary.uri && it.unsaved })
+        assertTrue(visible.any { it.uri in store.persistedUris && !it.unsaved })
+        assertFalse(viewModel.state.value.selectionMode)
+        assertEquals(GalleryEffect.DownloadComplete(1, 0), effects.single())
+        collector.cancel()
+    }
+
+    @Test fun savedOnlySelectionCannotDownload() = runTest(dispatcher) {
+        val saved = image("saved", 10, false)
+        store.images = listOf(saved)
+        viewModel.refresh(); advanceUntilIdle()
+        viewModel.longPressThumbnail(saved.uri)
+        assertFalse(viewModel.canDownloadSelection())
+        viewModel.downloadSelected(); advanceUntilIdle()
+        assertTrue(store.savedSources.isEmpty())
+    }
+
+    @Test fun partialDownloadKeepsFailedUnsavedImageAndReportsCountsWithoutUri() = runTest(dispatcher) {
+        val first = image("first", 20, true)
+        val failed = image("failed-private-uri", 10, true)
+        store.images = listOf(first, failed)
+        store.saveFailures = setOf(failed.uri)
+        val effects = mutableListOf<GalleryEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect(effects::add) }
+        viewModel.refresh(); advanceUntilIdle()
+        viewModel.longPressThumbnail(first.uri)
+        viewModel.tapThumbnail(failed.uri)
+        viewModel.downloadSelected(); advanceUntilIdle()
+
+        assertEquals(GalleryEffect.DownloadComplete(1, 1), effects.single())
+        assertTrue(viewModel.state.value.images.any { it.uri == failed.uri && it.unsaved })
+        assertFalse(effects.toString().contains(failed.uri.toString()))
+        assertFalse(viewModel.state.value.selectionMode)
+        collector.cancel()
+    }
+
+    @Test fun deniedDownloadPermissionReportsErrorWithoutStartingSave() = runTest(dispatcher) {
+        val temporary = image("temp", 10, true)
+        store.images = listOf(temporary)
+        viewModel.refresh(); advanceUntilIdle()
+        viewModel.longPressThumbnail(temporary.uri)
+        viewModel.reportDownloadPermissionDenied()
+        assertEquals(GalleryError.DOWNLOAD_PERMISSION_DENIED, viewModel.state.value.error)
+        assertTrue(store.savedSources.isEmpty())
+    }
+
     private fun image(name: String, modified: Long, unsaved: Boolean): StoredScreenshot {
         val uri = mockk<Uri>()
         val value = if (unsaved) "file:///cache/$name" else "content://media/$name"
@@ -142,8 +237,12 @@ class CapturedScreenshotsViewModelTest {
         return StoredScreenshot(uri, modified, unsaved)
     }
 
-    private class FakeStore : PhoneImageStore {
+    private inner class FakeStore : PhoneImageStore {
         var images = emptyList<StoredScreenshot>()
+        val persistedImages = mutableListOf<StoredScreenshot>()
+        val persistedUris get() = persistedImages.map { it.uri }
+        val savedSources = mutableListOf<Uri>()
+        var saveFailures: Set<Uri> = emptySet()
         val unsavedDeleted = mutableListOf<Uri>()
         var systemConfirmation: IntentSender? = null
         var directDeleted: Set<Uri> = emptySet()
@@ -152,9 +251,18 @@ class CapturedScreenshotsViewModelTest {
         var retryAfterConfirmation = false
         var requestDeleteCalls = 0
         var retryDeleteCalls = 0
-        override suspend fun save(uri: Uri) = Result.success(uri)
-        override suspend fun delete(uri: Uri) = true
-        override suspend fun listScreenshots() = images.filterNot { it.uri in unsavedDeleted || it.uri in directDeleted }
+        override suspend fun save(uri: Uri): Result<Uri> {
+            savedSources += uri
+            if (uri in saveFailures) return Result.failure(IllegalStateException("private source failure: $uri"))
+            val stored = image("stored-${uri.lastPathSegment}", 100 + persistedImages.size, false)
+            persistedImages += stored
+            return Result.success(stored.uri)
+        }
+        override suspend fun delete(uri: Uri): Boolean {
+            persistedImages.removeAll { it.uri == uri }
+            return true
+        }
+        override suspend fun listScreenshots() = images.filterNot { it.uri in unsavedDeleted || it.uri in directDeleted } + persistedImages
         override suspend fun deleteUnsaved(uri: Uri): Boolean { unsavedDeleted += uri; return true }
         override suspend fun requestDeleteSaved(uris: List<Uri>): SavedScreenshotDeleteResult {
             requestDeleteCalls++
