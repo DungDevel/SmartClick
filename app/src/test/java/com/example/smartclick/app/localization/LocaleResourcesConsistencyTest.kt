@@ -1,6 +1,7 @@
 package com.example.smartclick.app.localization
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -8,6 +9,32 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class LocaleResourcesConsistencyTest {
+
+    @Test
+    fun `captured screenshot strings are translated instead of copied from English`() {
+        val resRoot = File("src/main/res")
+        val base = readResources(File(resRoot, "values"))
+        val galleryKeys = setOf(
+            "gallery_title", "gallery_empty", "gallery_unsaved", "gallery_selected", "gallery_delete",
+            "gallery_cancel", "gallery_confirm_delete", "gallery_saved", "gallery_back",
+            "gallery_thumbnail_description", "gallery_error_generic", "gallery_permission_denied",
+            "gallery_delete_accessibility", "gallery_selection_selected", "gallery_selection_unselected",
+            "gallery_deleted_count"
+        )
+        val localeFolders = mapOf(
+            "in" to "values-in", "it" to "values-it", "ja" to "values-ja", "ko" to "values-ko",
+            "nl" to "values-nl", "pl" to "values-pl", "pt-BR" to "values-pt-rBR", "ru" to "values-ru",
+            "th" to "values-th", "tr" to "values-tr", "zh-CN" to "values-zh-rCN",
+            "vi" to "values-vi", "de" to "values-de", "es" to "values-es", "fr" to "values-fr"
+        )
+        localeFolders.forEach { (locale, folder) ->
+            val translated = readResources(File(resRoot, folder))
+            galleryKeys.forEach { key ->
+                assertEquals("Missing gallery key $key in $locale", base[key]?.type, translated[key]?.type)
+                assertNotEquals("Gallery key $key is still English in $locale", base[key]?.values, translated[key]?.values)
+            }
+        }
+    }
 
     @Test
     fun `english resources match the default resource set`() = assertLocale("en")
