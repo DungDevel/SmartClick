@@ -361,7 +361,6 @@
     <string name="gallery_title">ภาพหน้าจอที่บันทึก</string>
     <string name="gallery_empty">ยังไม่มีภาพหน้าจอ</string>
     <string name="gallery_unsaved">ยังไม่บันทึก</string>
-    <string name="gallery_selected">เลือกแล้ว %1$d รายการ</string>
     <string name="gallery_delete">ลบ</string>
     <string name="gallery_cancel">ยกเลิก</string>
     <string name="gallery_confirm_delete">ลบภาพหน้าจอ %1$d รายการไหม</string>
@@ -374,6 +373,21 @@
     <string name="gallery_delete_accessibility">ลบภาพหน้าจอที่เลือก</string>
     <string name="gallery_selection_selected">เลือกแล้ว</string>
     <string name="gallery_selection_unselected">ยังไม่ได้เลือก</string>
+    <string name="gallery_download">ดาวน์โหลด</string>
+    <string name="gallery_close_image">ปิดรูปภาพ</string>
+    <string name="gallery_exit_selection">ออกจากโหมดเลือก</string>
+    <string name="gallery_close_gallery">ปิดแกลเลอรี</string>
+    <string name="gallery_download_partial">บันทึกแล้ว %1$d รูป ล้มเหลว %2$d รูป</string>
+    <string name="gallery_download_error">บันทึกรูปที่เลือกไม่สำเร็จ รูปที่ยังไม่ได้บันทึกยังคงอยู่</string>
+    <string name="gallery_download_permission_denied">ไม่ได้รับอนุญาตให้ใช้พื้นที่จัดเก็บ โปรดอนุญาตเพื่อดาวน์โหลดรูปแล้วลองอีกครั้ง</string>
+    <string name="gallery_downloading">กำลังบันทึก %1$d จาก %2$d รูป…</string>
+    <string name="gallery_download_accessibility">ดาวน์โหลดรูปที่เลือก</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="other">เลือกแล้ว %1$d รูป</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="other">บันทึกรูป %1$d รูปลงในโทรศัพท์แล้ว</item>
+    </plurals>
     <plurals name="gallery_deleted_count">
         <item quantity="other">ลบรูปภาพแล้ว %1$d รูป</item>
     </plurals>

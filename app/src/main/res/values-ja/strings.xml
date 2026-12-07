@@ -361,7 +361,6 @@
     <string name="gallery_title">撮影したスクリーンショット</string>
     <string name="gallery_empty">スクリーンショットはありません</string>
     <string name="gallery_unsaved">未保存</string>
-    <string name="gallery_selected">%1$d件を選択中</string>
     <string name="gallery_delete">削除</string>
     <string name="gallery_cancel">キャンセル</string>
     <string name="gallery_confirm_delete">%1$d件のスクリーンショットを削除しますか？</string>
@@ -374,6 +373,21 @@
     <string name="gallery_delete_accessibility">選択したスクリーンショットを削除</string>
     <string name="gallery_selection_selected">選択済み</string>
     <string name="gallery_selection_unselected">未選択</string>
+    <string name="gallery_download">ダウンロード</string>
+    <string name="gallery_close_image">画像を閉じる</string>
+    <string name="gallery_exit_selection">選択モードを終了</string>
+    <string name="gallery_close_gallery">ギャラリーを閉じる</string>
+    <string name="gallery_download_partial">%1$d 枚保存、%2$d 枚失敗</string>
+    <string name="gallery_download_error">選択した写真を保存できませんでした。未保存のコピーは保持されています。</string>
+    <string name="gallery_download_permission_denied">ストレージ権限が拒否されました。写真をダウンロードするには権限を許可して、もう一度お試しください。</string>
+    <string name="gallery_downloading">%2$d 枚中 %1$d 枚を保存中…</string>
+    <string name="gallery_download_accessibility">選択した写真をダウンロード</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="other">%1$d 枚選択中</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="other">%1$d 枚の写真を端末に保存しました</item>
+    </plurals>
     <plurals name="gallery_deleted_count">
         <item quantity="other">写真を%1$d枚削除しました</item>
     </plurals>

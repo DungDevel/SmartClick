@@ -361,7 +361,6 @@
     <string name="gallery_title">Gemaakte screenshots</string>
     <string name="gallery_empty">Nog geen screenshots</string>
     <string name="gallery_unsaved">Niet opgeslagen</string>
-    <string name="gallery_selected">%1$d geselecteerd</string>
     <string name="gallery_delete">Verwijderen</string>
     <string name="gallery_cancel">Annuleren</string>
     <string name="gallery_confirm_delete">%1$d screenshots verwijderen?</string>
@@ -374,6 +373,23 @@
     <string name="gallery_delete_accessibility">Geselecteerde screenshots verwijderen</string>
     <string name="gallery_selection_selected">Geselecteerd</string>
     <string name="gallery_selection_unselected">Niet geselecteerd</string>
+    <string name="gallery_download">Downloaden</string>
+    <string name="gallery_close_image">Afbeelding sluiten</string>
+    <string name="gallery_exit_selection">Selectiemodus sluiten</string>
+    <string name="gallery_close_gallery">Galerij sluiten</string>
+    <string name="gallery_download_partial">%1$d opgeslagen, %2$d mislukt</string>
+    <string name="gallery_download_error">De geselecteerde foto&apos;s konden niet worden opgeslagen. Niet-opgeslagen kopieën zijn bewaard.</string>
+    <string name="gallery_download_permission_denied">Opslagtoestemming is geweigerd. Geef toestemming om foto&apos;s te downloaden en probeer het opnieuw.</string>
+    <string name="gallery_downloading">%1$d van %2$d foto&apos;s opslaan…</string>
+    <string name="gallery_download_accessibility">Geselecteerde foto&apos;s downloaden</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="one">%1$d foto opgeslagen op je telefoon</item>
+        <item quantity="other">%1$d foto&apos;s opgeslagen op je telefoon</item>
+    </plurals>
     <plurals name="gallery_deleted_count">
         <item quantity="one">%1$d foto verwijderd</item>
         <item quantity="other">%1$d foto’s verwijderd</item>

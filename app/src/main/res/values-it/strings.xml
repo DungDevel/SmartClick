@@ -362,7 +362,6 @@
     <string name="gallery_title">Screenshot acquisiti</string>
     <string name="gallery_empty">Nessuno screenshot</string>
     <string name="gallery_unsaved">Non salvato</string>
-    <string name="gallery_selected">%1$d selezionati</string>
     <string name="gallery_delete">Elimina</string>
     <string name="gallery_cancel">Annulla</string>
     <string name="gallery_confirm_delete">Eliminare %1$d screenshot?</string>
@@ -375,6 +374,25 @@
     <string name="gallery_delete_accessibility">Elimina gli screenshot selezionati</string>
     <string name="gallery_selection_selected">Selezionato</string>
     <string name="gallery_selection_unselected">Non selezionato</string>
+    <string name="gallery_download">Scarica</string>
+    <string name="gallery_close_image">Chiudi immagine</string>
+    <string name="gallery_exit_selection">Esci dalla modalità di selezione</string>
+    <string name="gallery_close_gallery">Chiudi galleria</string>
+    <string name="gallery_download_partial">%1$d salvate, %2$d non riuscite</string>
+    <string name="gallery_download_error">Impossibile salvare le foto selezionate. Le copie non salvate sono state mantenute.</string>
+    <string name="gallery_download_permission_denied">Il permesso di archiviazione è stato negato. Concedilo per scaricare le foto e riprova.</string>
+    <string name="gallery_downloading">Salvataggio di %1$d foto su %2$d…</string>
+    <string name="gallery_download_accessibility">Scarica le foto selezionate</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%1$d selezionata</item>
+        <item quantity="many">%1$d selezionate</item>
+        <item quantity="other">%1$d selezionate</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="one">%1$d foto salvata sul telefono</item>
+        <item quantity="many">%1$d foto salvate sul telefono</item>
+        <item quantity="other">%1$d foto salvate sul telefono</item>
+    </plurals>
     <plurals name="gallery_deleted_count">
         <item quantity="one">Eliminata %1$d foto</item>
         <item quantity="many">Eliminate %1$d foto</item>
