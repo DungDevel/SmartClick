@@ -115,7 +115,11 @@ class MediaStorePhoneImageStore @Inject constructor(
             try {
                 if (context.contentResolver.delete(uri, null, null) > 0) deleted += uri
             } catch (error: RecoverableSecurityException) {
-                return SavedScreenshotDeleteResult(deleted, error.userAction.actionIntent.intentSender)
+                return SavedScreenshotDeleteResult(
+                    deleted = deleted,
+                    confirmation = error.userAction.actionIntent.intentSender,
+                    requiresRetryAfterConfirmation = true
+                )
             }
         }
         return SavedScreenshotDeleteResult(deleted)

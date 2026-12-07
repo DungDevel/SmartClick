@@ -1,13 +1,9 @@
 package com.example.smartclick.app.data.repository
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
@@ -82,44 +78,27 @@ class ScreenshotRepository @Inject constructor(
                     if (brightness < 16) dark++
                 }
                 captureLooksBlack = sampled > 0 && dark.toFloat() / sampled >= 0.9f
+                val dir = File(context.cacheDir, "screenshots").apply { mkdirs() }
+                val file = File(dir, "SmartClick_${System.currentTimeMillis()}.${if (jpeg) "jpg" else "png"}")
+                val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
+                file.outputStream().use { bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, it) }
+                bitmap.recycle()
+                val temporaryUri = Uri.fromFile(file)
                 if (screenshotStorageDestination(prefs.screenshotAfterCapture) == ScreenshotStorageDestination.UNSAVED_CACHE) {
-                    val dir = File(context.cacheDir, "screenshots").apply { mkdirs() }
-                    val file = File(dir, "SmartClick_${System.currentTimeMillis()}.${if (jpeg) "jpg" else "png"}")
-                    val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
-                    file.outputStream().use { bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, it) }
-                    bitmap.recycle()
-                    val uri = Uri.fromFile(file)
-                    ownedUris.add(uri)
+                    ownedUris.add(temporaryUri)
                     UnsavedScreenshotRetention.prune(dir, System.currentTimeMillis())
-                    return Result.success(uri)
+                    return Result.success(temporaryUri)
                 }
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat))
-                    put(MediaStore.Images.Media.MIME_TYPE, if (jpeg) "image/jpeg" else "image/png")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SmartClick")
-                        put(MediaStore.Images.Media.IS_PENDING, 1)
-                    } else {
-                        val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "SmartClick").apply { mkdirs() }
-                        put(MediaStore.Images.Media.DATA, File(directory, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat)).absolutePath)
-                    }
+                val savedUri = phoneImageStore.save(temporaryUri).getOrElse { error ->
+                    file.delete()
+                    return Result.failure(error)
                 }
-                val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: return Result.failure(IllegalStateException("Unable to create media entry"))
-                try {
-                    context.contentResolver.openOutputStream(uri)?.use { output ->
-                        val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
-                        bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, output)
-                    } ?: throw IllegalStateException("Unable to write image")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
-                    }
-                    ownedUris.add(uri)
-                    Result.success(uri)
-                } catch (e: Exception) {
-                    context.contentResolver.delete(uri, null, null)
-                    Result.failure(e)
-                } finally { bitmap.recycle() }
+                if (!file.delete()) {
+                    phoneImageStore.delete(savedUri)
+                    return Result.failure(IllegalStateException("Unable to remove temporary screenshot"))
+                }
+                ownedUris.add(savedUri)
+                Result.success(savedUri)
             } catch (e: Exception) { Result.failure(e) }
         }
     }

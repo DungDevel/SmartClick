@@ -4,7 +4,11 @@ import android.net.Uri
 import android.content.IntentSender
 
 data class StoredScreenshot(val uri: Uri, val modifiedAt: Long, val unsaved: Boolean)
-data class SavedScreenshotDeleteResult(val deleted: Set<Uri> = emptySet(), val confirmation: IntentSender? = null)
+data class SavedScreenshotDeleteResult(
+    val deleted: Set<Uri> = emptySet(),
+    val confirmation: IntentSender? = null,
+    val requiresRetryAfterConfirmation: Boolean = false
+)
 
 /** Writes screenshots to the user's image library and removes images owned by the app. */
 interface PhoneImageStore {
