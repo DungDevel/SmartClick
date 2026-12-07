@@ -9,16 +9,23 @@ import com.example.smartclick.app.domain.repository.StoredScreenshot
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-enum class GalleryError { DELETE_FAILED, PERMISSION_DENIED }
+enum class GalleryError { DELETE_FAILED, PERMISSION_DENIED, DOWNLOAD_PERMISSION_DENIED }
+
+data class ScreenshotDownloadProgress(val completed: Int, val total: Int)
 
 data class CapturedScreenshotsState(
     val images: List<StoredScreenshot> = emptyList(),
     val selected: Set<Uri> = emptySet(),
+    val selectionMode: Boolean = false,
+    val viewerUri: Uri? = null,
+    val downloadProgress: ScreenshotDownloadProgress? = null,
     val confirmDelete: Boolean = false,
     val error: GalleryError? = null,
     val deleteConfirmationPending: Boolean = false
@@ -27,6 +34,7 @@ data class CapturedScreenshotsState(
 sealed interface GalleryEffect {
     data class ConfirmSystemDelete(val intentSender: IntentSender) : GalleryEffect
     data class ShowDeleteSuccess(val deletedCount: Int) : GalleryEffect
+    data class DownloadComplete(val savedCount: Int, val failedCount: Int) : GalleryEffect
 }
 
 @HiltViewModel
@@ -45,9 +53,11 @@ class CapturedScreenshotsViewModel @Inject constructor(private val store: PhoneI
     fun refresh() = viewModelScope.launch {
         runCatching { store.listScreenshots() }
             .onSuccess { images ->
+                val visibleSelection = _state.value.selected.intersect(images.map { it.uri }.toSet())
                 _state.value = _state.value.copy(
                     images = images.sortedByDescending { it.modifiedAt },
-                    selected = _state.value.selected.intersect(images.map { it.uri }.toSet())
+                    selected = visibleSelection,
+                    selectionMode = _state.value.selectionMode && visibleSelection.isNotEmpty()
                 )
             }
             .onFailure {
@@ -58,18 +68,85 @@ class CapturedScreenshotsViewModel @Inject constructor(private val store: PhoneI
     fun toggle(uri: Uri) {
         val selected = _state.value.selected.toMutableSet()
         if (!selected.add(uri)) selected.remove(uri)
-        _state.value = _state.value.copy(selected = selected)
+        _state.value = _state.value.copy(selected = selected, selectionMode = selected.isNotEmpty())
+    }
+
+    fun longPressThumbnail(uri: Uri) {
+        _state.value = _state.value.copy(
+            selectionMode = true,
+            selected = _state.value.selected + uri,
+            viewerUri = null
+        )
+    }
+
+    fun tapThumbnail(uri: Uri) {
+        if (_state.value.selectionMode) toggle(uri)
+        else _state.value = _state.value.copy(viewerUri = uri)
+    }
+
+    fun exitSelectionMode() {
+        _state.value = _state.value.copy(selectionMode = false, selected = emptySet())
+    }
+
+    fun closeViewer() { _state.value = _state.value.copy(viewerUri = null) }
+
+    /** Returns true when Back was consumed by the viewer or selection mode. */
+    fun handleBack(): Boolean = when {
+        _state.value.viewerUri != null -> { closeViewer(); true }
+        _state.value.selectionMode -> { exitSelectionMode(); true }
+        else -> false
+    }
+
+    fun canDownloadSelection(): Boolean = _state.value.downloadProgress == null &&
+        _state.value.images.any { it.uri in _state.value.selected && it.unsaved }
+
+    fun downloadSelected() = viewModelScope.launch {
+        if (!canDownloadSelection()) return@launch
+        val unsaved = _state.value.images.filter { it.uri in _state.value.selected && it.unsaved }
+        if (unsaved.isEmpty()) return@launch
+        _state.value = _state.value.copy(downloadProgress = ScreenshotDownloadProgress(0, unsaved.size), error = null)
+        var savedCount = 0
+        var failedCount = 0
+        for ((index, image) in unsaved.withIndex()) {
+            val savedUri = withContext(Dispatchers.IO) {
+                runCatching { store.save(image.uri).getOrThrow() }.getOrNull()
+            }
+            if (savedUri != null) {
+                val removed = withContext(Dispatchers.IO) {
+                    runCatching { store.deleteUnsaved(image.uri) }.getOrDefault(false)
+                }
+                if (removed) savedCount++
+                else {
+                    withContext(Dispatchers.IO) { runCatching { store.delete(savedUri) } }
+                    failedCount++
+                }
+            } else failedCount++
+            _state.value = _state.value.copy(downloadProgress = ScreenshotDownloadProgress(index + 1, unsaved.size))
+        }
+        _state.value = _state.value.copy(
+            downloadProgress = null,
+            selectionMode = false,
+            selected = emptySet()
+        )
+        refresh()
+        effectsChannel.send(GalleryEffect.DownloadComplete(savedCount, failedCount))
     }
 
     fun confirmDialog(show: Boolean) { _state.value = _state.value.copy(confirmDelete = show) }
     fun dismissError() { _state.value = _state.value.copy(error = null) }
     fun reportPermissionDenied() { _state.value = _state.value.copy(error = GalleryError.PERMISSION_DENIED) }
+    fun reportDownloadPermissionDenied() {
+        _state.value = _state.value.copy(error = GalleryError.DOWNLOAD_PERMISSION_DENIED)
+    }
 
     /** Removes an item whose stale content URI can no longer be opened. */
     fun dropUnavailable(uri: Uri) {
+        val selected = _state.value.selected - uri
         _state.value = _state.value.copy(
             images = _state.value.images.filterNot { it.uri == uri },
-            selected = _state.value.selected - uri
+            selected = selected,
+            selectionMode = _state.value.selectionMode && selected.isNotEmpty(),
+            viewerUri = if (_state.value.viewerUri == uri) null else _state.value.viewerUri
         )
     }
 
@@ -149,6 +226,7 @@ class CapturedScreenshotsViewModel @Inject constructor(private val store: PhoneI
     ) {
         _state.value = _state.value.copy(
             selected = failedUris.toSet(),
+            selectionMode = failedUris.isNotEmpty(),
             error = if (failedUris.isEmpty()) null else GalleryError.DELETE_FAILED
         )
         if (successCount > 0) effectsChannel.send(GalleryEffect.ShowDeleteSuccess(successCount))
