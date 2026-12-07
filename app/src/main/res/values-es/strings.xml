@@ -314,8 +314,8 @@
     <string name="auth_google_account_unavailable">No hay ninguna cuenta de Google disponible en este dispositivo. Añade una cuenta en los ajustes del dispositivo e inténtalo de nuevo.</string>
     <string name="screenshot_unsupported">Este televisor no admite capturas</string><string name="screenshot_saved">Captura guardada en la galería</string><string name="screenshot_deleted">Captura eliminada</string><string name="screenshot_error">No se pudo capturar la pantalla</string><string name="screenshot_setup_required">Se requiere configurar las capturas</string><string name="screenshot_setup_title">Configurar capturas</string><string name="screenshot_setup_description">Las instrucciones estarán disponibles cuando este televisor admita capturas.</string><string name="screenshot_settings_title">Ajustes de captura</string><string name="screenshot_format">Formato de imagen</string><string name="screenshot_quality">Calidad JPEG</string><string name="screenshot_auto_save">Guardar automáticamente en la galería</string><string name="screenshot_feedback">Sonido y vibración</string><string name="screenshot_support">Compatibilidad del televisor</string>
     <string name="screenshot_preview">Vista previa de captura</string><string name="screenshot_black_warning">La imagen parece casi negra; es posible que se oculte contenido protegido.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">Después de cada captura</string>
+    <string name="screenshot_ask">Preguntarme</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Guardado en el teléfono</string>
@@ -330,9 +330,9 @@
     <string name="screenshot_quality_low">Baja</string>
     <string name="screenshot_quality_medium">Media</string>
     <string name="screenshot_quality_high">Alta</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">No hay ningún televisor conectado</string>
     <string name="apps_no_tv_description">Conecta un televisor para ver y abrir sus aplicaciones.</string>
     <string name="apps_connect_tv">Conectar tu televisor</string>
@@ -380,4 +380,13 @@
         <item quantity="many">Se eliminaron %1$d imágenes</item>
         <item quantity="other">Se eliminaron %1$d fotos</item>
     </plurals>
+    <string name="screenshot_settings_description">Elige cómo guardar las capturas y cómo responde la aplicación.</string>
+    <string name="screenshot_section_image">Imagen</string>
+    <string name="screenshot_section_feedback">Respuesta</string>
+    <string name="screenshot_settings_done">Listo</string>
+    <string name="screenshot_feedback_description">Reproducir el sonido del obturador y vibrar al capturar.</string>
+    <string name="screenshot_support_supported">Compatible</string>
+    <string name="screenshot_support_needs_setup">Requiere configuración</string>
+    <string name="screenshot_support_unsupported">No compatible</string>
+    <string name="screenshot_support_unknown">Desconocido</string>
 </resources>

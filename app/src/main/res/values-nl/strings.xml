@@ -331,8 +331,8 @@
     <string name="auth_google_account_unavailable">Er is geen Google-account beschikbaar op dit apparaat. Voeg een Google-account toe via de apparaatinstellingen en probeer het opnieuw.</string>
     <string name="screenshot_unsupported">Deze tv ondersteunt geen schermafbeeldingen</string><string name="screenshot_saved">Schermafbeelding opgeslagen in galerij</string><string name="screenshot_deleted">Schermafbeelding verwijderd</string><string name="screenshot_error">Schermafbeelding maken mislukt</string><string name="screenshot_setup_required">Instellen van schermafbeeldingen vereist</string><string name="screenshot_setup_title">Schermafbeelding instellen</string><string name="screenshot_setup_description">Instructies zijn beschikbaar zodra deze tv opname ondersteunt.</string><string name="screenshot_settings_title">Schermafbeeldinginstellingen</string><string name="screenshot_format">Afbeeldingsindeling</string><string name="screenshot_quality">JPEG-kwaliteit</string><string name="screenshot_auto_save">Automatisch opslaan in galerij</string><string name="screenshot_feedback">Geluid en trilling</string><string name="screenshot_support">Ondersteuning door tv</string>
     <string name="screenshot_preview">Voorbeeld van schermafbeelding</string><string name="screenshot_black_warning">De afbeelding lijkt bijna zwart; beveiligde inhoud is mogelijk verborgen.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">Na elke opname</string>
+    <string name="screenshot_ask">Elke keer vragen</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Op de telefoon opgeslagen</string>
@@ -347,9 +347,9 @@
     <string name="screenshot_quality_low">Laag</string>
     <string name="screenshot_quality_medium">Gemiddeld</string>
     <string name="screenshot_quality_high">Hoog</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">Geen tv verbonden</string>
     <string name="apps_no_tv_description">Verbind een tv om de apps te bekijken en te openen.</string>
     <string name="apps_connect_tv">Verbind je tv</string>
@@ -394,4 +394,13 @@
         <item quantity="one">%1$d foto verwijderd</item>
         <item quantity="other">%1$d foto’s verwijderd</item>
     </plurals>
+    <string name="screenshot_settings_description">Kies hoe screenshots worden opgeslagen en hoe de app reageert.</string>
+    <string name="screenshot_section_image">Afbeelding</string>
+    <string name="screenshot_section_feedback">Terugkoppeling</string>
+    <string name="screenshot_settings_done">Klaar</string>
+    <string name="screenshot_feedback_description">Speel een sluitergeluid af en laat het apparaat trillen bij een opname.</string>
+    <string name="screenshot_support_supported">Ondersteund</string>
+    <string name="screenshot_support_needs_setup">Instellen vereist</string>
+    <string name="screenshot_support_unsupported">Niet ondersteund</string>
+    <string name="screenshot_support_unknown">Onbekend</string>
 </resources>

@@ -1,9 +1,7 @@
 package com.example.smartclick.app.features.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -50,27 +48,25 @@ fun HapticFeedbackScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.surf, RoundedCornerShape(16.dp))
-                    .border(1.dp, colors.bord, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.vibrate_on_tap), color = colors.tx1, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(R.string.provide_physical_feedback), color = colors.tx2, fontSize = 13.sp)
-                }
-                Switch(
-                    checked = isHapticEnabled,
-                    onCheckedChange = { viewModel.setHapticEnabled(it) },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = androidx.compose.ui.graphics.Color.White,
-                        checkedTrackColor = colors.acc
+            SettingsPreferenceCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.vibrate_on_tap), color = colors.tx1, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(stringResource(R.string.provide_physical_feedback), color = colors.tx2, fontSize = 13.sp)
+                    }
+                    Switch(
+                        checked = isHapticEnabled,
+                        onCheckedChange = { viewModel.setHapticEnabled(it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+                            checkedTrackColor = colors.acc
+                        )
                     )
-                )
+                }
             }
         }
     }

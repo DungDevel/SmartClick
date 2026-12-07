@@ -333,8 +333,8 @@
     <string name="auth_google_account_unavailable">На этом устройстве нет доступного аккаунта Google. Добавьте аккаунт в настройках устройства и повторите попытку.</string>
     <string name="screenshot_unsupported">Этот телевизор не поддерживает снимки экрана</string><string name="screenshot_saved">Снимок сохранён в галерее</string><string name="screenshot_deleted">Снимок удалён</string><string name="screenshot_error">Не удалось сделать снимок экрана</string><string name="screenshot_setup_required">Требуется настройка снимков экрана</string><string name="screenshot_setup_title">Настройка снимков экрана</string><string name="screenshot_setup_description">Инструкция появится, когда телевизор будет поддерживать захват.</string><string name="screenshot_settings_title">Настройки снимков экрана</string><string name="screenshot_format">Формат изображения</string><string name="screenshot_quality">Качество JPEG</string><string name="screenshot_auto_save">Автоматически сохранять в галерею</string><string name="screenshot_feedback">Звук и вибрация</string><string name="screenshot_support">Поддержка захвата на ТВ</string>
     <string name="screenshot_preview">Предпросмотр снимка экрана</string><string name="screenshot_black_warning">Изображение почти чёрное; защищённый контент может быть скрыт.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">После каждого снимка</string>
+    <string name="screenshot_ask">Спрашивать каждый раз</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Сохранено на телефон</string>
@@ -349,9 +349,9 @@
     <string name="screenshot_quality_low">Низкое</string>
     <string name="screenshot_quality_medium">Среднее</string>
     <string name="screenshot_quality_high">Высокое</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">Телевизор не подключен</string>
     <string name="apps_no_tv_description">Подключите телевизор, чтобы просматривать и открывать его приложения.</string>
     <string name="apps_connect_tv">Подключить телевизор</string>
@@ -402,4 +402,13 @@
         <item quantity="many">Удалено %1$d фотографий</item>
         <item quantity="other">Удалено %1$d фото</item>
     </plurals>
+    <string name="screenshot_settings_description">Выберите, как сохранять снимки и как приложение будет реагировать.</string>
+    <string name="screenshot_section_image">Изображение</string>
+    <string name="screenshot_section_feedback">Отклик</string>
+    <string name="screenshot_settings_done">Готово</string>
+    <string name="screenshot_feedback_description">Воспроизводить звук затвора и вибрацию при создании снимка.</string>
+    <string name="screenshot_support_supported">Поддерживается</string>
+    <string name="screenshot_support_needs_setup">Требуется настройка</string>
+    <string name="screenshot_support_unsupported">Не поддерживается</string>
+    <string name="screenshot_support_unknown">Неизвестно</string>
 </resources>

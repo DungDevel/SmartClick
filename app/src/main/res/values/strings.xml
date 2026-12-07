@@ -105,7 +105,7 @@
     <string name="screenshot_feedback">Sound and vibration feedback</string>
     <string name="screenshot_support">TV capture support</string>
     <string name="screenshot_preview">Screenshot preview</string>
-    <string name="screenshot_after_capture">After capture</string>
+    <string name="screenshot_after_capture">After each capture</string>
     <string name="screenshot_ask">Ask me</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
@@ -382,9 +382,9 @@ Effortlessly
     <string name="screenshot_quality_low">Low</string>
     <string name="screenshot_quality_medium">Medium</string>
     <string name="screenshot_quality_high">High</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">No TV connected</string>
     <string name="apps_no_tv_description">Connect a TV to see and open its apps.</string>
     <string name="apps_connect_tv">Connect your TV</string>
@@ -429,4 +429,13 @@ Effortlessly
         <item quantity="one">Deleted %1$d photo</item>
         <item quantity="other">Deleted %1$d photos</item>
     </plurals>
+    <string name="screenshot_settings_description">Choose how screenshots are saved and how the app responds.</string>
+    <string name="screenshot_section_image">Image</string>
+    <string name="screenshot_section_feedback">Feedback</string>
+    <string name="screenshot_settings_done">Done</string>
+    <string name="screenshot_feedback_description">Play a shutter sound and vibrate when capturing.</string>
+    <string name="screenshot_support_supported">Supported</string>
+    <string name="screenshot_support_needs_setup">Setup required</string>
+    <string name="screenshot_support_unsupported">Not supported</string>
+    <string name="screenshot_support_unknown">Unknown</string>
 </resources>

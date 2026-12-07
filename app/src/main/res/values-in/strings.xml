@@ -331,8 +331,8 @@ Dengan Mudah</string>
     <string name="auth_google_account_unavailable">Tidak ada akun Google di perangkat ini. Tambahkan akun Google melalui setelan perangkat, lalu coba lagi.</string>
     <string name="screenshot_unsupported">TV ini tidak mendukung tangkapan layar</string><string name="screenshot_saved">Tangkapan layar disimpan ke galeri</string><string name="screenshot_deleted">Tangkapan layar dihapus</string><string name="screenshot_error">Tidak dapat mengambil tangkapan layar</string><string name="screenshot_setup_required">Penyiapan tangkapan layar diperlukan</string><string name="screenshot_setup_title">Penyiapan tangkapan layar</string><string name="screenshot_setup_description">Petunjuk tersedia saat TV ini mendukung tangkapan layar.</string><string name="screenshot_settings_title">Setelan tangkapan layar</string><string name="screenshot_format">Format gambar</string><string name="screenshot_quality">Kualitas JPEG</string><string name="screenshot_auto_save">Simpan otomatis ke galeri</string><string name="screenshot_feedback">Suara dan getaran</string><string name="screenshot_support">Dukungan tangkapan layar TV</string>
     <string name="screenshot_preview">Pratinjau tangkapan layar</string><string name="screenshot_black_warning">Gambar tampak hampir hitam; konten yang dilindungi mungkin disembunyikan.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">Setelah setiap tangkapan</string>
+    <string name="screenshot_ask">Tanyakan kepada saya</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Disimpan ke ponsel</string>
@@ -347,9 +347,9 @@ Dengan Mudah</string>
     <string name="screenshot_quality_low">Rendah</string>
     <string name="screenshot_quality_medium">Sedang</string>
     <string name="screenshot_quality_high">Tinggi</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">Tidak ada TV yang terhubung</string>
     <string name="apps_no_tv_description">Sambungkan TV untuk melihat dan membuka aplikasinya.</string>
     <string name="apps_connect_tv">Sambungkan TV Anda</string>
@@ -391,4 +391,13 @@ Dengan Mudah</string>
     <plurals name="gallery_deleted_count">
         <item quantity="other">%1$d foto dihapus</item>
     </plurals>
+    <string name="screenshot_settings_description">Pilih cara menyimpan tangkapan layar dan cara aplikasi merespons.</string>
+    <string name="screenshot_section_image">Gambar</string>
+    <string name="screenshot_section_feedback">Respons</string>
+    <string name="screenshot_settings_done">Selesai</string>
+    <string name="screenshot_feedback_description">Putar suara rana dan berikan getaran saat mengambil tangkapan.</string>
+    <string name="screenshot_support_supported">Didukung</string>
+    <string name="screenshot_support_needs_setup">Perlu penyiapan</string>
+    <string name="screenshot_support_unsupported">Tidak didukung</string>
+    <string name="screenshot_support_unknown">Tidak diketahui</string>
 </resources>

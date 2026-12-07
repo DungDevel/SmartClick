@@ -331,8 +331,8 @@
     <string name="auth_google_account_unavailable">此设备上没有可用的 Google 账号。请在设备设置中添加 Google 账号，然后重试。</string>
     <string name="screenshot_unsupported">此电视不支持屏幕截图</string><string name="screenshot_saved">截图已保存到图库</string><string name="screenshot_deleted">截图已删除</string><string name="screenshot_error">无法截取屏幕</string><string name="screenshot_setup_required">需要设置屏幕截图</string><string name="screenshot_setup_title">截图设置</string><string name="screenshot_setup_description">此电视支持截图后将提供操作说明。</string><string name="screenshot_settings_title">截图设置</string><string name="screenshot_format">图像格式</string><string name="screenshot_quality">JPEG 质量</string><string name="screenshot_auto_save">自动保存到图库</string><string name="screenshot_feedback">声音和振动反馈</string><string name="screenshot_support">电视截图支持情况</string>
     <string name="screenshot_preview">截图预览</string><string name="screenshot_black_warning">图像几乎全黑，受保护的内容可能已隐藏。</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">每次截屏后</string>
+    <string name="screenshot_ask">每次询问</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">已保存到手机</string>
@@ -347,9 +347,9 @@
     <string name="screenshot_quality_low">低</string>
     <string name="screenshot_quality_medium">中</string>
     <string name="screenshot_quality_high">高</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s：%2$s</string>
+
+
+
     <string name="apps_no_tv_title">未连接电视</string>
     <string name="apps_no_tv_description">连接电视以查看并打开电视上的应用。</string>
     <string name="apps_connect_tv">连接您的电视</string>
@@ -391,4 +391,13 @@
     <plurals name="gallery_deleted_count">
         <item quantity="other">已删除 %1$d 张照片</item>
     </plurals>
+    <string name="screenshot_settings_description">选择截图的保存方式和应用的响应方式。</string>
+    <string name="screenshot_section_image">图片</string>
+    <string name="screenshot_section_feedback">反馈</string>
+    <string name="screenshot_settings_done">完成</string>
+    <string name="screenshot_feedback_description">截屏时播放快门声并振动。</string>
+    <string name="screenshot_support_supported">支持</string>
+    <string name="screenshot_support_needs_setup">需要设置</string>
+    <string name="screenshot_support_unsupported">不支持</string>
+    <string name="screenshot_support_unknown">未知</string>
 </resources>

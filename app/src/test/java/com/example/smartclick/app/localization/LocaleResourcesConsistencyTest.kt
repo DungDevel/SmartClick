@@ -40,6 +40,37 @@ class LocaleResourcesConsistencyTest {
     }
 
     @Test
+    fun `screenshot settings labels are translated in target locales`() {
+        val resRoot = File("src/main/res")
+        val base = readResources(File(resRoot, "values"))
+        val screenshotSettingsKeys = setOf(
+            "screenshot_settings_description",
+            "screenshot_section_image",
+            "screenshot_section_feedback",
+            "screenshot_settings_done",
+            "screenshot_feedback_description",
+            "screenshot_support_supported",
+            "screenshot_support_needs_setup",
+            "screenshot_support_unsupported",
+            "screenshot_support_unknown",
+            "screenshot_after_capture",
+            "screenshot_ask"
+        )
+        val localeFolders = mapOf(
+            "in" to "values-in", "it" to "values-it", "ja" to "values-ja", "ko" to "values-ko",
+            "nl" to "values-nl", "pl" to "values-pl", "pt-BR" to "values-pt-rBR", "ru" to "values-ru",
+            "th" to "values-th", "tr" to "values-tr", "zh-CN" to "values-zh-rCN"
+        )
+        localeFolders.forEach { (locale, folder) ->
+            val translated = readResources(File(resRoot, folder))
+            screenshotSettingsKeys.forEach { key ->
+                assertEquals("Missing screenshot setting key $key in $locale", base[key]?.type, translated[key]?.type)
+                assertNotEquals("Screenshot setting key $key is still English in $locale", base[key]?.values, translated[key]?.values)
+            }
+        }
+    }
+
+    @Test
     fun `english resources match the default resource set`() = assertLocale("en")
 
     @Test
