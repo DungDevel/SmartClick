@@ -341,9 +341,25 @@
 
     <string name="screenshot_save_failed">Não foi possível salvar a captura: %1$s</string>
     <string name="screenshot_save_permission_denied">A permissão de armazenamento foi negada. Conceda a permissão e tente novamente.</string>
-    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
+    <string name="gallery_title">Capturas de tela feitas</string>
+    <string name="gallery_empty">Nenhuma captura de tela</string>
+    <string name="gallery_unsaved">Não salva</string>
+    <string name="gallery_selected">%1$d selecionadas</string>
+    <string name="gallery_delete">Excluir</string>
+    <string name="gallery_cancel">Cancelar</string>
+    <string name="gallery_confirm_delete">Excluir %1$d capturas de tela?</string>
+    <string name="gallery_saved">Salva</string>
+    <string name="gallery_back">Fechar</string>
+    <string name="gallery_thumbnail_description">Miniatura da captura de tela</string>
+    <string name="gallery_error_generic">Não foi possível excluir a foto. Tente novamente.</string>
+    <string name="gallery_permission_denied">A permissão de armazenamento foi negada. Não é possível excluir capturas de tela.</string>
+    <string name="gallery_ok">OK</string>
+    <string name="gallery_delete_accessibility">Excluir capturas de tela selecionadas</string>
+    <string name="gallery_selection_selected">Selecionada</string>
+    <string name="gallery_selection_unselected">Não selecionada</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">%1$d foto excluída</item>
+        <item quantity="many">%1$d imagens foram excluídas</item>
+        <item quantity="other">%1$d fotos excluídas</item>
+    </plurals>
 </resources>
-
-
-
-

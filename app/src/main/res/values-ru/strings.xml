@@ -360,9 +360,26 @@
 
     <string name="screenshot_save_failed">Не удалось сохранить снимок экрана: %1$s</string>
     <string name="screenshot_save_permission_denied">В разрешении на доступ к хранилищу отказано. Разрешите доступ и повторите попытку.</string>
-    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
+    <string name="gallery_title">Сделанные снимки экрана</string>
+    <string name="gallery_empty">Снимков экрана пока нет</string>
+    <string name="gallery_unsaved">Не сохранено</string>
+    <string name="gallery_selected">Выбрано: %1$d</string>
+    <string name="gallery_delete">Удалить</string>
+    <string name="gallery_cancel">Отмена</string>
+    <string name="gallery_confirm_delete">Удалить снимки экрана (%1$d)?</string>
+    <string name="gallery_saved">Сохранено</string>
+    <string name="gallery_back">Закрыть</string>
+    <string name="gallery_thumbnail_description">Миниатюра снимка экрана</string>
+    <string name="gallery_error_generic">Не удалось удалить фото. Повторите попытку.</string>
+    <string name="gallery_permission_denied">Нет разрешения на хранилище. Не удалось удалить снимки экрана.</string>
+    <string name="gallery_ok">ОК</string>
+    <string name="gallery_delete_accessibility">Удалить выбранные снимки экрана</string>
+    <string name="gallery_selection_selected">Выбрано</string>
+    <string name="gallery_selection_unselected">Не выбрано</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">Удалено %1$d фото</item>
+        <item quantity="few">Удалено %1$d фото</item>
+        <item quantity="many">Удалено %1$d фотографий</item>
+        <item quantity="other">Удалено %1$d фото</item>
+    </plurals>
 </resources>
-
-
-
-

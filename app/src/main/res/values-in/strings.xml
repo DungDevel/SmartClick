@@ -358,9 +358,23 @@ Dengan Mudah</string>
 
     <string name="screenshot_save_failed">Tidak dapat menyimpan tangkapan layar: %1$s</string>
     <string name="screenshot_save_permission_denied">Izin penyimpanan ditolak. Berikan izin lalu coba lagi.</string>
-    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
+    <string name="gallery_title">Tangkapan layar tersimpan</string>
+    <string name="gallery_empty">Belum ada tangkapan layar</string>
+    <string name="gallery_unsaved">Belum disimpan</string>
+    <string name="gallery_selected">%1$d dipilih</string>
+    <string name="gallery_delete">Hapus</string>
+    <string name="gallery_cancel">Batal</string>
+    <string name="gallery_confirm_delete">Hapus %1$d tangkapan layar?</string>
+    <string name="gallery_saved">Tersimpan</string>
+    <string name="gallery_back">Tutup</string>
+    <string name="gallery_thumbnail_description">Pratinjau tangkapan layar</string>
+    <string name="gallery_error_generic">Foto tidak dapat dihapus. Silakan coba lagi.</string>
+    <string name="gallery_permission_denied">Izin penyimpanan ditolak. Tangkapan layar tidak dapat dihapus.</string>
+    <string name="gallery_ok">OK</string>
+    <string name="gallery_delete_accessibility">Hapus tangkapan layar yang dipilih</string>
+    <string name="gallery_selection_selected">Dipilih</string>
+    <string name="gallery_selection_unselected">Tidak dipilih</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="other">%1$d foto dihapus</item>
+    </plurals>
 </resources>
-
-
-
-

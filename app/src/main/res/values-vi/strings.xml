@@ -376,7 +376,24 @@ một cách dễ dàng</string>
 
     <string name="screenshot_save_failed">Không thể lưu ảnh chụp: %1$s</string>
     <string name="screenshot_save_permission_denied">Quyền lưu trữ đã bị từ chối. Hãy cấp quyền rồi thử lại.</string>
-    <string name="gallery_title">Ảnh đã chụp</string><string name="gallery_empty">Chưa có ảnh nào</string><string name="gallery_unsaved">Chưa lưu</string><string name="gallery_selected">Đã chọn %1$d</string><string name="gallery_delete">Xoá</string><string name="gallery_cancel">Huỷ</string><string name="gallery_confirm_delete">Xoá %1$d ảnh?</string><string name="gallery_saved">Đã lưu</string><string name="gallery_back">Đóng</string><string name="gallery_thumbnail_description">Ảnh chụp màn hình</string><string name="gallery_error_generic">Không thể xoá một số ảnh.</string>    <string name="gallery_permission_denied">Quyền ghi bộ nhớ bị từ chối. Không thể xoá ảnh.</string>
+    <string name="gallery_title">Ảnh đã chụp</string>
+    <string name="gallery_empty">Chưa có ảnh nào</string>
+    <string name="gallery_unsaved">Chưa lưu</string>
+    <string name="gallery_selected">Đã chọn %1$d</string>
+    <string name="gallery_delete">Xoá</string>
+    <string name="gallery_cancel">Huỷ</string>
+    <string name="gallery_confirm_delete">Xoá %1$d ảnh?</string>
+    <string name="gallery_saved">Đã lưu</string>
+    <string name="gallery_back">Đóng</string>
+    <string name="gallery_thumbnail_description">Ảnh chụp màn hình</string>
+    <string name="gallery_error_generic">Không thể xoá ảnh. Vui lòng thử lại.</string>
+    <string name="gallery_permission_denied">Quyền ghi bộ nhớ bị từ chối. Không thể xoá ảnh.</string>
+    <string name="gallery_ok">OK</string>
+    <string name="gallery_delete_accessibility">Xoá ảnh đã chọn</string>
+    <string name="gallery_selection_selected">Đã chọn</string>
+    <string name="gallery_selection_unselected">Chưa chọn</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">Đã xoá %1$d ảnh</item>
+        <item quantity="other">Đã xoá %1$d ảnh</item>
+    </plurals>
 </resources>
-
-

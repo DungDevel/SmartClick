@@ -358,9 +358,23 @@
 
     <string name="screenshot_save_failed">บันทึกภาพหน้าจอไม่ได้: %1$s</string>
     <string name="screenshot_save_permission_denied">ไม่ได้รับอนุญาตให้เข้าถึงพื้นที่จัดเก็บ โปรดอนุญาตแล้วลองอีกครั้ง</string>
-    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
+    <string name="gallery_title">ภาพหน้าจอที่บันทึก</string>
+    <string name="gallery_empty">ยังไม่มีภาพหน้าจอ</string>
+    <string name="gallery_unsaved">ยังไม่บันทึก</string>
+    <string name="gallery_selected">เลือกแล้ว %1$d รายการ</string>
+    <string name="gallery_delete">ลบ</string>
+    <string name="gallery_cancel">ยกเลิก</string>
+    <string name="gallery_confirm_delete">ลบภาพหน้าจอ %1$d รายการไหม</string>
+    <string name="gallery_saved">บันทึกแล้ว</string>
+    <string name="gallery_back">ปิด</string>
+    <string name="gallery_thumbnail_description">ภาพตัวอย่างหน้าจอ</string>
+    <string name="gallery_error_generic">ลบรูปภาพไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="gallery_permission_denied">ไม่ได้รับอนุญาตให้ใช้พื้นที่จัดเก็บ จึงลบภาพหน้าจอไม่ได้</string>
+    <string name="gallery_ok">ตกลง</string>
+    <string name="gallery_delete_accessibility">ลบภาพหน้าจอที่เลือก</string>
+    <string name="gallery_selection_selected">เลือกแล้ว</string>
+    <string name="gallery_selection_unselected">ยังไม่ได้เลือก</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="other">ลบรูปภาพแล้ว %1$d รูป</item>
+    </plurals>
 </resources>
-
-
-
-

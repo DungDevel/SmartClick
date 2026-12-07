@@ -358,9 +358,23 @@
 
     <string name="screenshot_save_failed">스크린샷을 저장할 수 없습니다: %1$s</string>
     <string name="screenshot_save_permission_denied">저장소 권한이 거부되었습니다. 권한을 허용한 후 다시 시도하세요.</string>
-    <string name="gallery_title">Captured screenshots</string><string name="gallery_empty">No screenshots yet</string><string name="gallery_unsaved">Unsaved</string><string name="gallery_selected">%1$d selected</string><string name="gallery_delete">Delete</string><string name="gallery_cancel">Cancel</string><string name="gallery_confirm_delete">Delete %1$d screenshots?</string><string name="gallery_saved">Saved</string><string name="gallery_back">Close</string><string name="gallery_thumbnail_description">Screenshot thumbnail</string><string name="gallery_error_generic">Some screenshots could not be deleted.</string>    <string name="gallery_permission_denied">Storage permission was denied. Screenshots could not be deleted.</string>
+    <string name="gallery_title">캡처한 스크린샷</string>
+    <string name="gallery_empty">스크린샷이 없습니다</string>
+    <string name="gallery_unsaved">저장 안 됨</string>
+    <string name="gallery_selected">%1$d개 선택됨</string>
+    <string name="gallery_delete">삭제</string>
+    <string name="gallery_cancel">취소</string>
+    <string name="gallery_confirm_delete">스크린샷 %1$d개를 삭제할까요?</string>
+    <string name="gallery_saved">저장됨</string>
+    <string name="gallery_back">닫기</string>
+    <string name="gallery_thumbnail_description">스크린샷 미리보기</string>
+    <string name="gallery_error_generic">사진을 삭제할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="gallery_permission_denied">저장소 권한이 거부되어 스크린샷을 삭제할 수 없습니다.</string>
+    <string name="gallery_ok">확인</string>
+    <string name="gallery_delete_accessibility">선택한 스크린샷 삭제</string>
+    <string name="gallery_selection_selected">선택됨</string>
+    <string name="gallery_selection_unselected">선택 안 됨</string>
+    <plurals name="gallery_deleted_count">
+        <item quantity="other">사진 %1$d장 삭제됨</item>
+    </plurals>
 </resources>
-
-
-
-
