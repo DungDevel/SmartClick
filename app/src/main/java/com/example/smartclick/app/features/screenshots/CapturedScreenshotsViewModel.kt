@@ -9,6 +9,7 @@ import com.example.smartclick.app.domain.repository.StoredScreenshot
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +40,7 @@ sealed interface GalleryEffect {
 
 @HiltViewModel
 class CapturedScreenshotsViewModel @Inject constructor(private val store: PhoneImageStore) : ViewModel() {
+    internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
     private val _state = MutableStateFlow(CapturedScreenshotsState())
     val state = _state.asStateFlow()
     private val effectsChannel = Channel<GalleryEffect>(Channel.BUFFERED)
@@ -108,16 +110,16 @@ class CapturedScreenshotsViewModel @Inject constructor(private val store: PhoneI
         var savedCount = 0
         var failedCount = 0
         for ((index, image) in unsaved.withIndex()) {
-            val savedUri = withContext(Dispatchers.IO) {
+            val savedUri = withContext(ioDispatcher) {
                 runCatching { store.save(image.uri).getOrThrow() }.getOrNull()
             }
             if (savedUri != null) {
-                val removed = withContext(Dispatchers.IO) {
+                val removed = withContext(ioDispatcher) {
                     runCatching { store.deleteUnsaved(image.uri) }.getOrDefault(false)
                 }
                 if (removed) savedCount++
                 else {
-                    withContext(Dispatchers.IO) { runCatching { store.delete(savedUri) } }
+                    withContext(ioDispatcher) { runCatching { store.delete(savedUri) } }
                     failedCount++
                 }
             } else failedCount++

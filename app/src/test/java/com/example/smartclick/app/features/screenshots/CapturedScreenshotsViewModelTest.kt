@@ -30,7 +30,7 @@ class CapturedScreenshotsViewModelTest {
     @Before fun setup() {
         Dispatchers.setMain(dispatcher)
         store = FakeStore()
-        viewModel = CapturedScreenshotsViewModel(store)
+        viewModel = CapturedScreenshotsViewModel(store).apply { ioDispatcher = dispatcher }
     }
     @After fun tearDown() = Dispatchers.resetMain()
 
@@ -233,7 +233,7 @@ class CapturedScreenshotsViewModelTest {
         io.mockk.every { uri.scheme } returns if (unsaved) "file" else "content"
         io.mockk.every { uri.toString() } returns value
         io.mockk.every { uri.hashCode() } returns value.hashCode()
-        io.mockk.every { uri.equals(any()) } answers { firstArg<Any>() === uri }
+        io.mockk.every { uri.equals(any()) } answers { firstArg<Any?>() === uri }
         return StoredScreenshot(uri, modified, unsaved)
     }
 
@@ -254,7 +254,7 @@ class CapturedScreenshotsViewModelTest {
         override suspend fun save(uri: Uri): Result<Uri> {
             savedSources += uri
             if (uri in saveFailures) return Result.failure(IllegalStateException("private source failure: $uri"))
-            val stored = image("stored-${uri.lastPathSegment}", 100 + persistedImages.size, false)
+            val stored = image("stored-${uri.lastPathSegment}", 100L + persistedImages.size, false)
             persistedImages += stored
             return Result.success(stored.uri)
         }
