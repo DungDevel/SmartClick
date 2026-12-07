@@ -1,13 +1,9 @@
 package com.example.smartclick.app.data.repository
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.DebugScreenCaptureOverride
 import com.example.smartclick.app.domain.connection.ScreenCaptureFailure
@@ -29,6 +25,11 @@ fun screenshotDisplayName(timestamp: Long, format: String): String {
     return "SmartClick_$stamp.${if (format == "JPEG") "jpg" else "png"}"
 }
 
+internal enum class ScreenshotStorageDestination { UNSAVED_CACHE, PHONE_LIBRARY }
+
+internal fun screenshotStorageDestination(mode: String): ScreenshotStorageDestination =
+    if (mode == "AUTO_SAVE_PHONE") ScreenshotStorageDestination.PHONE_LIBRARY else ScreenshotStorageDestination.UNSAVED_CACHE
+
 @Singleton
 class ScreenshotRepository @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -40,26 +41,16 @@ class ScreenshotRepository @Inject constructor(
     private val ownedUris = mutableSetOf<Uri>()
     private var failure: ScreenCaptureResult.Failure? = null
     private var captureLooksBlack = false
-    private var lastTemporaryFile: File? = null
 
     init {
-        cleanupTemporaryFiles()
-    }
-
-    private fun cleanupTemporaryFiles() {
-        val directory = File(context.cacheDir, "screenshots")
-        directory.listFiles()?.sortedByDescending { it.lastModified() }?.forEachIndexed { index, file ->
-            if (index >= 5 || directory.listFiles()?.sumOf { it.length() }?.let { it > 25L * 1024 * 1024 } == true) file.delete()
-        }
+        UnsavedScreenshotRetention.prune(File(context.cacheDir, "screenshots"), System.currentTimeMillis())
     }
 
     override suspend fun lastFailure() = failure
     override fun lastCaptureLooksBlack() = captureLooksBlack
 
     override suspend fun capture(): Result<Uri> {
-        lastTemporaryFile?.delete()
-        lastTemporaryFile = null
-        cleanupTemporaryFiles()
+        UnsavedScreenshotRetention.prune(File(context.cacheDir, "screenshots"), System.currentTimeMillis())
         val controller = session.currentController.value
         if (controller == null) {
             failure = ScreenCaptureResult.Failure(ScreenCaptureFailure.NOT_CONNECTED)
@@ -87,44 +78,27 @@ class ScreenshotRepository @Inject constructor(
                     if (brightness < 16) dark++
                 }
                 captureLooksBlack = sampled > 0 && dark.toFloat() / sampled >= 0.9f
-                if (prefs.screenshotAfterCapture != "AUTO_SAVE_PHONE") {
-                    val dir = File(context.cacheDir, "screenshots").apply { mkdirs() }
-                    val file = File(dir, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat))
-                    val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
-                    file.outputStream().use { bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, it) }
-                    bitmap.recycle()
-                    val uri = Uri.fromFile(file)
-                    lastTemporaryFile = file
-                    ownedUris.add(uri)
-                    return Result.success(uri)
+                val dir = File(context.cacheDir, "screenshots").apply { mkdirs() }
+                val file = File(dir, "SmartClick_${System.currentTimeMillis()}.${if (jpeg) "jpg" else "png"}")
+                val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
+                file.outputStream().use { bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, it) }
+                bitmap.recycle()
+                val temporaryUri = Uri.fromFile(file)
+                if (screenshotStorageDestination(prefs.screenshotAfterCapture) == ScreenshotStorageDestination.UNSAVED_CACHE) {
+                    ownedUris.add(temporaryUri)
+                    UnsavedScreenshotRetention.prune(dir, System.currentTimeMillis())
+                    return Result.success(temporaryUri)
                 }
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat))
-                    put(MediaStore.Images.Media.MIME_TYPE, if (jpeg) "image/jpeg" else "image/png")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SmartClick")
-                        put(MediaStore.Images.Media.IS_PENDING, 1)
-                    } else {
-                        val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "SmartClick").apply { mkdirs() }
-                        put(MediaStore.Images.Media.DATA, File(directory, screenshotDisplayName(System.currentTimeMillis(), prefs.screenshotFormat)).absolutePath)
-                    }
+                val savedUri = phoneImageStore.save(temporaryUri).getOrElse { error ->
+                    file.delete()
+                    return Result.failure(error)
                 }
-                val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: return Result.failure(IllegalStateException("Unable to create media entry"))
-                try {
-                    context.contentResolver.openOutputStream(uri)?.use { output ->
-                        val quality = when (prefs.screenshotJpegQuality) { "LOW" -> 60; "MEDIUM" -> 80; else -> 95 }
-                        bitmap.compress(if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality, output)
-                    } ?: throw IllegalStateException("Unable to write image")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
-                    }
-                    ownedUris.add(uri)
-                    Result.success(uri)
-                } catch (e: Exception) {
-                    context.contentResolver.delete(uri, null, null)
-                    Result.failure(e)
-                } finally { bitmap.recycle() }
+                if (!file.delete()) {
+                    phoneImageStore.delete(savedUri)
+                    return Result.failure(IllegalStateException("Unable to remove temporary screenshot"))
+                }
+                ownedUris.add(savedUri)
+                Result.success(savedUri)
             } catch (e: Exception) { Result.failure(e) }
         }
     }
@@ -134,10 +108,14 @@ class ScreenshotRepository @Inject constructor(
         return try {
             val deleted = phoneImageStore.delete(uri)
             if (deleted) ownedUris.remove(uri)
-            if (deleted && uri.scheme == "file") lastTemporaryFile = null
             deleted
         }
         catch (_: Exception) { false }
+    }
+
+    override suspend fun deleteTemporary(uri: Uri): Boolean {
+        if (uri.scheme != "file" || !ownedUris.contains(uri)) return false
+        return delete(uri)
     }
 
     override suspend fun saveToPhone(uri: Uri): Result<Uri> = phoneImageStore.save(uri).onSuccess(ownedUris::add)

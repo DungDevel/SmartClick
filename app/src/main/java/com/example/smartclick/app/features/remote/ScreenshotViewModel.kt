@@ -37,7 +37,6 @@ sealed interface ScreenshotState {
 class ScreenshotViewModel @Inject constructor(private val repository: IScreenshotRepository, private val session: IActiveTvSession, val settingsRepository: ISettingsRepository, private val debugCaptureOverride: DebugScreenCaptureOverride) : ViewModel() {
     private val _state = MutableStateFlow<ScreenshotState>(ScreenshotState.Idle)
     val state = _state.asStateFlow()
-    private var pendingTemporaryUri: Uri? = null
     var lastCapturedUri: Uri? = null
         private set
     val support = session.currentController.map { controller ->
@@ -52,13 +51,13 @@ class ScreenshotViewModel @Inject constructor(private val repository: IScreensho
     }
     fun delete() = viewModelScope.launch {
         val uri = lastCapturedUri ?: return@launch
-        val pendingUri = pendingTemporaryUri
-        if (pendingUri != null && repository.delete(pendingUri)) pendingTemporaryUri = null
-        if (pendingTemporaryUri == null && repository.delete(uri)) {
+        if (uri.scheme == "file" && repository.deleteTemporary(uri)) {
             lastCapturedUri = null
             _state.value = ScreenshotState.Deleted
         }
     }
+    /** Dismissing the preview intentionally keeps its unsaved image in the cache. */
+    fun dismissPreview() = Unit
     fun saveToPhone() = viewModelScope.launch {
         val uri = lastCapturedUri ?: return@launch
         if (_state.value is ScreenshotState.Saving) return@launch
@@ -70,7 +69,7 @@ class ScreenshotViewModel @Inject constructor(private val repository: IScreensho
         _state.value = ScreenshotState.Saving(uri, looksBlack)
         val result = repository.saveToPhone(uri)
         result.onSuccess { saved ->
-            if (saved != uri && !repository.delete(uri)) pendingTemporaryUri = uri
+            if (saved != uri) repository.deleteTemporary(uri)
             lastCapturedUri = saved
             _state.value = ScreenshotState.Saved(saved, looksBlack)
         }.onFailure { error ->

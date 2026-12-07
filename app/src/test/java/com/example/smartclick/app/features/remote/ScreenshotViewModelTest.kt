@@ -64,10 +64,11 @@ class ScreenshotViewModelTest {
 
     @Test fun supportedShotStoresLastUriAndDeleteClearsIt() = runTest(dispatcher) {
         val uri = mockk<Uri>()
+        every { uri.scheme } returns "file"
         currentController.value = controller
         coEvery { repository.capture() } returns Result.success(uri)
         every { repository.lastCaptureLooksBlack() } returns false
-        coEvery { repository.delete(uri) } returns true
+        coEvery { repository.deleteTemporary(uri) } returns true
         viewModel.capture()
         advanceUntilIdle()
         assertEquals(uri, viewModel.lastCapturedUri)
@@ -77,15 +78,28 @@ class ScreenshotViewModelTest {
         assertEquals(ScreenshotState.Deleted, viewModel.state.value)
     }
 
-    @Test fun saveSuccessMovesToSavedStateAndDeleteRemainsAvailableForLibraryCopy() = runTest(dispatcher) {
+    @Test fun dismissingPreviewKeepsUnsavedScreenshot() = runTest(dispatcher) {
+        val temporary = mockk<Uri>()
+        every { temporary.scheme } returns "file"
+        currentController.value = controller
+        coEvery { repository.capture() } returns Result.success(temporary)
+        every { repository.lastCaptureLooksBlack() } returns false
+        viewModel.capture(); advanceUntilIdle()
+        viewModel.dismissPreview()
+        assertEquals(temporary, viewModel.lastCapturedUri)
+        coVerify(exactly = 0) { repository.deleteTemporary(any()) }
+    }
+
+    @Test fun saveSuccessMovesToSavedStateAndSheetDeleteDoesNotDeleteLibraryCopy() = runTest(dispatcher) {
         val temporary = mockk<Uri>()
         val saved = mockk<Uri>()
+        every { temporary.scheme } returns "file"
+        every { saved.scheme } returns "content"
         currentController.value = controller
         coEvery { repository.capture() } returns Result.success(temporary)
         every { repository.lastCaptureLooksBlack() } returns false
         coEvery { repository.saveToPhone(temporary) } returns Result.success(saved)
-        coEvery { repository.delete(temporary) } returns true
-        coEvery { repository.delete(saved) } returns true
+        coEvery { repository.deleteTemporary(temporary) } returns true
 
         viewModel.capture()
         advanceUntilIdle()
@@ -94,18 +108,19 @@ class ScreenshotViewModelTest {
 
         assertEquals(saved, viewModel.lastCapturedUri)
         assertEquals(ScreenshotState.Saved(saved, false), viewModel.state.value)
-        coVerify(exactly = 1) { repository.delete(temporary) }
+        coVerify(exactly = 1) { repository.deleteTemporary(temporary) }
 
         viewModel.delete()
         advanceUntilIdle()
-        assertNull(viewModel.lastCapturedUri)
-        assertEquals(ScreenshotState.Deleted, viewModel.state.value)
-        coVerify(exactly = 1) { repository.delete(saved) }
+        assertEquals(saved, viewModel.lastCapturedUri)
+        coVerify(exactly = 0) { repository.delete(saved) }
     }
 
     @Test fun saveFailureKeepsCapturedImageAndRetryCanSucceed() = runTest(dispatcher) {
         val temporary = mockk<Uri>()
         val saved = mockk<Uri>()
+        every { temporary.scheme } returns "file"
+        every { saved.scheme } returns "content"
         currentController.value = controller
         coEvery { repository.capture() } returns Result.success(temporary)
         every { repository.lastCaptureLooksBlack() } returns false
@@ -113,7 +128,7 @@ class ScreenshotViewModelTest {
             Result.failure(IllegalStateException("Unable to write image")),
             Result.success(saved)
         )
-        coEvery { repository.delete(temporary) } returns true
+        coEvery { repository.deleteTemporary(temporary) } returns true
 
         viewModel.capture()
         advanceUntilIdle()

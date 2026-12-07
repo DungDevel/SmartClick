@@ -358,6 +358,40 @@
 
     <string name="screenshot_save_failed">Ekran görüntüsü kaydedilemedi: %1$s</string>
     <string name="screenshot_save_permission_denied">Depolama izni reddedildi. İzin verip tekrar deneyin.</string>
+    <string name="gallery_title">Yakalanan ekran görüntüleri</string>
+    <string name="gallery_empty">Henüz ekran görüntüsü yok</string>
+    <string name="gallery_unsaved">Kaydedilmedi</string>
+    <string name="gallery_delete">Sil</string>
+    <string name="gallery_cancel">İptal</string>
+    <string name="gallery_confirm_delete">%1$d ekran görüntüsü silinsin mi?</string>
+    <string name="gallery_saved">Kaydedildi</string>
+    <string name="gallery_back">Kapat</string>
+    <string name="gallery_thumbnail_description">Ekran görüntüsü küçük resmi</string>
+    <string name="gallery_error_generic">Fotoğraf silinemedi. Lütfen tekrar deneyin.</string>
+    <string name="gallery_permission_denied">Depolama izni reddedildi. Ekran görüntüleri silinemedi.</string>
+    <string name="gallery_ok">Tamam</string>
+    <string name="gallery_delete_accessibility">Seçilen ekran görüntülerini sil</string>
+    <string name="gallery_selection_selected">Seçildi</string>
+    <string name="gallery_selection_unselected">Seçilmedi</string>
+    <string name="gallery_download">İndir</string>
+    <string name="gallery_close_image">Görseli kapat</string>
+    <string name="gallery_exit_selection">Seçim modundan çık</string>
+    <string name="gallery_close_gallery">Galeriyi kapat</string>
+    <string name="gallery_download_partial">%1$d kaydedildi, %2$d başarısız</string>
+    <string name="gallery_download_error">Seçilen fotoğraflar kaydedilemedi. Kaydedilmemiş kopyalar korundu.</string>
+    <string name="gallery_download_permission_denied">Depolama izni reddedildi. Fotoğrafları indirmek için izin verip yeniden deneyin.</string>
+    <string name="gallery_downloading">%2$d fotoğraftan %1$d tanesi kaydediliyor…</string>
+    <string name="gallery_download_accessibility">Seçilen fotoğrafları indir</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="one">%1$d fotoğraf telefona kaydedildi</item>
+        <item quantity="other">%1$d fotoğraf telefona kaydedildi</item>
+    </plurals>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">%1$d fotoğraf silindi</item>
+        <item quantity="other">%1$d fotoğraf silindi</item>
+    </plurals>
 </resources>
-
-

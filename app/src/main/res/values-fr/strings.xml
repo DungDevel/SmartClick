@@ -361,5 +361,43 @@ Facilement
 
     <string name="screenshot_save_failed">Capture non enregistrée : %1$s</string>
     <string name="screenshot_save_permission_denied">Autorisation de stockage refusée. Accordez-la puis réessayez.</string>
+    <string name="gallery_title">Captures d’écran</string>
+    <string name="gallery_empty">Aucune capture pour le moment</string>
+    <string name="gallery_unsaved">Non enregistrée</string>
+    <string name="gallery_delete">Supprimer</string>
+    <string name="gallery_cancel">Annuler</string>
+    <string name="gallery_confirm_delete">Supprimer %1$d captures ?</string>
+    <string name="gallery_saved">Enregistrée</string>
+    <string name="gallery_back">Fermer</string>
+    <string name="gallery_thumbnail_description">Capture d’écran</string>
+    <string name="gallery_error_generic">Impossible de supprimer la photo. Réessayez.</string>
+    <string name="gallery_permission_denied">Autorisation de stockage refusée. Impossible de supprimer les captures.</string>
+    <string name="gallery_ok">OK</string>
+    <string name="gallery_delete_accessibility">Supprimer les captures sélectionnées</string>
+    <string name="gallery_selection_selected">Sélectionnée</string>
+    <string name="gallery_selection_unselected">Non sélectionnée</string>
+    <string name="gallery_download">Télécharger</string>
+    <string name="gallery_close_image">Fermer l’image</string>
+    <string name="gallery_exit_selection">Quitter le mode de sélection</string>
+    <string name="gallery_close_gallery">Fermer la galerie</string>
+    <string name="gallery_download_partial">%1$d enregistrée(s), %2$d en échec</string>
+    <string name="gallery_download_error">Impossible d’enregistrer les photos sélectionnées. Les copies non enregistrées ont été conservées.</string>
+    <string name="gallery_download_permission_denied">L’autorisation de stockage a été refusée. Accordez-la pour télécharger les photos, puis réessayez.</string>
+    <string name="gallery_downloading">Enregistrement de %1$d photo(s) sur %2$d…</string>
+    <string name="gallery_download_accessibility">Télécharger les photos sélectionnées</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="many">%1$d sélectionnées</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="one">%1$d photo enregistrée sur le téléphone</item>
+        <item quantity="many">%1$d photos enregistrées sur le téléphone</item>
+        <item quantity="other">%1$d photos enregistrées sur le téléphone</item>
+    </plurals>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">%1$d photo supprimée</item>
+        <item quantity="many">%1$d photos supprimées</item>
+        <item quantity="other">%1$d photos supprimées</item>
+    </plurals>
 </resources>
-

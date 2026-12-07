@@ -360,6 +360,46 @@
 
     <string name="screenshot_save_failed">Nie udało się zapisać zrzutu ekranu: %1$s</string>
     <string name="screenshot_save_permission_denied">Odmówiono uprawnień do pamięci. Przyznaj je i spróbuj ponownie.</string>
+    <string name="gallery_title">Zapisane zrzuty ekranu</string>
+    <string name="gallery_empty">Brak zrzutów ekranu</string>
+    <string name="gallery_unsaved">Niezapisany</string>
+    <string name="gallery_delete">Usuń</string>
+    <string name="gallery_cancel">Anuluj</string>
+    <string name="gallery_confirm_delete">Usunąć %1$d zrzutów ekranu?</string>
+    <string name="gallery_saved">Zapisano</string>
+    <string name="gallery_back">Zamknij</string>
+    <string name="gallery_thumbnail_description">Miniatura zrzutu ekranu</string>
+    <string name="gallery_error_generic">Nie można usunąć zdjęcia. Spróbuj ponownie.</string>
+    <string name="gallery_permission_denied">Odmówiono uprawnienia do pamięci. Nie można usunąć zrzutów ekranu.</string>
+    <string name="gallery_ok">OK</string>
+    <string name="gallery_delete_accessibility">Usuń wybrane zrzuty ekranu</string>
+    <string name="gallery_selection_selected">Wybrano</string>
+    <string name="gallery_selection_unselected">Nie wybrano</string>
+    <string name="gallery_download">Pobierz</string>
+    <string name="gallery_close_image">Zamknij zdjęcie</string>
+    <string name="gallery_exit_selection">Zamknij tryb wyboru</string>
+    <string name="gallery_close_gallery">Zamknij galerię</string>
+    <string name="gallery_download_partial">Zapisano: %1$d, błędy: %2$d</string>
+    <string name="gallery_download_error">Nie udało się zapisać wybranych zdjęć. Niezapisane kopie zostały zachowane.</string>
+    <string name="gallery_download_permission_denied">Odmówiono dostępu do pamięci. Przyznaj uprawnienie, aby pobrać zdjęcia, i spróbuj ponownie.</string>
+    <string name="gallery_downloading">Zapisywanie %1$d z %2$d zdjęć…</string>
+    <string name="gallery_download_accessibility">Pobierz wybrane zdjęcia</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">Wybrano %1$d</item>
+        <item quantity="few">Wybrano %1$d</item>
+        <item quantity="many">Wybrano %1$d</item>
+        <item quantity="other">Wybrano %1$d</item>
+    </plurals>
+    <plurals name="gallery_download_success_count">
+        <item quantity="one">Zapisano %1$d zdjęcie w telefonie</item>
+        <item quantity="few">Zapisano %1$d zdjęcia w telefonie</item>
+        <item quantity="many">Zapisano %1$d zdjęć w telefonie</item>
+        <item quantity="other">Zapisano %1$d zdjęcia w telefonie</item>
+    </plurals>
+    <plurals name="gallery_deleted_count">
+        <item quantity="one">Usunięto %1$d zdjęcie</item>
+        <item quantity="few">Usunięto %1$d zdjęcia</item>
+        <item quantity="many">Usunięto %1$d zdjęć</item>
+        <item quantity="other">Usunięto %1$d zdjęcia</item>
+    </plurals>
 </resources>
-
-
