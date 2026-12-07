@@ -331,8 +331,8 @@
     <string name="auth_google_account_unavailable">この端末で利用できる Google アカウントがありません。端末の設定で Google アカウントを追加して、もう一度お試しください。</string>
     <string name="screenshot_unsupported">このテレビはスクリーンショットに対応していません</string><string name="screenshot_saved">スクリーンショットをギャラリーに保存しました</string><string name="screenshot_deleted">スクリーンショットを削除しました</string><string name="screenshot_error">画面を撮影できませんでした</string><string name="screenshot_setup_required">撮影の設定が必要です</string><string name="screenshot_setup_title">スクリーンショットの設定</string><string name="screenshot_setup_description">このテレビが撮影に対応すると、手順が表示されます。</string><string name="screenshot_settings_title">撮影設定</string><string name="screenshot_format">画像形式</string><string name="screenshot_quality">JPEG画質</string><string name="screenshot_auto_save">ギャラリーに自動保存</string><string name="screenshot_feedback">音と振動</string><string name="screenshot_support">テレビの撮影対応状況</string>
     <string name="screenshot_preview">スクリーンショットのプレビュー</string><string name="screenshot_black_warning">画像がほぼ黒です。保護されたコンテンツが非表示の可能性があります。</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">撮影後</string>
+    <string name="screenshot_ask">毎回確認</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">スマートフォンに保存しました</string>
@@ -347,9 +347,9 @@
     <string name="screenshot_quality_low">低</string>
     <string name="screenshot_quality_medium">中</string>
     <string name="screenshot_quality_high">高</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s：%2$s</string>
+
+
+
     <string name="apps_no_tv_title">テレビが接続されていません</string>
     <string name="apps_no_tv_description">テレビを接続すると、アプリを表示して起動できます。</string>
     <string name="apps_connect_tv">テレビを接続</string>
@@ -391,4 +391,13 @@
     <plurals name="gallery_deleted_count">
         <item quantity="other">写真を%1$d枚削除しました</item>
     </plurals>
+    <string name="screenshot_settings_description">スクリーンショットの保存方法とアプリの動作を選択します。</string>
+    <string name="screenshot_section_image">画像</string>
+    <string name="screenshot_section_feedback">フィードバック</string>
+    <string name="screenshot_settings_done">完了</string>
+    <string name="screenshot_feedback_description">撮影時にシャッター音を鳴らして振動します。</string>
+    <string name="screenshot_support_supported">対応</string>
+    <string name="screenshot_support_needs_setup">設定が必要</string>
+    <string name="screenshot_support_unsupported">非対応</string>
+    <string name="screenshot_support_unknown">不明</string>
 </resources>

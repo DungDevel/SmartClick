@@ -331,8 +331,8 @@
     <string name="auth_google_account_unavailable">Bu cihazda kullanılabilir bir Google hesabı yok. Cihaz ayarlarından bir Google hesabı ekleyip tekrar deneyin.</string>
     <string name="screenshot_unsupported">Bu TV ekran görüntülerini desteklemiyor</string><string name="screenshot_saved">Ekran görüntüsü galeriye kaydedildi</string><string name="screenshot_deleted">Ekran görüntüsü silindi</string><string name="screenshot_error">Ekran görüntüsü alınamadı</string><string name="screenshot_setup_required">Ekran görüntüsü kurulumu gerekiyor</string><string name="screenshot_setup_title">Ekran görüntüsü kurulumu</string><string name="screenshot_setup_description">Bu TV yakalamayı desteklediğinde yönergeler sunulacak.</string><string name="screenshot_settings_title">Ekran görüntüsü ayarları</string><string name="screenshot_format">Görüntü biçimi</string><string name="screenshot_quality">JPEG kalitesi</string><string name="screenshot_auto_save">Galeriye otomatik kaydet</string><string name="screenshot_feedback">Ses ve titreşim</string><string name="screenshot_support">TV ekran görüntüsü desteği</string>
     <string name="screenshot_preview">Ekran görüntüsü önizlemesi</string><string name="screenshot_black_warning">Görüntü neredeyse siyah; korumalı içerik gizlenmiş olabilir.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">Her görüntüden sonra</string>
+    <string name="screenshot_ask">Her seferinde sor</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Telefona kaydedildi</string>
@@ -347,9 +347,9 @@
     <string name="screenshot_quality_low">Düşük</string>
     <string name="screenshot_quality_medium">Orta</string>
     <string name="screenshot_quality_high">Yüksek</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">Bağlı TV yok</string>
     <string name="apps_no_tv_description">Uygulamalarını görmek ve açmak için bir TV bağlayın.</string>
     <string name="apps_connect_tv">TV’nizi bağlayın</string>
@@ -394,4 +394,13 @@
         <item quantity="one">%1$d fotoğraf silindi</item>
         <item quantity="other">%1$d fotoğraf silindi</item>
     </plurals>
+    <string name="screenshot_settings_description">Ekran görüntülerinin nasıl kaydedileceğini ve uygulamanın nasıl yanıt vereceğini seçin.</string>
+    <string name="screenshot_section_image">Görüntü</string>
+    <string name="screenshot_section_feedback">Geri bildirim</string>
+    <string name="screenshot_settings_done">Bitti</string>
+    <string name="screenshot_feedback_description">Ekran görüntüsü alırken deklanşör sesini çal ve titreşim ver.</string>
+    <string name="screenshot_support_supported">Destekleniyor</string>
+    <string name="screenshot_support_needs_setup">Kurulum gerekli</string>
+    <string name="screenshot_support_unsupported">Desteklenmiyor</string>
+    <string name="screenshot_support_unknown">Bilinmiyor</string>
 </resources>

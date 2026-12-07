@@ -331,8 +331,8 @@
     <string name="auth_google_account_unavailable">ไม่มีบัญชี Google ในอุปกรณ์นี้ โปรดเพิ่มบัญชี Google ในการตั้งค่าอุปกรณ์แล้วลองอีกครั้ง</string>
     <string name="screenshot_unsupported">ทีวีเครื่องนี้ไม่รองรับภาพหน้าจอ</string><string name="screenshot_saved">บันทึกภาพหน้าจอไปยังแกลเลอรีแล้ว</string><string name="screenshot_deleted">ลบภาพหน้าจอแล้ว</string><string name="screenshot_error">จับภาพหน้าจอไม่สำเร็จ</string><string name="screenshot_setup_required">ต้องตั้งค่าการจับภาพหน้าจอ</string><string name="screenshot_setup_title">ตั้งค่าภาพหน้าจอ</string><string name="screenshot_setup_description">คำแนะนำจะแสดงเมื่อทีวีรองรับการจับภาพ</string><string name="screenshot_settings_title">การตั้งค่าภาพหน้าจอ</string><string name="screenshot_format">รูปแบบภาพ</string><string name="screenshot_quality">คุณภาพ JPEG</string><string name="screenshot_auto_save">บันทึกลงแกลเลอรีอัตโนมัติ</string><string name="screenshot_feedback">เสียงและการสั่น</string><string name="screenshot_support">การรองรับของทีวี</string>
     <string name="screenshot_preview">ตัวอย่างภาพหน้าจอ</string><string name="screenshot_black_warning">ภาพเกือบเป็นสีดำ เนื้อหาที่มีการป้องกันอาจถูกซ่อนไว้</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">หลังจับภาพแต่ละครั้ง</string>
+    <string name="screenshot_ask">ถามทุกครั้ง</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">บันทึกลงในโทรศัพท์แล้ว</string>
@@ -347,9 +347,9 @@
     <string name="screenshot_quality_low">ต่ำ</string>
     <string name="screenshot_quality_medium">ปานกลาง</string>
     <string name="screenshot_quality_high">สูง</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">ยังไม่ได้เชื่อมต่อทีวี</string>
     <string name="apps_no_tv_description">เชื่อมต่อทีวีเพื่อดูและเปิดแอปของทีวี</string>
     <string name="apps_connect_tv">เชื่อมต่อทีวีของคุณ</string>
@@ -391,4 +391,13 @@
     <plurals name="gallery_deleted_count">
         <item quantity="other">ลบรูปภาพแล้ว %1$d รูป</item>
     </plurals>
+    <string name="screenshot_settings_description">เลือกวิธีบันทึกภาพหน้าจอและการตอบสนองของแอป</string>
+    <string name="screenshot_section_image">รูปภาพ</string>
+    <string name="screenshot_section_feedback">การตอบสนอง</string>
+    <string name="screenshot_settings_done">เสร็จสิ้น</string>
+    <string name="screenshot_feedback_description">เล่นเสียงชัตเตอร์และสั่นเมื่อจับภาพ</string>
+    <string name="screenshot_support_supported">รองรับ</string>
+    <string name="screenshot_support_needs_setup">ต้องตั้งค่า</string>
+    <string name="screenshot_support_unsupported">ไม่รองรับ</string>
+    <string name="screenshot_support_unknown">ไม่ทราบ</string>
 </resources>

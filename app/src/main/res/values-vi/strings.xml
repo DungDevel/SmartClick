@@ -349,8 +349,8 @@ một cách dễ dàng</string>
     <string name="auth_google_account_unavailable">Thiết bị chưa có tài khoản Google. Hãy thêm tài khoản Google trong phần cài đặt thiết bị rồi thử lại.</string>
     <string name="screenshot_unsupported">TV này chưa hỗ trợ chụp màn hình</string><string name="screenshot_saved">Đã lưu ảnh vào thư viện</string><string name="screenshot_deleted">Đã xóa ảnh</string><string name="screenshot_error">Không thể chụp màn hình</string><string name="screenshot_setup_required">Cần thiết lập tính năng chụp ảnh</string><string name="screenshot_setup_title">Thiết lập chụp màn hình</string><string name="screenshot_setup_description">Hướng dẫn sẽ có khi TV này hỗ trợ chụp ảnh.</string><string name="screenshot_settings_title">Cài đặt chụp ảnh</string><string name="screenshot_format">Định dạng ảnh</string><string name="screenshot_quality">Chất lượng JPEG</string><string name="screenshot_auto_save">Tự lưu vào thư viện</string><string name="screenshot_feedback">Âm thanh và rung</string><string name="screenshot_support">Hỗ trợ chụp ảnh của TV</string>
     <string name="screenshot_preview">Xem trước ảnh chụp</string><string name="screenshot_black_warning">Ảnh gần như đen; nội dung được bảo vệ có thể đang bị ẩn.</string>
-    <string name="screenshot_after_capture">After capture</string>
-    <string name="screenshot_ask">Ask me</string>
+    <string name="screenshot_after_capture">Sau khi chụp</string>
+    <string name="screenshot_ask">Hỏi tôi</string>
     <string name="screenshot_save_phone">Save to phone</string>
     <string name="screenshot_delete">Delete</string>
     <string name="screenshot_saved_phone">Đã lưu về điện thoại</string>
@@ -365,9 +365,9 @@ một cách dễ dàng</string>
     <string name="screenshot_quality_low">Thấp</string>
     <string name="screenshot_quality_medium">Vừa</string>
     <string name="screenshot_quality_high">Cao</string>
-    <string name="screenshot_feedback_enabled">✓</string>
-    <string name="screenshot_feedback_disabled">—</string>
-    <string name="screenshot_config_value">%1$s: %2$s</string>
+
+
+
     <string name="apps_no_tv_title">Chưa kết nối thiết bị TV</string>
     <string name="apps_no_tv_description">Kết nối TV để xem và mở các ứng dụng của TV.</string>
     <string name="apps_connect_tv">Kết nối TV của bạn</string>
@@ -412,4 +412,13 @@ một cách dễ dàng</string>
         <item quantity="one">Đã xoá %1$d ảnh</item>
         <item quantity="other">Đã xoá %1$d ảnh</item>
     </plurals>
+    <string name="screenshot_settings_description">Chọn cách lưu ảnh chụp và phản hồi của ứng dụng.</string>
+    <string name="screenshot_section_image">Ảnh</string>
+    <string name="screenshot_section_feedback">Phản hồi</string>
+    <string name="screenshot_settings_done">Xong</string>
+    <string name="screenshot_feedback_description">Phát âm thanh chụp và rung khi chụp ảnh.</string>
+    <string name="screenshot_support_supported">Được hỗ trợ</string>
+    <string name="screenshot_support_needs_setup">Cần thiết lập</string>
+    <string name="screenshot_support_unsupported">Không được hỗ trợ</string>
+    <string name="screenshot_support_unknown">Chưa rõ</string>
 </resources>
