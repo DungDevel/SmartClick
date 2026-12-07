@@ -164,7 +164,7 @@ fun CapturedScreenshotsScreen(
                                         selectedDescription = stringResource(R.string.gallery_selection_selected),
                                         unselectedDescription = stringResource(R.string.gallery_selection_unselected),
                                         accent = colors.acc,
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(48.dp),
+                                        modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(48.dp),
                                         onClick = { viewModel.toggle(entry.uri) }
                                     )
                                 }
@@ -172,6 +172,8 @@ fun CapturedScreenshotsScreen(
                             if (entry.unsaved) {
                                 Text(
                                     stringResource(R.string.gallery_unsaved),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.tx2
                                 )
@@ -358,10 +360,7 @@ private fun SelectionIndicator(
 ) {
     val colors = SmartClickThemeTokens.colors
     Box(
-        modifier = modifier.clip(CircleShape)
-            .background(if (selected) accent else colors.bg.copy(alpha = .72f), CircleShape)
-            .then(if (selected) Modifier else Modifier.border(1.dp, colors.tx2.copy(alpha = .8f), CircleShape))
-            .semantics {
+        modifier = modifier.semantics {
                 contentDescription = if (selected) selectedDescription else unselectedDescription
                 role = Role.Checkbox
                 this.selected = selected
@@ -372,13 +371,20 @@ private fun SelectionIndicator(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (selected) androidx.compose.foundation.Canvas(Modifier.size(17.dp)) {
+        Box(
+            Modifier.size(22.dp).clip(CircleShape)
+                .background(if (selected) accent else colors.bg.copy(alpha = .72f), CircleShape)
+                .then(if (selected) Modifier else Modifier.border(1.dp, colors.tx2.copy(alpha = .8f), CircleShape)),
+            contentAlignment = Alignment.Center
+        ) {
+        if (selected) androidx.compose.foundation.Canvas(Modifier.size(12.dp)) {
             val check = Path().apply {
                 moveTo(size.width * .18f, size.height * .52f)
                 lineTo(size.width * .42f, size.height * .76f)
                 lineTo(size.width * .84f, size.height * .28f)
             }
-            drawPath(check, Color.White, style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(check, Color.White, style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
+        }
         }
     }
 }
