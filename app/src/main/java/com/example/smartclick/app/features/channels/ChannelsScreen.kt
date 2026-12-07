@@ -247,7 +247,7 @@ private fun NoConnectedTvContent(onConnect: () -> Unit, modifier: Modifier = Mod
         androidx.compose.foundation.Image(
             painter = painterResource(R.drawable.smart_tv),
             contentDescription = stringResource(R.string.apps_tv_icon_description),
-            modifier = Modifier.size(88.dp)
+            modifier = Modifier.size(70.dp)
         )
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.apps_no_tv_title), color = colors.tx1, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
