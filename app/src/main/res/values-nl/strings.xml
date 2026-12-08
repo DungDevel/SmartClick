@@ -403,4 +403,5 @@
     <string name="screenshot_support_needs_setup">Instellen vereist</string>
     <string name="screenshot_support_unsupported">Niet ondersteund</string>
     <string name="screenshot_support_unknown">Onbekend</string>
+    <string name="btn_favorites">Favorieten</string>
 </resources>

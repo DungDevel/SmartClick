@@ -385,4 +385,5 @@
     <string name="screenshot_support_needs_setup">Einrichtung erforderlich</string>
     <string name="screenshot_support_unsupported">Nicht unterstützt</string>
     <string name="screenshot_support_unknown">Unbekannt</string>
+    <string name="btn_favorites">Favoriten</string>
 </resources>

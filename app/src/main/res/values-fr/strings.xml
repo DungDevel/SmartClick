@@ -409,4 +409,5 @@ Facilement
     <string name="screenshot_support_needs_setup">Configuration requise</string>
     <string name="screenshot_support_unsupported">Non pris en charge</string>
     <string name="screenshot_support_unknown">Inconnu</string>
+    <string name="btn_favorites">Favoris</string>
 </resources>

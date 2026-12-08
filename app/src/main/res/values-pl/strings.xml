@@ -411,4 +411,5 @@
     <string name="screenshot_support_needs_setup">Wymagana konfiguracja</string>
     <string name="screenshot_support_unsupported">Nieobsługiwane</string>
     <string name="screenshot_support_unknown">Nieznane</string>
+    <string name="btn_favorites">Ulubione</string>
 </resources>

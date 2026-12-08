@@ -400,4 +400,5 @@
     <string name="screenshot_support_needs_setup">ต้องตั้งค่า</string>
     <string name="screenshot_support_unsupported">ไม่รองรับ</string>
     <string name="screenshot_support_unknown">ไม่ทราบ</string>
+    <string name="btn_favorites">รายการโปรด</string>
 </resources>

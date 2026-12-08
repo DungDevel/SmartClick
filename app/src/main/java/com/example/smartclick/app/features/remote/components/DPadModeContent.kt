@@ -25,6 +25,9 @@ import com.example.smartclick.app.domain.usecase.SendCommandResult
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import com.example.smartclick.app.features.remote.handleExtraButtonAction
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 @Composable
 fun DPadModeContent(
@@ -105,9 +108,11 @@ fun DPadModeContent(
     Spacer(modifier = Modifier.height(16.dp))
 
     // VOL / CH
+    val hasFavorites = !connected || capabilities.contains(TvCapability.FAVORITES)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         RemoteStepperCard(
             title = stringResource(R.string.vol),
@@ -129,6 +134,27 @@ fun DPadModeContent(
             onHoldCommand = onHoldCommand,
             onPressStart = onPressStart
         )
+        if (hasFavorites) {
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .alpha(if (controlsEnabled) 1f else 0.4f)
+                    .raisedSurface(RoundedCornerShape(16.dp))
+                    .clickable(
+                        enabled = controlsEnabled,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { dispatchCommand(RemoteCommand.Favorites) },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = rememberVectorPainter(Icons.Rounded.Star),
+                    contentDescription = stringResource(R.string.btn_favorites),
+                    modifier = Modifier.size(24.dp),
+                    colorFilter = ColorFilter.tint(colors.tx2)
+                )
+            }
+        }
     }
     Spacer(modifier = Modifier.height(16.dp))
 
