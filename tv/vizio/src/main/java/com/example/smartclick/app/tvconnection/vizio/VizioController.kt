@@ -2,6 +2,7 @@ package com.example.smartclick.app.tvconnection.vizio
 
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
@@ -67,7 +68,7 @@ class VizioController(
     }
 
     override suspend fun sendCommand(command: RemoteCommand): Result<Unit> = withContext(Dispatchers.IO) {
-        val mapping = VizioKeyMapper.mapCommandToPayload(command) ?: return@withContext Result.success(Unit)
+        val mapping = VizioKeyMapper.mapCommandToPayload(command) ?: return@withContext Result.failure(UnsupportedCommandException(command))
 
         try {
             val jsonPayload = JSONObject().apply {

@@ -235,7 +235,7 @@ class LgWebOsControllerTest {
         val result = controller.sendCommand(RemoteCommand.Menu)
 
         assertTrue(result.isFailure)
-        assertEquals("Unsupported command on LG WebOS", result.exceptionOrNull()?.message)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
     }
 
     @Test
@@ -299,6 +299,14 @@ class LgWebOsControllerTest {
         val result = controller.sendCommand(RemoteCommand.PointerClick)
 
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun `sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        establishConnection()
+        val result = controller.sendCommand(RemoteCommand.SearchContent("test"))
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
     }
 
     @Test

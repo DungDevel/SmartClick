@@ -76,4 +76,13 @@ class SonyBraviaControllerTest {
         assertTrue(controller.connectionState.value is TvConnectionState.Idle)
         assertNull(controller.device)
     }
+
+    @Test
+    fun `sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        val controller = SonyBraviaController("127.0.0.1", null, OkHttpClient(), probePort = port)
+        controller.connect(device)
+        val result = controller.sendCommand(RemoteCommand.PlayPause)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
+    }
 }

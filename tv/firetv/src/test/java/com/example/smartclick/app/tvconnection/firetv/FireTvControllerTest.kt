@@ -24,4 +24,12 @@ class FireTvControllerTest {
         assertNotNull(controller.capabilities)
         assertEquals("192.168.1.50", controller.device?.ipAddress ?: "192.168.1.50")
     }
+
+    @Test
+    fun `sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        val controller = FireTvController("192.168.1.50")
+        val result = controller.sendCommand(RemoteCommand.ChannelUp)
+        org.junit.Assert.assertTrue(result.isFailure)
+        org.junit.Assert.assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
+    }
 }

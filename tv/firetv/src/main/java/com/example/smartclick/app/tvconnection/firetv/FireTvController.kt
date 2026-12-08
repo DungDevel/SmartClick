@@ -8,6 +8,7 @@ import com.example.smartclick.app.domain.connection.ScreenCaptureProvider
 import com.example.smartclick.app.domain.connection.UnsupportedScreenCaptureProvider
 import com.example.smartclick.app.domain.connection.SdkVersionProvider
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
@@ -99,7 +100,7 @@ class FireTvController(
     }
 
     override suspend fun sendCommand(command: RemoteCommand): Result<Unit> = withContext(Dispatchers.IO) {
-        val keyCode = FireTvKeyMapper.mapCommandToKeyCode(command) ?: return@withContext Result.success(Unit)
+        val keyCode = FireTvKeyMapper.mapCommandToKeyCode(command) ?: return@withContext Result.failure(UnsupportedCommandException(command))
 
         try {
             Socket().use { socket ->

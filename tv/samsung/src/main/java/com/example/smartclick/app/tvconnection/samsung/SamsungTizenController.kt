@@ -3,6 +3,7 @@ package com.example.smartclick.app.tvconnection.samsung
 import com.example.smartclick.app.domain.connection.ConnectProgress
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
@@ -126,7 +127,7 @@ class SamsungTizenController(
 
     override suspend fun sendCommand(command: RemoteCommand): Result<Unit> {
         val keyCode = SamsungKeyMapper.mapCommand(command)
-            ?: return Result.failure(Exception("Unsupported command"))
+            ?: return Result.failure(UnsupportedCommandException(command))
 
         val ws = webSocket ?: return Result.failure(Exception("Not connected"))
 

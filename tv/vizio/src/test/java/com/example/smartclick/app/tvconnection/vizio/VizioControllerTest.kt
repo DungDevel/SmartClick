@@ -1,6 +1,7 @@
 ﻿package com.example.smartclick.app.tvconnection.vizio
 
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.model.TvProtocol
 import kotlinx.coroutines.test.runTest
@@ -62,5 +63,14 @@ class VizioControllerTest {
         controller.disconnect()
         assertTrue(controller.connectionState.value is TvConnectionState.Idle)
         assertNull(controller.device)
+    }
+
+    @Test
+    fun `sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        val controller = VizioController("127.0.0.1", null, OkHttpClient(), probePort = port)
+        controller.connect(device)
+        val result = controller.sendCommand(RemoteCommand.PlayPause)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
     }
 }

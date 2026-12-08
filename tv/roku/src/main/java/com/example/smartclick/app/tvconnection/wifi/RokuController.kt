@@ -8,6 +8,7 @@ import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.ICastController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.cast.CastPlaybackState
 import com.example.smartclick.app.domain.cast.CastSessionInfo
 import com.example.smartclick.app.domain.cast.CastCommand
@@ -179,7 +180,7 @@ class RokuController @Inject constructor(
                         else -> {
                             val key = mapCommandToRokuKey(command)
                             if (key == null) {
-                                Result.success(Unit)
+                                Result.failure(UnsupportedCommandException(command))
                             } else {
                                 val url = endpoint(dev, "/keypress/$key")
                                 postToRoku(url)

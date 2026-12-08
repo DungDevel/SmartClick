@@ -25,6 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
@@ -119,6 +120,14 @@ class SamsungTizenDriverTest : AbstractDriverContractTest() {
         }
 
         verify { mockWs.close(1000, any()) }
+    }
+
+    @Test
+    fun `SamsungTizenController sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        val controller = SamsungTizenController("U21hcnRDbGljaw==", null, OkHttpClient())
+        val result = controller.sendCommand(RemoteCommand.Text("hello"))
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
     }
 }
 
