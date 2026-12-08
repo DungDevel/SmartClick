@@ -384,4 +384,22 @@ class LgWebOsControllerTest {
         every { mockWebSocket.send(any<String>()) } returns false
         assertTrue(controller.launchApp("bad-id").isFailure)
     }
+
+    @Test
+    fun `Favorites sends FAVORITES via pointer socket when pointer socket is ready`() = runTest {
+        val pointer = establishPointerConnection()
+        every { pointer.pointerSocket.send(any<String>()) } returns true
+
+        val result = controller.sendCommand(RemoteCommand.Favorites)
+
+        assertTrue(result.isSuccess)
+        verify(exactly = 1) {
+            pointer.pointerSocket.send("type:button\nname:FAVORITES\n\n")
+        }
+    }
+
+    @Test
+    fun `controller capabilities contains FAVORITES`() {
+        assertTrue(controller.capabilities.contains(com.example.smartclick.app.domain.model.TvCapability.FAVORITES))
+    }
 }
