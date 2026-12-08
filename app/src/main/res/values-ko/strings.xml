@@ -298,6 +298,7 @@
     <string name="language_turkish">Türkçe</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
+    <string name="language_hindi">힌디어</string>
     <string name="cast_slideshow_count">▶ 슬라이드쇼 (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
