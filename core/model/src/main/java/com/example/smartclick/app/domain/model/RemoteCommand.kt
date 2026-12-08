@@ -29,6 +29,7 @@ sealed class RemoteCommand {
     // Channel controls
     object ChannelUp : RemoteCommand()
     object ChannelDown : RemoteCommand()
+    object Favorites : RemoteCommand()
 
     // Search
     data class SearchContent(val query: String) : RemoteCommand()

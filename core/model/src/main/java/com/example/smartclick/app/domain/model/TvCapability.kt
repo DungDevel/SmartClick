@@ -22,5 +22,6 @@ enum class TvCapability {
     POWER_ON,
     POWER_OFF,
     MUTE_ON_OFF,
-    HEADPHONE_MODE
+    HEADPHONE_MODE,
+    FAVORITES
 }

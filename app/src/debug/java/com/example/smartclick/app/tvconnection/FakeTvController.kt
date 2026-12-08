@@ -26,7 +26,8 @@ class FakeTvController @Inject constructor() : ITvController {
         TvCapability.POINTER,
         TvCapability.DPAD,
         TvCapability.KEYBOARD_TEXT,
-        TvCapability.INSTALLED_APPS
+        TvCapability.INSTALLED_APPS,
+        TvCapability.FAVORITES
     )
 
     // Tests configure this to mock network errors
