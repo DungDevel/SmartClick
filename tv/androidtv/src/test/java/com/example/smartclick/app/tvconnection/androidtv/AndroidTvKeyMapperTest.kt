@@ -27,6 +27,7 @@ class AndroidTvKeyMapperTest {
         assertEquals(RemoteKeyCode.KEYCODE_SEARCH, AndroidTvKeyMapper.mapCommand(RemoteCommand.OpenSearchUi))
         assertNull(AndroidTvKeyMapper.mapCommand(RemoteCommand.SearchContent("query"))) // SearchContent is intercepted
         assertNull(AndroidTvKeyMapper.mapCommand(RemoteCommand.Text("hello")))
+        assertNull(AndroidTvKeyMapper.mapCommand(RemoteCommand.Favorites))
     }
 
     @Test

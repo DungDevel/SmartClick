@@ -294,4 +294,28 @@ class SendCommandUseCaseTest {
         coVerify(exactly = 2) { mockController.sendCommand(RemoteCommand.DPadUp) }
         coVerify(exactly = 0) { mockReconnectWatcher.onCommandResult(any()) }
     }
+
+    @Test
+    fun `Favorites sends and returns SUCCESS if FAVORITES supported`() = runTest {
+        every { mockController.capabilities } returns setOf(TvCapability.FAVORITES)
+        val connectState = MutableStateFlow<TvConnectionState>(TvConnectionState.Connected(TvDevice("1", "T", "ip", "mac")))
+        every { mockController.connectionState } returns connectState
+
+        val result = useCase(RemoteCommand.Favorites)
+
+        assertEquals(SendCommandResult.SUCCESS, result)
+        coVerify { mockController.sendCommand(RemoteCommand.Favorites) }
+    }
+
+    @Test
+    fun `Favorites returns NOT_SUPPORTED if FAVORITES absent`() = runTest {
+        every { mockController.capabilities } returns setOf(TvCapability.VOLUME)
+        val connectState = MutableStateFlow<TvConnectionState>(TvConnectionState.Connected(TvDevice("1", "T", "ip", "mac")))
+        every { mockController.connectionState } returns connectState
+
+        val result = useCase(RemoteCommand.Favorites)
+
+        assertEquals(SendCommandResult.NOT_SUPPORTED, result)
+        coVerify(exactly = 0) { mockController.sendCommand(any()) }
+    }
 }

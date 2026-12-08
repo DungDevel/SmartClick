@@ -2,6 +2,7 @@
 
 import com.example.smartclick.app.domain.model.RemoteCommand
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,5 +21,10 @@ class SonyKeyMapperTest {
         val soap = SonyKeyMapper.mapCommandToIrcc(RemoteCommand.VolumeUp)
         assertNotNull(soap)
         assertTrue(soap!!.contains("AAAAAQAAAAEAAAASAw=="))
+    }
+
+    @Test
+    fun `Favorites maps to null`() {
+        assertNull(SonyKeyMapper.mapCommandToIrcc(RemoteCommand.Favorites))
     }
 }
