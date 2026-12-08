@@ -58,7 +58,8 @@ val LANGUAGES = listOf(
     LanguageItem("ru", R.string.language_russian, "🇷🇺"),
     LanguageItem("tr", R.string.language_turkish, "🇹🇷"),
     LanguageItem("nl", R.string.language_dutch, "🇳🇱"),
-    LanguageItem("pl", R.string.language_polish, "🇵🇱")
+    LanguageItem("pl", R.string.language_polish, "🇵🇱"),
+    LanguageItem("hi", R.string.language_hindi, "🇮🇳")
 )
 
 @Composable

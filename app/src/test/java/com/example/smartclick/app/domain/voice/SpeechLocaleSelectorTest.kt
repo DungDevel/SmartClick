@@ -22,7 +22,8 @@ class SpeechLocaleSelectorTest {
             "ru" to "ru-RU",
             "tr" to "tr-TR",
             "nl" to "nl-NL",
-            "pl" to "pl-PL"
+            "pl" to "pl-PL",
+            "hi" to "hi-IN"
         )
         mappings.forEach { (appLanguageTag, expected) ->
             assertEquals(appLanguageTag, expected, SpeechLocaleSelector.forDefault(appLanguageTag, "en-US"))
