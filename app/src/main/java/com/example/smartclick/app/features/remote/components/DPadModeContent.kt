@@ -108,11 +108,9 @@ fun DPadModeContent(
     Spacer(modifier = Modifier.height(16.dp))
 
     // VOL / CH
-    val hasFavorites = !connected || capabilities.contains(TvCapability.FAVORITES)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         RemoteStepperCard(
             title = stringResource(R.string.vol),
@@ -134,27 +132,6 @@ fun DPadModeContent(
             onHoldCommand = onHoldCommand,
             onPressStart = onPressStart
         )
-        if (hasFavorites) {
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .alpha(if (controlsEnabled) 1f else 0.4f)
-                    .raisedSurface(RoundedCornerShape(16.dp))
-                    .clickable(
-                        enabled = controlsEnabled,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { dispatchCommand(RemoteCommand.Favorites) },
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = rememberVectorPainter(Icons.Rounded.Star),
-                    contentDescription = stringResource(R.string.btn_favorites),
-                    modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(colors.tx2)
-                )
-            }
-        }
     }
     Spacer(modifier = Modifier.height(16.dp))
 
@@ -196,19 +173,20 @@ fun DPadModeContent(
     }
     Spacer(modifier = Modifier.height(16.dp))
 
-    // Keyboard / Search / Dictate: ba nút nổi riêng, không có thẻ bao ngoài
+    // Keyboard / Search / Dictate / Favorites: các nút nổi riêng, không có thẻ bao ngoài
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val hasFavorites = !connected || capabilities.contains(TvCapability.FAVORITES)
         val canInput = capabilities.contains(TvCapability.KEYBOARD_TEXT)
         val hasSearchUi = capabilities.contains(TvCapability.OPEN_SEARCH_UI)
         val context = LocalContext.current
         val searchNotSupportedMsg = stringResource(R.string.remote_search_not_supported)
         val keyboardNotSupportedMsg = stringResource(R.string.remote_keyboard_not_supported)
 
-        val extraButtons = listOf(
+        val extraButtons = listOfNotNull(
             Triple(R.drawable.keyboard, stringResource(R.string.keyboard), {
                 handleExtraButtonAction(capabilities, onKeyboard) {
                     android.widget.Toast.makeText(context, keyboardNotSupportedMsg, android.widget.Toast.LENGTH_SHORT).show()
@@ -225,27 +203,44 @@ fun DPadModeContent(
                 handleExtraButtonAction(capabilities, onDictate) {
                     android.widget.Toast.makeText(context, keyboardNotSupportedMsg, android.widget.Toast.LENGTH_SHORT).show()
                 }
-            })
+            }),
+            if (hasFavorites) {
+                Triple(Icons.Rounded.Star, stringResource(R.string.btn_favorites), {
+                    dispatchCommand(RemoteCommand.Favorites)
+                })
+            } else null
         )
-        extraButtons.forEach { (iconRes, label, onClick) ->
+        extraButtons.forEach { (iconObj, label, onClick) ->
+            val isFavorites = iconObj == Icons.Rounded.Star
+            val enabled = if (isFavorites) controlsEnabled else true
+            val alpha = if (isFavorites) (if (controlsEnabled) 1f else 0.4f) else 1f
             Box(
                 modifier = Modifier
                     .size(54.dp)
-                    .alpha(1f)
+                    .alpha(alpha)
                     .raisedSurface(RoundedCornerShape(16.dp))
                     .clickable(
-                        enabled = true,
+                        enabled = enabled,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { onClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = label,
-                    modifier = Modifier.size(22.dp),
-                    colorFilter = ColorFilter.tint(colors.tx2)
-                )
+                if (iconObj is Int) {
+                    Image(
+                        painter = painterResource(id = iconObj),
+                        contentDescription = label,
+                        modifier = Modifier.size(22.dp),
+                        colorFilter = ColorFilter.tint(colors.tx2)
+                    )
+                } else if (iconObj is androidx.compose.ui.graphics.vector.ImageVector) {
+                    Image(
+                        painter = rememberVectorPainter(iconObj),
+                        contentDescription = label,
+                        modifier = Modifier.size(22.dp),
+                        colorFilter = ColorFilter.tint(colors.tx2)
+                    )
+                }
             }
         }
     }
