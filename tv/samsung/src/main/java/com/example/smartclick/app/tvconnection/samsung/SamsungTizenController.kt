@@ -46,7 +46,8 @@ class SamsungTizenController(
         TvCapability.CAST_VIDEO,
         TvCapability.CAST_AUDIO,
         TvCapability.CAST_PLAYBACK,
-        TvCapability.CAST_SEEK
+        TvCapability.CAST_SEEK,
+        TvCapability.FAVORITES
     )
 
     override suspend fun connect(device: TvDevice): Result<Unit> = suspendCoroutine { cont ->

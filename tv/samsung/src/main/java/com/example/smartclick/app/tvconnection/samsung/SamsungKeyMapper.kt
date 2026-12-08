@@ -20,6 +20,8 @@ object SamsungKeyMapper {
             RemoteCommand.Home -> "KEY_HOME"
             is RemoteCommand.Numpad -> "KEY_${command.digit}"
             RemoteCommand.OpenSearchUi -> "KEY_SEARCH"
+            // Nguồn: github.com/xchwarze/ha-samsungtv-custom (trích từ kdschlosser/samsungctl). Chưa kiểm chứng trên TV thật.
+            RemoteCommand.Favorites -> "KEY_FAVCH"
             else -> null
         }
     }
