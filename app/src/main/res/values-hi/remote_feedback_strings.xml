@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="command_failed">कमांड विफल</string>
+    <string name="wol_unavailable">कोई वैध MAC एड्रेस नहीं; यह टीवी रिमोट पावर-ऑन का समर्थन नहीं कर सकता है।</string>
+    <string name="wol_failed_retry">वेक-ऑन-LAN विफल रहा। नेटवर्क जांचें और पुनः प्रयास करें।</string>
+</resources>
