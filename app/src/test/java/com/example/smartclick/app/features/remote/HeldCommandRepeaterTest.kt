@@ -74,4 +74,19 @@ class HeldCommandRepeaterTest {
 
         assertEquals(1, sent)
     }
+
+    @Test
+    fun `not supported result stops repeating`() = runTest {
+        var sent = 0
+        val job = launchHeldCommandRepeater(isPressed = { true }) {
+            sent++
+            SendCommandResult.NOT_SUPPORTED
+        }
+        runCurrent()
+        advanceTimeBy(500)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(1, sent)
+    }
 }
