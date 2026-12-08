@@ -70,6 +70,17 @@ fun ChannelsScreen(
     val isPremium by viewModel.isPremium.collectAsState()
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val scrollState = rememberScrollState()
+    var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lastPairedAt) {
+        val diff = System.currentTimeMillis() - lastPairedAt
+        if (diff >= 0 && diff < 60_000L) {
+            delay(60_000L - diff)
+            clockTrigger = System.currentTimeMillis()
+        }
+    }
+    val shouldSuppressAds = remember(lastPairedAt, clockTrigger) {
+        com.example.smartclick.app.ads.AdGuard.shouldSuppress(lastPairedAt)
+    }
 
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         Column(
@@ -90,7 +101,7 @@ fun ChannelsScreen(
         if (!uiState.isConnected) {
             NoConnectedTvContent(onConnect = onNavigateToDevices, modifier = Modifier.weight(1f))
         } else {
-            Column(Modifier.weight(1f).verticalScroll(scrollState)) {
+            Column(Modifier.weight(1f).verticalScroll(scrollState).padding(bottom = 8.dp)) {
                 when (val apps = uiState.appsState) {
                     InstalledChannelsState.Loading -> Text(
                         stringResource(R.string.channels_apps_loading),
@@ -159,22 +170,14 @@ fun ChannelsScreen(
                         }
                     }
                 }
-                var clockTrigger by remember { mutableLongStateOf(System.currentTimeMillis()) }
-                LaunchedEffect(lastPairedAt) {
-                    val diff = System.currentTimeMillis() - lastPairedAt
-                    if (diff >= 0 && diff < 60_000L) {
-                        delay(60_000L - diff)
-                        clockTrigger = System.currentTimeMillis()
-                    }
-                }
-                val shouldSuppressAds = remember(lastPairedAt, clockTrigger) {
-                    com.example.smartclick.app.ads.AdGuard.shouldSuppress(lastPairedAt)
-                }
-                if (!isPremium && !shouldSuppressAds && uiState.appsState !is InstalledChannelsState.Loading) {
-                    AdBanner()
-                    Spacer(Modifier.height(80.dp))
-                }
             }
+        }
+        if (!isPremium && !shouldSuppressAds &&
+            (!uiState.isConnected || uiState.appsState !is InstalledChannelsState.Loading)
+        ) {
+            AdBanner()
+            // MainApp leaves 6dp above the tab surface; this makes the visible gap 8dp.
+            Spacer(Modifier.height(2.dp))
         }
     }
 }
