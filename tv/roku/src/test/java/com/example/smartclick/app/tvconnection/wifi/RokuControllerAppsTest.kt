@@ -119,4 +119,34 @@ class RokuControllerAppsTest {
         assertEquals("POST", request.method)
         assertEquals("/keypress/Power", request.path)
     }
+
+    @Test fun `unmapped command returns UnsupportedCommandException and sends no network request`() = runTest {
+        connect()
+        val result = controller.sendCommand(RemoteCommand.PowerOn)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
+        assertEquals(1, server.requestCount) // Only device-info request made during connect
+    }
+
+    @Test fun `SearchContent Text and PointerMove go to special branches and do not return UnsupportedCommandException`() = runTest {
+        connect()
+
+        // SearchContent
+        server.enqueue(MockResponse().setResponseCode(200))
+        val searchResult = controller.sendCommand(RemoteCommand.SearchContent("query"))
+        assertTrue(searchResult.isSuccess)
+        assertEquals("/search/browse?keyword=query", server.takeRequest().path)
+
+        // Text
+        server.enqueue(MockResponse().setResponseCode(200))
+        val textResult = controller.sendCommand(RemoteCommand.Text("a"))
+        assertTrue(textResult.isSuccess)
+        assertEquals("/keypress/Lit_a", server.takeRequest().path)
+
+        // PointerMove
+        server.enqueue(MockResponse().setResponseCode(200))
+        val pointerResult = controller.sendCommand(RemoteCommand.PointerMove(60f, 0f))
+        assertTrue(pointerResult.isSuccess)
+        assertEquals("/keypress/Right", server.takeRequest().path)
+    }
 }

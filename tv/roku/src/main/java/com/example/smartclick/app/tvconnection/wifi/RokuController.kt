@@ -126,7 +126,7 @@ class RokuController @Inject constructor(
                             for (char in command.text) {
                                 // encode individual character, replacing '+' with '%20' for spaces
                                 val encoded = URLEncoder.encode(char.toString(), "UTF-8").replace("+", "%20")
-                                val url = "http://${dev.ipAddress}:8060/keypress/Lit_$encoded"
+                                val url = endpoint(dev, "/keypress/Lit_$encoded")
                                 val result = postToRoku(url)
                                 if (result.isFailure) {
                                     lastResult = result
@@ -165,7 +165,7 @@ class RokuController @Inject constructor(
                             } else {
                                 var lastRes = Result.success(Unit)
                                 for (key in keysToPress) {
-                                    val url = "http://${dev.ipAddress}:8060/keypress/$key"
+                                    val url = endpoint(dev, "/keypress/$key")
                                     lastRes = postToRoku(url)
                                     if (lastRes.isFailure) break
                                 }
@@ -174,7 +174,7 @@ class RokuController @Inject constructor(
                         }
                         is RemoteCommand.SearchContent -> {
                             val encodedQuery = URLEncoder.encode(command.query, "UTF-8").replace("+", "%20")
-                            val url = "http://${dev.ipAddress}:8060/search/browse?keyword=$encodedQuery"
+                            val url = endpoint(dev, "/search/browse?keyword=$encodedQuery")
                             postToRoku(url)
                         }
                         else -> {
