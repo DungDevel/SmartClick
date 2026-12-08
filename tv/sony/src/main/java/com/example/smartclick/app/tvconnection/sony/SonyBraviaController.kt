@@ -2,6 +2,7 @@ package com.example.smartclick.app.tvconnection.sony
 
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
@@ -68,7 +69,7 @@ class SonyBraviaController(
     }
 
     override suspend fun sendCommand(command: RemoteCommand): Result<Unit> = withContext(Dispatchers.IO) {
-        val soapBody = SonyKeyMapper.mapCommandToIrcc(command) ?: return@withContext Result.success(Unit)
+        val soapBody = SonyKeyMapper.mapCommandToIrcc(command) ?: return@withContext Result.failure(UnsupportedCommandException(command))
 
         try {
             val mediaType = "text/xml; charset=utf-8".toMediaType()

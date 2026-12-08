@@ -278,4 +278,20 @@ class SendCommandUseCaseTest {
         assertEquals(SendCommandResult.SUCCESS, result)
         coVerify { mockController.sendCommand(RemoteCommand.Backspace) }
     }
+
+    @Test
+    fun `send command that returns UnsupportedCommandException returns NOT_SUPPORTED and does NOT call onCommandResult`() = runTest {
+        val connectState = MutableStateFlow<TvConnectionState>(TvConnectionState.Connected(TvDevice("1", "T", "ip", "mac")))
+        every { mockController.connectionState } returns connectState
+        every { mockController.capabilities } returns setOf(TvCapability.DPAD)
+        coEvery { mockController.sendCommand(any()) } returns Result.failure(com.example.smartclick.app.domain.connection.UnsupportedCommandException(RemoteCommand.DPadUp))
+
+        val result1 = useCase(RemoteCommand.DPadUp)
+        val result2 = useCase(RemoteCommand.DPadUp)
+
+        assertEquals(SendCommandResult.NOT_SUPPORTED, result1)
+        assertEquals(SendCommandResult.NOT_SUPPORTED, result2)
+        coVerify(exactly = 2) { mockController.sendCommand(RemoteCommand.DPadUp) }
+        coVerify(exactly = 0) { mockReconnectWatcher.onCommandResult(any()) }
+    }
 }

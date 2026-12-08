@@ -3,6 +3,7 @@ package com.example.smartclick.app.tvconnection.lg
 import com.example.smartclick.app.domain.connection.ConnectProgress
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
@@ -298,7 +299,7 @@ class LgWebOsController(
                 ws.send(req.toString())
                 return Result.success(Unit)
             }
-            else -> return Result.failure(Exception("Unsupported command on LG WebOS"))
+            else -> return Result.failure(UnsupportedCommandException(command))
         }
     }
 

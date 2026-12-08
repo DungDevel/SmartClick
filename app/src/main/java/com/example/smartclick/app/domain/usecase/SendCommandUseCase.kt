@@ -4,6 +4,7 @@ import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.connection.IActiveTvSession
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.connection.ReconnectWatcher
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.TvCapability
 import javax.inject.Inject
 
@@ -26,8 +27,19 @@ class SendCommandUseCase @Inject constructor(
 
         return if (controller.connectionState.value is TvConnectionState.Connected) {
             val result = controller.sendCommand(actualCommand)
-            reconnectWatcher.onCommandResult(result.isSuccess)
-            if (result.isSuccess) SendCommandResult.SUCCESS else SendCommandResult.FAILED
+            when {
+                result.isSuccess -> {
+                    reconnectWatcher.onCommandResult(true)
+                    SendCommandResult.SUCCESS
+                }
+                result.exceptionOrNull() is UnsupportedCommandException -> {
+                    SendCommandResult.NOT_SUPPORTED
+                }
+                else -> {
+                    reconnectWatcher.onCommandResult(false)
+                    SendCommandResult.FAILED
+                }
+            }
         } else {
             SendCommandResult.NOT_CONNECTED
         }

@@ -119,4 +119,12 @@ class AndroidTvDriverTest : AbstractDriverContractTest() {
         assertNotNull(castController)
         assertTrue(castController is GoogleCastController)
     }
+
+    @Test
+    fun `AndroidTvRemoteSession sendCommand returns UnsupportedCommandException for unmapped command`() = runTest {
+        val session = AndroidTvRemoteSession("127.0.0.1", 6466, Pair(mockk(relaxed = true), mockk(relaxed = true)), null)
+        val result = session.sendCommand(com.example.smartclick.app.domain.model.RemoteCommand.SearchContent("test"))
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
+    }
 }

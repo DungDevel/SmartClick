@@ -6,6 +6,7 @@ import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.ScreenCaptureProvider
 import com.example.smartclick.app.domain.connection.UnsupportedScreenCaptureProvider
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
@@ -186,27 +187,25 @@ class AndroidTvRemoteSession(
     }
 
     override suspend fun sendCommand(command: RemoteCommand): Result<Unit> = withContext(Dispatchers.IO) {
+        val keyCode = AndroidTvKeyMapper.mapCommand(command)
+            ?: return@withContext Result.failure(UnsupportedCommandException(command))
+
         if (socket == null || outputStream == null) {
             return@withContext Result.failure(Exception("Not connected"))
         }
 
-        val keyCode = AndroidTvKeyMapper.mapCommand(command)
-        if (keyCode != null) {
-            try {
-                val msg = RemoteMessage.newBuilder()
-                    .setRemoteKeyInject(
-                        RemoteKeyInject.newBuilder()
-                            .setKeyCode(keyCode)
-                            .setDirection(RemoteDirection.SHORT)
-                            .build()
-                    ).build()
-                sendMsg(msg)
-                Result.success(Unit)
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        } else {
-            Result.failure(Exception("Command not supported or not implemented yet"))
+        try {
+            val msg = RemoteMessage.newBuilder()
+                .setRemoteKeyInject(
+                    RemoteKeyInject.newBuilder()
+                        .setKeyCode(keyCode)
+                        .setDirection(RemoteDirection.SHORT)
+                        .build()
+                ).build()
+            sendMsg(msg)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

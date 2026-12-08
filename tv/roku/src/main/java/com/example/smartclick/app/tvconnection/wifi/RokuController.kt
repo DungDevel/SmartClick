@@ -8,6 +8,7 @@ import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.ICastController
 import com.example.smartclick.app.domain.connection.TvConnectionState
+import com.example.smartclick.app.domain.connection.UnsupportedCommandException
 import com.example.smartclick.app.domain.cast.CastPlaybackState
 import com.example.smartclick.app.domain.cast.CastSessionInfo
 import com.example.smartclick.app.domain.cast.CastCommand
@@ -125,7 +126,7 @@ class RokuController @Inject constructor(
                             for (char in command.text) {
                                 // encode individual character, replacing '+' with '%20' for spaces
                                 val encoded = URLEncoder.encode(char.toString(), "UTF-8").replace("+", "%20")
-                                val url = "http://${dev.ipAddress}:8060/keypress/Lit_$encoded"
+                                val url = endpoint(dev, "/keypress/Lit_$encoded")
                                 val result = postToRoku(url)
                                 if (result.isFailure) {
                                     lastResult = result
@@ -164,7 +165,7 @@ class RokuController @Inject constructor(
                             } else {
                                 var lastRes = Result.success(Unit)
                                 for (key in keysToPress) {
-                                    val url = "http://${dev.ipAddress}:8060/keypress/$key"
+                                    val url = endpoint(dev, "/keypress/$key")
                                     lastRes = postToRoku(url)
                                     if (lastRes.isFailure) break
                                 }
@@ -173,13 +174,13 @@ class RokuController @Inject constructor(
                         }
                         is RemoteCommand.SearchContent -> {
                             val encodedQuery = URLEncoder.encode(command.query, "UTF-8").replace("+", "%20")
-                            val url = "http://${dev.ipAddress}:8060/search/browse?keyword=$encodedQuery"
+                            val url = endpoint(dev, "/search/browse?keyword=$encodedQuery")
                             postToRoku(url)
                         }
                         else -> {
                             val key = mapCommandToRokuKey(command)
                             if (key == null) {
-                                Result.success(Unit)
+                                Result.failure(UnsupportedCommandException(command))
                             } else {
                                 val url = endpoint(dev, "/keypress/$key")
                                 postToRoku(url)
