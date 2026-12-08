@@ -49,7 +49,8 @@ class LgWebOsDriver @Inject constructor(
         TvCapability.CAST_IMAGE,
         TvCapability.CAST_VIDEO,
         TvCapability.CAST_AUDIO,
-        TvCapability.CAST_PLAYBACK
+        TvCapability.CAST_PLAYBACK,
+        TvCapability.FAVORITES
     )
 
     private val tofuTrustManager = com.example.smartclick.app.tvconnection.security.PinningTrustManager(expectedSha256 = null, isPairing = true)

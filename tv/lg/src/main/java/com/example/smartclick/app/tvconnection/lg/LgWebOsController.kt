@@ -45,7 +45,8 @@ class LgWebOsController(
         TvCapability.CHANNEL_CONTROL,
         TvCapability.BACKSPACE,
         TvCapability.MUTE_ON_OFF,
-        TvCapability.POWER_OFF
+        TvCapability.POWER_OFF,
+        TvCapability.FAVORITES
     )
 
     private var commandIdCounter = 1
@@ -239,6 +240,8 @@ class LgWebOsController(
             RemoteCommand.Ok -> "ENTER"
             RemoteCommand.Back -> "BACK"
             RemoteCommand.Home -> "HOME"
+            // Nguồn: nguồn cộng đồng (gist Simon34545), chưa kiểm chứng trên TV thật
+            RemoteCommand.Favorites -> "FAVORITES"
             is RemoteCommand.PointerMove -> null // Special case if we implement actual mouse motion
             is RemoteCommand.PointerClick -> "ENTER"
             else -> null

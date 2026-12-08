@@ -133,11 +133,12 @@ class LgWebOsDriverTest : com.example.smartclick.app.domain.connection.contract.
     // ---------------------------------------------------------------------
 
     @Test
-    fun `driver declares correct capabilities including BACKSPACE`() {
+    fun `driver declares correct capabilities including BACKSPACE and FAVORITES`() {
         val driver = LgWebOsDriver(mockk(relaxed = true))
         assertTrue(driver.capabilities.contains(TvCapability.BACKSPACE))
         assertTrue(driver.capabilities.contains(TvCapability.VOLUME))
         assertTrue(driver.capabilities.contains(TvCapability.POINTER))
+        assertTrue(driver.capabilities.contains(TvCapability.FAVORITES))
     }
 
     // ---------------------------------------------------------------------
