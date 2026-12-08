@@ -52,6 +52,14 @@ class RokuDriverTest : AbstractDriverContractTest() {
     }
 
     @Test
+    fun `capabilities should not include FAVORITES`() {
+        org.junit.Assert.assertFalse(
+            "Roku capability should not contain FAVORITES",
+            RokuDriver.ROKU_CAPABILITIES.contains(TvCapability.FAVORITES)
+        )
+    }
+
+    @Test
     fun `fingerprint rejects non private destination before making a request`() = kotlinx.coroutines.test.runTest {
         val driver = RokuDriver(
             rokuControllerProvider = { mockk<RokuController>(relaxed = true) },

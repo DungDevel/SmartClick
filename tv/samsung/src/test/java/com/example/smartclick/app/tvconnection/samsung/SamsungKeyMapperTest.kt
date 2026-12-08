@@ -23,6 +23,7 @@ class SamsungKeyMapperTest {
         assertEquals("KEY_CHUP", SamsungKeyMapper.mapCommand(RemoteCommand.ChannelUp))
         assertEquals("KEY_CHDOWN", SamsungKeyMapper.mapCommand(RemoteCommand.ChannelDown))
         assertEquals("KEY_SEARCH", SamsungKeyMapper.mapCommand(RemoteCommand.OpenSearchUi))
+        assertEquals("KEY_FAVCH", SamsungKeyMapper.mapCommand(RemoteCommand.Favorites))
     }
 
     @Test

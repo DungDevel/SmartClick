@@ -49,7 +49,8 @@ object AndroidTvKeyMapper {
             // Text, PointerMove, PointerClick need special handling
             is RemoteCommand.Text,
             is RemoteCommand.PointerMove,
-            is RemoteCommand.PointerClick -> null
+            is RemoteCommand.PointerClick,
+            is RemoteCommand.Favorites -> null
         }
     }
 }

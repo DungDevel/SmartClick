@@ -415,6 +415,7 @@ class RokuController @Inject constructor(
             is RemoteCommand.Text -> null // Handled separately
             is RemoteCommand.PointerMove -> null // Handled separately
             is RemoteCommand.PointerClick -> "Select"
+            is RemoteCommand.Favorites -> null
         }
     }
 

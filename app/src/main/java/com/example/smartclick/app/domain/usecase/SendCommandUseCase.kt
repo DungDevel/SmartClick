@@ -77,6 +77,9 @@ class SendCommandUseCase @Inject constructor(
             is RemoteCommand.ChannelUp, is RemoteCommand.ChannelDown -> {
                 if (caps.contains(TvCapability.CHANNEL_CONTROL)) command else null
             }
+            is RemoteCommand.Favorites -> {
+                if (caps.contains(TvCapability.FAVORITES)) command else null
+            }
             is RemoteCommand.PointerMove, is RemoteCommand.PointerClick -> {
                 if (caps.contains(TvCapability.POINTER)) command else null
             }

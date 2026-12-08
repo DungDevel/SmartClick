@@ -403,4 +403,5 @@
     <string name="screenshot_support_needs_setup">Kurulum gerekli</string>
     <string name="screenshot_support_unsupported">Desteklenmiyor</string>
     <string name="screenshot_support_unknown">Bilinmiyor</string>
+    <string name="btn_favorites">Favoriler</string>
 </resources>

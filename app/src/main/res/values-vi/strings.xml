@@ -421,4 +421,5 @@ một cách dễ dàng</string>
     <string name="screenshot_support_needs_setup">Cần thiết lập</string>
     <string name="screenshot_support_unsupported">Không được hỗ trợ</string>
     <string name="screenshot_support_unknown">Chưa rõ</string>
+    <string name="btn_favorites">Yêu thích</string>
 </resources>

@@ -129,5 +129,11 @@ class SamsungTizenDriverTest : AbstractDriverContractTest() {
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is com.example.smartclick.app.domain.connection.UnsupportedCommandException)
     }
+
+    @Test
+    fun `capabilities should include FAVORITES`() {
+        val driver = SamsungTizenDriver(context, localMediaServer)
+        assertTrue(TvCapability.FAVORITES in driver.capabilities)
+    }
 }
 

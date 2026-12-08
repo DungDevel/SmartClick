@@ -411,4 +411,5 @@
     <string name="screenshot_support_needs_setup">Требуется настройка</string>
     <string name="screenshot_support_unsupported">Не поддерживается</string>
     <string name="screenshot_support_unknown">Неизвестно</string>
+    <string name="btn_favorites">Избранное</string>
 </resources>

@@ -53,7 +53,8 @@ class SamsungTizenDriver @Inject constructor(
         TvCapability.CAST_VIDEO,
         TvCapability.CAST_AUDIO,
         TvCapability.CAST_PLAYBACK,
-        TvCapability.CAST_SEEK
+        TvCapability.CAST_SEEK,
+        TvCapability.FAVORITES
     )
 
     private val applicationName = "SmartClick"

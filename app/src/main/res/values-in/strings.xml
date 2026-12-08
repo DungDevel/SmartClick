@@ -400,4 +400,5 @@ Dengan Mudah</string>
     <string name="screenshot_support_needs_setup">Perlu penyiapan</string>
     <string name="screenshot_support_unsupported">Tidak didukung</string>
     <string name="screenshot_support_unknown">Tidak diketahui</string>
+    <string name="btn_favorites">Favorit</string>
 </resources>

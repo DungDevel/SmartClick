@@ -89,4 +89,9 @@ class HeldCommandRepeaterTest {
 
         assertEquals(1, sent)
     }
+
+    @Test
+    fun `isRepeatableHeldCommand returns false for Favorites`() {
+        org.junit.Assert.assertFalse(isRepeatableHeldCommand(com.example.smartclick.app.domain.model.RemoteCommand.Favorites))
+    }
 }
