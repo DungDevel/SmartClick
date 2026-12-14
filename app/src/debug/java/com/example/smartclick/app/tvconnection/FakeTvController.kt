@@ -62,10 +62,14 @@ class FakeTvController @Inject constructor() : ITvController {
     }
 
     override suspend fun getApps(): Result<List<TvApp>> {
-        val mockApps = listOf(
+        val mockApps = mutableListOf(
             TvApp("12", "Netflix", null),
             TvApp("837", "YouTube", null)
         )
+        for (i in 3..31) {
+            if (i == 12) continue
+            mockApps.add(TvApp(i.toString(), "App $i", null))
+        }
         return Result.success(mockApps)
     }
 

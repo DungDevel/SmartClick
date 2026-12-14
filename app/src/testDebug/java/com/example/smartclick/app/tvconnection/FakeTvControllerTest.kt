@@ -24,4 +24,19 @@ class FakeTvControllerTest {
         assertEquals(device, controller.device)
         assertEquals(TvConnectionState.Connected(device), controller.connectionState.value)
     }
+
+    @Test
+    fun `getApps returns 30 apps with Netflix and YouTube first and unique ids`() = runTest {
+        val controller = FakeTvController()
+        val result = controller.getApps()
+        assertTrue(result.isSuccess)
+        val apps = result.getOrNull() ?: emptyList()
+        assertEquals(30, apps.size)
+        assertEquals("12", apps[0].id)
+        assertEquals("Netflix", apps[0].name)
+        assertEquals("837", apps[1].id)
+        assertEquals("YouTube", apps[1].name)
+        val uniqueIds = apps.map { it.id }.toSet()
+        assertEquals(30, uniqueIds.size)
+    }
 }
