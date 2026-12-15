@@ -51,4 +51,19 @@ class FakeTvControllerTest {
         assertTrue(result.isSuccess)
         assertEquals(com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING, controller.castPlaybackState.value)
     }
+
+    @Test
+    fun `fake tv device includes cast capabilities`() = runTest {
+        val controller = FakeTvController()
+        val device = TvDevice(
+            id = "smartclick-fake-tv-debug",
+            name = "Fake TV (debug)",
+            ipAddress = "127.0.0.1",
+            macAddress = "00:00:00:00:00:00",
+            protocol = TvProtocol.UNKNOWN,
+            capabilities = controller.capabilities
+        )
+        assertTrue(device.capabilities.contains(TvCapability.CAST_IMAGE))
+        assertTrue(device.capabilities.contains(TvCapability.CAST_VIDEO))
+    }
 }

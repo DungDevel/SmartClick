@@ -103,7 +103,8 @@ class AdsTestViewModel @Inject constructor(
                 macAddress = "00:00:00:00:00:00",
                 brand = "Debug",
                 isPaired = true,
-                protocol = TvProtocol.UNKNOWN
+                protocol = TvProtocol.UNKNOWN,
+                capabilities = fakeTvController.capabilities
             )
             activeTvSession.setActiveController(fakeTvController)
             val result = fakeTvController.connect(device)
