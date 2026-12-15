@@ -1,18 +1,23 @@
 package com.example.smartclick.app.tvconnection
 
+import com.example.smartclick.app.domain.connection.ICastController
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.TvConnectionState
-
+import com.example.smartclick.app.domain.cast.CastCommand
+import com.example.smartclick.app.domain.cast.CastPlaybackState
+import com.example.smartclick.app.domain.cast.CastSessionInfo
+import com.example.smartclick.app.domain.model.CastMediaType
 import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-class FakeTvController @Inject constructor() : ITvController {
+class FakeTvController @Inject constructor() : ITvController, ICastController {
     private val _connectionState = MutableStateFlow<TvConnectionState>(TvConnectionState.Idle)
     override val connectionState: StateFlow<TvConnectionState> = _connectionState.asStateFlow()
 
@@ -27,8 +32,16 @@ class FakeTvController @Inject constructor() : ITvController {
         TvCapability.DPAD,
         TvCapability.KEYBOARD_TEXT,
         TvCapability.INSTALLED_APPS,
-        TvCapability.FAVORITES
+        TvCapability.FAVORITES,
+        TvCapability.CAST_IMAGE,
+        TvCapability.CAST_VIDEO
     )
+
+    private val _castPlaybackState = MutableStateFlow(CastPlaybackState.IDLE)
+    override val castPlaybackState: StateFlow<CastPlaybackState> = _castPlaybackState.asStateFlow()
+
+    private val _castSessionInfo = MutableStateFlow(CastSessionInfo())
+    override val castSessionInfo: StateFlow<CastSessionInfo> = _castSessionInfo.asStateFlow()
 
     // Tests configure this to mock network errors
     var failConnect = false
@@ -57,7 +70,7 @@ class FakeTvController @Inject constructor() : ITvController {
         if (failCommands) {
             return Result.failure(Exception("Fake commands failed."))
         }
-        println("FakeTvController: Sent $command successfully.")
+        println("FakeTv: FakeTvController: Sent $command successfully.")
         return Result.success(Unit)
     }
 
@@ -74,8 +87,38 @@ class FakeTvController @Inject constructor() : ITvController {
     }
 
     override suspend fun launchApp(appId: String): Result<Unit> {
-        println("FakeTvController: Launched app $appId successfully.")
+        println("FakeTv: FakeTvController: Launched app $appId successfully.")
+        return Result.success(Unit)
+    }
+
+    override suspend fun castMedia(url: String, mimeType: String, type: CastMediaType, title: String): Result<Unit> {
+        println("FakeTv: FakeTvController: Casting media title='$title', type=$type, mime=$mimeType, url=$url")
+        _castSessionInfo.value = CastSessionInfo(currentUrl = url)
+        _castPlaybackState.value = CastPlaybackState.BUFFERING
+        delay(500L)
+        _castPlaybackState.value = CastPlaybackState.PLAYING
+        return Result.success(Unit)
+    }
+
+    override suspend fun controlCast(command: CastCommand): Result<Unit> {
+        println("FakeTv: FakeTvController: controlCast $command")
+        when (command) {
+            CastCommand.Play -> _castPlaybackState.value = CastPlaybackState.PLAYING
+            CastCommand.Pause -> _castPlaybackState.value = CastPlaybackState.PAUSED
+            CastCommand.Stop -> _castPlaybackState.value = CastPlaybackState.IDLE
+            is CastCommand.SeekTo -> {}
+            is CastCommand.SeekBy -> {}
+            is CastCommand.SetVolume -> {}
+            CastCommand.Mute -> {}
+            CastCommand.Unmute -> {}
+        }
+        return Result.success(Unit)
+    }
+
+    override suspend fun teardown(): Result<Unit> {
+        println("FakeTv: FakeTvController: teardown")
+        _castPlaybackState.value = CastPlaybackState.IDLE
+        _castSessionInfo.value = CastSessionInfo()
         return Result.success(Unit)
     }
 }
-

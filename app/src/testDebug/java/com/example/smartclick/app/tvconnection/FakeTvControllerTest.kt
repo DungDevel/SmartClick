@@ -3,6 +3,7 @@ package com.example.smartclick.app.tvconnection
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.model.TvProtocol
+import com.example.smartclick.app.domain.model.TvCapability
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,5 +39,16 @@ class FakeTvControllerTest {
         assertEquals("YouTube", apps[1].name)
         val uniqueIds = apps.map { it.id }.toSet()
         assertEquals(30, uniqueIds.size)
+    }
+
+    @Test
+    fun `controller supports casting capabilities and castMedia succeeds`() = runTest {
+        val controller = FakeTvController()
+        assertTrue(controller.capabilities.contains(TvCapability.CAST_IMAGE))
+        assertTrue(controller.capabilities.contains(TvCapability.CAST_VIDEO))
+
+        val result = controller.castMedia("content://media/external/images/media/1", "image/jpeg", com.example.smartclick.app.domain.model.CastMediaType.PHOTO, "Test Image")
+        assertTrue(result.isSuccess)
+        assertEquals(com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING, controller.castPlaybackState.value)
     }
 }
