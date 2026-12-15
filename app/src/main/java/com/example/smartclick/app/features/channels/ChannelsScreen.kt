@@ -142,9 +142,9 @@ fun ChannelsScreen(
                                         unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                                         isPremium = isPremium,
                                         isCasting = false,
-                                        lastPairedAt = lastPairedAt
+                                        lastPairedAt = lastPairedAt,
+                                        bottomSpacing = 10.dp
                                     )
-                                    Spacer(Modifier.height(10.dp))
                                 }
                             }
                             uiState.launchSucceeded?.let { succeeded ->
@@ -217,9 +217,9 @@ fun YourTvAppsSection(
                             unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                             isPremium = isPremium,
                             isCasting = false,
-                            lastPairedAt = lastPairedAt
+                            lastPairedAt = lastPairedAt,
+                            bottomSpacing = 10.dp
                         )
-                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }

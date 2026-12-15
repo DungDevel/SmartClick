@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.smartclick.BuildConfig
@@ -35,7 +36,8 @@ fun NativeAdCard(
     isPremium: Boolean,
     isCasting: Boolean,
     lastPairedAt: Long,
-    isCompact: Boolean = false
+    isCompact: Boolean = false,
+    bottomSpacing: Dp = 0.dp
 ) {
     if (isPremium) {
         LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
@@ -128,13 +130,16 @@ fun NativeAdCard(
     val colors = SmartClickThemeTokens.colors
     val adLabel = stringResource(R.string.ad_label)
 
+    val cardModifier = Modifier
+        .fillMaxWidth()
+        .let { if (bottomSpacing > 0.dp) it.padding(bottom = bottomSpacing) else it }
+        .clip(RoundedCornerShape(18.dp))
+        .background(colors.surf)
+        .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
+        .padding(10.dp)
+
     AndroidView(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.surf)
-            .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
-            .padding(10.dp),
+        modifier = cardModifier,
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
             view.layoutParams = android.view.ViewGroup.LayoutParams(
