@@ -144,6 +144,7 @@ fun ChannelsScreen(
                                         isCasting = false,
                                         lastPairedAt = lastPairedAt
                                     )
+                                    Spacer(Modifier.height(10.dp))
                                 }
                             }
                             uiState.launchSucceeded?.let { succeeded ->
@@ -218,6 +219,7 @@ fun YourTvAppsSection(
                             isCasting = false,
                             lastPairedAt = lastPairedAt
                         )
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }

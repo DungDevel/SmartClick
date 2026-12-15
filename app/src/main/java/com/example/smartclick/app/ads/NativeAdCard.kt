@@ -34,7 +34,8 @@ fun NativeAdCard(
     unitId: String,
     isPremium: Boolean,
     isCasting: Boolean,
-    lastPairedAt: Long
+    lastPairedAt: Long,
+    isCompact: Boolean = false
 ) {
     if (isPremium) {
         LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
@@ -133,18 +134,18 @@ fun NativeAdCard(
             .clip(RoundedCornerShape(18.dp))
             .background(colors.surf)
             .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
-            .padding(12.dp),
+            .padding(10.dp),
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
             view.layoutParams = android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            setupNativeAdView(view, currentAd, adLabel, colors)
+            setupNativeAdView(view, currentAd, adLabel, colors, isCompact)
             view
         },
         update = { view ->
-            setupNativeAdView(view, currentAd, adLabel, colors)
+            setupNativeAdView(view, currentAd, adLabel, colors, isCompact)
         }
     )
 }
@@ -153,7 +154,8 @@ private fun setupNativeAdView(
     view: NativeAdView,
     ad: NativeAd,
     labelText: String,
-    colors: SmartClickColors
+    colors: SmartClickColors,
+    isCompact: Boolean
 ) {
     val mediaView = view.findViewById<MediaView>(R.id.ad_media)
     val mediaContainer = view.findViewById<android.view.View>(R.id.ad_media_container)
@@ -170,7 +172,17 @@ private fun setupNativeAdView(
     // advertiserView is NOT registered as view.advertiserView so it acts as a static ad label
     view.iconView = iconView
 
-    // Media container styling & clipping (12dp rounded corners)
+    // Media container sizing & clipping (12dp rounded corners)
+    val sizePx = if (isCompact) {
+        // Dưới 120dp nên quảng cáo video không được phân phối cho vị trí này (chính sách AdMob)
+        (72f * view.resources.displayMetrics.density).toInt()
+    } else {
+        (120f * view.resources.displayMetrics.density).toInt()
+    }
+    mediaContainer?.layoutParams?.width = sizePx
+    mediaContainer?.layoutParams?.height = sizePx
+    mediaContainer?.requestLayout()
+
     val mediaBg = android.graphics.drawable.GradientDrawable().apply {
         shape = android.graphics.drawable.GradientDrawable.RECTANGLE
         cornerRadius = 12f * view.resources.displayMetrics.density
