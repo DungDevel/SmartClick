@@ -301,138 +301,138 @@ fun CastScreen(
                     }
                 }
             }
-        }
 
-        // Scrollable Media Grid
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState)
-                .padding(12.dp)
-        ) {
-            val chunkedMedia = uiState.mediaItems.chunked(3)
-            chunkedMedia.forEach { rowMedia ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    rowMedia.forEach { media ->
-                        val isSelected = uiState.selectedMediaIds.contains(media.id)
+            // Scrollable Media Grid
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(12.dp)
+            ) {
+                val chunkedMedia = uiState.mediaItems.chunked(3)
+                chunkedMedia.forEach { rowMedia ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowMedia.forEach { media ->
+                            val isSelected = uiState.selectedMediaIds.contains(media.id)
 
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(colors.surf)
-                                .then(
-                                    if (isSelected) Modifier.border(2.5.dp, colors.acc, RoundedCornerShape(12.dp))
-                                    else Modifier
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.surf)
+                                    .then(
+                                        if (isSelected) Modifier.border(2.5.dp, colors.acc, RoundedCornerShape(12.dp))
+                                        else Modifier
+                                    )
+                                    .clickable {
+                                        viewModel.toggleSelection(media.id)
+                                    }
+                            ) {
+                                Text(
+                                    text = media.title,
+                                    color = colors.tx1,
+                                    modifier = Modifier.align(Alignment.Center).padding(8.dp),
+                                    fontWeight = FontWeight.SemiBold
                                 )
-                                .clickable {
-                                    viewModel.toggleSelection(media.id)
+                                if (media.mimeType.startsWith("video")) {
+                                    // Video badge
+                                    Row(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomStart)
+                                            .padding(5.dp)
+                                            .background(Color.Black.copy(alpha = 0.65f), CircleShape)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text("▶", color = Color.White, fontSize = 8.sp)
+                                    }
                                 }
-                        ) {
-                            Text(
-                                text = media.title,
-                                color = colors.tx1,
-                                modifier = Modifier.align(Alignment.Center).padding(8.dp),
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            if (media.mimeType.startsWith("video")) {
-                                // Video badge
-                                Row(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(5.dp)
-                                        .background(Color.Black.copy(alpha = 0.65f), CircleShape)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Text("▶", color = Color.White, fontSize = 8.sp)
-                                }
-                            }
 
-                            if (isSelected) {
-                                // Selected Overlay
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(colors.acc.copy(alpha = 0.3f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                if (isSelected) {
+                                    // Selected Overlay
                                     Box(
                                         modifier = Modifier
-                                            .size(24.dp)
-                                            .background(colors.acc, CircleShape),
+                                            .fillMaxSize()
+                                            .background(colors.acc.copy(alpha = 0.3f)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Box(
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .background(colors.acc, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    if (rowMedia.size < 3) {
-                        repeat(3 - rowMedia.size) {
-                            Spacer(modifier = Modifier.weight(1f))
+                        if (rowMedia.size < 3) {
+                            repeat(3 - rowMedia.size) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Bottom Target Action & Pinned Native Ad
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.surf)
-        ) {
-            HorizontalDivider(color = colors.bord)
-            if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
-                Box(
-                    Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
-                ) {
-                    val count = uiState.selectedMediaIds.size
-                    Button(
-                        onClick = { viewModel.startCasting() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.acc,
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(
-                            text = "📺 " + pluralStringResource(R.plurals.cast_items, count, count),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
-                }
-            } else {
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            Box(
+            // Bottom Target Action & Pinned Native Ad
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 12.dp)
+                    .background(colors.surf)
             ) {
-                com.example.smartclick.app.ads.NativeAdCard(
-                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
-                    isPremium = isPremium,
-                    isCasting = uiState.isCasting,
-                    lastPairedAt = lastPairedAt,
-                    isCompact = true
-                )
+                HorizontalDivider(color = colors.bord)
+                if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
+                    Box(
+                        Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
+                    ) {
+                        val count = uiState.selectedMediaIds.size
+                        Button(
+                            onClick = { viewModel.startCasting() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.acc,
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(
+                                text = "📺 " + pluralStringResource(R.plurals.cast_items, count, count),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 12.dp)
+                ) {
+                    com.example.smartclick.app.ads.NativeAdCard(
+                        unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
+                        isPremium = isPremium,
+                        isCasting = uiState.isCasting,
+                        lastPairedAt = lastPairedAt,
+                        isCompact = true
+                    )
+                }
             }
         }
     }
