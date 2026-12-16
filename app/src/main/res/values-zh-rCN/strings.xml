@@ -107,6 +107,7 @@
     <string name="cast_action_retry">重试</string>
     <string name="cast_action_repair">移除电视并重新配对</string>
     <string name="cast_action_choose">选择媒体</string>
+    <string name="cast_next">下一张</string>
     <string name="cast_error_device_not_found">未找到电视。请检查连接并重试。</string>
     <string name="cast_error_invalid_source">此媒体来源不受支持。请从照片或视频中选择。</string>
     <string name="cast_error_network">网络错误。请检查Wi-Fi并重试。</string>

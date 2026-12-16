@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Retry</string>
     <string name="cast_action_repair">Remove TV and pair again</string>
     <string name="cast_action_choose">Choose media</string>
+    <string name="cast_next">Suivant</string>
     <string name="cast_error_device_not_found">Téléviseur introuvable. Vérifiez la connexion et réessayez.</string>
     <string name="cast_error_invalid_source">Cette source multimédia n est pas prise en charge. Choisissez-la dans Photos ou Vidéos.</string>
     <string name="cast_error_network">Erreur réseau. Vérifiez votre Wi-Fi et réessayez.</string>

@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Opnieuw proberen</string>
     <string name="cast_action_repair">Tv verwijderen en opnieuw koppelen</string>
     <string name="cast_action_choose">Media kiezen</string>
+    <string name="cast_next">Volgende</string>
     <string name="cast_error_device_not_found">Tv niet gevonden. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="cast_error_invalid_source">Deze mediabron wordt niet ondersteund. Kies deze in Foto\'s of Video\'s.</string>
     <string name="cast_error_network">Netwerkfout. Controleer uw wifi en probeer het opnieuw.</string>

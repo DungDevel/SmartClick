@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Riprova</string>
     <string name="cast_action_repair">Rimuovi TV e associa di nuovo</string>
     <string name="cast_action_choose">Scegli contenuto</string>
+    <string name="cast_next">Avanti</string>
     <string name="cast_error_device_not_found">TV non trovata. Verifichi la connessione e riprovi.</string>
     <string name="cast_error_invalid_source">Questa origine multimediale non è supportata. La scelga in Foto o Video.</string>
     <string name="cast_error_network">Errore di rete. Verifichi la Sua rete Wi-Fi e riprovi.</string>

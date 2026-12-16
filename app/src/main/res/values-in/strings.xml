@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Coba Lagi</string>
     <string name="cast_action_repair">Hapus TV dan pasangkan lagi</string>
     <string name="cast_action_choose">Pilih media</string>
+    <string name="cast_next">Berikutnya</string>
     <string name="cast_error_device_not_found">TV tidak ditemukan. Periksa koneksi dan coba lagi.</string>
     <string name="cast_error_invalid_source">Sumber media ini tidak didukung. Pilih dari Foto atau Video.</string>
     <string name="cast_error_network">Galat jaringan. Periksa Wi-Fi Anda dan coba lagi.</string>

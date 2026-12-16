@@ -107,6 +107,7 @@
     <string name="cast_action_retry">再試行</string>
     <string name="cast_action_repair">テレビを削除して再度ペアリング</string>
     <string name="cast_action_choose">メディアを選択</string>
+    <string name="cast_next">次へ</string>
     <string name="cast_error_device_not_found">テレビが見つかりません。接続を確認して再試行してください。</string>
     <string name="cast_error_invalid_source">このメディアソースはサポートされていません。写真または動画から選択してください。</string>
     <string name="cast_error_network">ネットワークエラー。Wi-Fiを確認して再試行してください。</string>

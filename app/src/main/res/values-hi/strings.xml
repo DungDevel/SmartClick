@@ -127,6 +127,7 @@
     <string name="cast_action_retry">पुनः प्रयास करें</string>
     <string name="cast_action_repair">टीवी हटाएं और दोबारा पेयर करें</string>
     <string name="cast_action_choose">मीडिया चुनें</string>
+    <string name="cast_next">अगला</string>
     <string name="cast_error_device_not_found">टीवी नहीं मिला। कनेक्शन जांचें और पुनः प्रयास करें।</string>
     <string name="cast_error_invalid_source">यह मीडिया स्रोत समर्थित नहीं है। इसे फ़ोटो या वीडियो से चुनें।</string>
     <string name="cast_error_network">नेटवर्क त्रुटि। अपना वाई-फ़ाई जांचें और पुनः प्रयास करें।</string>

@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Повторить</string>
     <string name="cast_action_repair">Удалить телевизор и выполнить сопряжение снова</string>
     <string name="cast_action_choose">Выбрать медиа</string>
+    <string name="cast_next">Далее</string>
     <string name="cast_error_device_not_found">Телевизор не найден. Проверьте подключение и повторите попытку.</string>
     <string name="cast_error_invalid_source">Этот источник медиа не поддерживается. Выберите его в «Фото» или «Видео».</string>
     <string name="cast_error_network">Ошибка сети. Проверьте Wi-Fi и повторите попытку.</string>

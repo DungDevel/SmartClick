@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Tekrar Dene</string>
     <string name="cast_action_repair">TV\'yi kaldır ve tekrar eşleştir</string>
     <string name="cast_action_choose">Medya seç</string>
+    <string name="cast_next">Sonraki</string>
     <string name="cast_error_device_not_found">TV bulunamadı. Bağlantıyı kontrol edip tekrar deneyin.</string>
     <string name="cast_error_invalid_source">Bu medya kaynağı desteklenmiyor. Fotoğraflar veya Videolar\'dan seçin.</string>
     <string name="cast_error_network">Ağ hatası. Wi-Fi bağlantınızı kontrol edip tekrar deneyin.</string>

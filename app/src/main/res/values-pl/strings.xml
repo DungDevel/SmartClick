@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Spróbuj ponownie</string>
     <string name="cast_action_repair">Usuń telewizor i sparuj ponownie</string>
     <string name="cast_action_choose">Wybierz media</string>
+    <string name="cast_next">Dalej</string>
     <string name="cast_error_device_not_found">Nie znaleziono telewizora. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="cast_error_invalid_source">To źródło mediów nie jest obsługiwane. Wybierz je ze Zdjęć lub Wideo.</string>
     <string name="cast_error_network">Błąd sieci. Sprawdź sieć Wi-Fi i spróbuj ponownie.</string>

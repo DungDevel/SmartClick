@@ -107,6 +107,7 @@
     <string name="cast_action_retry">ลองอีกครั้ง</string>
     <string name="cast_action_repair">ลบทีวีและจับคู่ใหม่อีกครั้ง</string>
     <string name="cast_action_choose">เลือกสื่อ</string>
+    <string name="cast_next">ถัดไป</string>
     <string name="cast_error_device_not_found">ไม่พบทีวี ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="cast_error_invalid_source">แหล่งสื่อนี้ไม่รองรับ เลือกจากรูปภาพหรือวิดีโอ</string>
     <string name="cast_error_network">ข้อผิดพลาดเครือข่าย ตรวจสอบ Wi-Fi และลองอีกครั้ง</string>
