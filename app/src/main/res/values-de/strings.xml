@@ -387,4 +387,13 @@
     <string name="screenshot_support_unsupported">Nicht unterstützt</string>
     <string name="screenshot_support_unknown">Unbekannt</string>
     <string name="btn_favorites">Favoriten</string>
+    <string name="cast_permission_explanation">SmartClick benötigt Zugriff auf die Fotos und Videos Ihres Telefons, damit Sie Medien auf Ihren Fernseher übertragen können. Ihre Fotos verbleiben auf Ihrem Gerät, es sei denn, Sie übertragen sie.</string>
+    <string name="cast_permission_grant">Zugriff gewähren</string>
+    <string name="cast_permission_settings">Einstellungen öffnen</string>
+    <string name="cast_permission_denied_title">Medienberechtigung erforderlich</string>
+    <string name="cast_permission_denied_desc">Zum Durchsuchen Ihrer Fotos und Videos ist eine Berechtigung erforderlich.</string>
+    <string name="cast_permission_partial_desc">Sie haben eingeschränkten Zugriff auf Ihre Fotos und Videos gewährt.</string>
+    <string name="cast_permission_select_more">Weitere Fotos auswählen</string>
+    <string name="cast_permission_picker_fallback">Über Fotonamen auswählen</string>
+    <string name="cast_thumbnail_description">Medien-Miniaturbild</string>
 </resources>

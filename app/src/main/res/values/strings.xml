@@ -440,4 +440,13 @@ Effortlessly
     <string name="screenshot_support_needs_setup">Setup required</string>
     <string name="screenshot_support_unsupported">Not supported</string>
     <string name="screenshot_support_unknown">Unknown</string>
+    <string name="cast_permission_explanation">SmartClick needs access to your phone\'s photos and videos so you can choose media to cast to your TV. Your photos stay on your device unless you cast them.</string>
+    <string name="cast_permission_grant">Grant Access</string>
+    <string name="cast_permission_settings">Open Settings</string>
+    <string name="cast_permission_denied_title">Media Permission Required</string>
+    <string name="cast_permission_denied_desc">Permission is required to browse your photos and videos.</string>
+    <string name="cast_permission_partial_desc">You have given partial access to your photos and videos.</string>
+    <string name="cast_permission_select_more">Select More Photos</string>
+    <string name="cast_permission_picker_fallback">Choose via Photo Picker</string>
+    <string name="cast_thumbnail_description">Media thumbnail</string>
 </resources>

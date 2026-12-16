@@ -391,4 +391,13 @@
     <string name="screenshot_support_unsupported">Não compatível</string>
     <string name="screenshot_support_unknown">Desconhecido</string>
     <string name="btn_favorites">Favoritos</string>
+    <string name="cast_permission_explanation">O SmartClick precisa de acesso às fotos e vídeos do seu telefone para que você possa escolher a mídia para transmitir para sua TV. Suas fotos permanecem no seu dispositivo, a menos que você as transmita.</string>
+    <string name="cast_permission_grant">Conceder acesso</string>
+    <string name="cast_permission_settings">Abrir configurações</string>
+    <string name="cast_permission_denied_title">Permissão de mídia necessária</string>
+    <string name="cast_permission_denied_desc">A permissão é necessária para navegar pelas suas fotos e vídeos.</string>
+    <string name="cast_permission_partial_desc">Você concedeu acesso parcial às suas fotos e vídeos.</string>
+    <string name="cast_permission_select_more">Selecionar mais fotos</string>
+    <string name="cast_permission_picker_fallback">Escolher pelo seletor de fotos</string>
+    <string name="cast_thumbnail_description">Miniatura de mídia</string>
 </resources>

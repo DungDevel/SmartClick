@@ -452,4 +452,13 @@
     <string name="screenshot_support_unsupported">समर्थित नहीं है</string>
     <string name="screenshot_support_unknown">अज्ञात</string>
     <string name="btn_favorites">पसंदीदा</string>
+    <string name="cast_permission_explanation">SmartClick को आपके फोन की फोटो और वीडियो तक पहुंच की आवश्यकता है ताकि आप टीवी पर कास्ट करने के लिए मीडिया चुन सकें। जब तक आप कास्ट नहीं करते, आपकी तस्वीरें आपके डिवाइस पर रहती हैं।</string>
+    <string name="cast_permission_grant">पहुंच प्रदान करें</string>
+    <string name="cast_permission_settings">सेटिंग्स खोलें</string>
+    <string name="cast_permission_denied_title">मीडिया अनुमति आवश्यक है</string>
+    <string name="cast_permission_denied_desc">अपनी फोटो और वीडियो ब्राउज़ करने के लिए अनुमति आवश्यक है।</string>
+    <string name="cast_permission_partial_desc">आपने अपनी फोटो और वीडियो तक आंशिक पहुंच प्रदान की है।</string>
+    <string name="cast_permission_select_more">अधिक फोटो चुनें</string>
+    <string name="cast_permission_picker_fallback">फोटो पिकर के माध्यम से चुनें</string>
+    <string name="cast_thumbnail_description">मीडिया थंबनेल</string>
 </resources>

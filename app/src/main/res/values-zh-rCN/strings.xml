@@ -402,4 +402,13 @@
     <string name="screenshot_support_unsupported">不支持</string>
     <string name="screenshot_support_unknown">未知</string>
     <string name="btn_favorites">收藏</string>
+    <string name="cast_permission_explanation">SmartClick 需要访问手机上的照片和视频，以便您选择要投屏到电视的媒体。您的照片保留在设备上，除非您将其投屏。</string>
+    <string name="cast_permission_grant">授予权限</string>
+    <string name="cast_permission_settings">打开设置</string>
+    <string name="cast_permission_denied_title">需要媒体权限</string>
+    <string name="cast_permission_denied_desc">浏览您的照片和视频需要此权限。</string>
+    <string name="cast_permission_partial_desc">您已授予对照片和视频的部分访问权限。</string>
+    <string name="cast_permission_select_more">选择更多照片</string>
+    <string name="cast_permission_picker_fallback">通过照片选择器选择</string>
+    <string name="cast_thumbnail_description">媒体缩略图</string>
 </resources>

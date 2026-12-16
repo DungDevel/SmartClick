@@ -411,4 +411,13 @@ Facilement
     <string name="screenshot_support_unsupported">Non pris en charge</string>
     <string name="screenshot_support_unknown">Inconnu</string>
     <string name="btn_favorites">Favoris</string>
+    <string name="cast_permission_explanation">SmartClick a besoin d\'accéder aux photos et vidéos de votre téléphone pour que vous puissiez choisir le contenu à diffuser sur votre téléviseur. Vos photos restent sur votre appareil sauf si vous les diffusez.</string>
+    <string name="cast_permission_grant">Autoriser l\'accès</string>
+    <string name="cast_permission_settings">Ouvrir les paramètres</string>
+    <string name="cast_permission_denied_title">Autorisation multimédia requise</string>
+    <string name="cast_permission_denied_desc">L\'autorisation est requise pour parcourir vos photos et vidéos.</string>
+    <string name="cast_permission_partial_desc">Vous avez accordé un accès partiel à vos photos et vidéos.</string>
+    <string name="cast_permission_select_more">Sélectionner plus de photos</string>
+    <string name="cast_permission_picker_fallback">Choisir via le sélecteur de photos</string>
+    <string name="cast_thumbnail_description">Miniature du média</string>
 </resources>

@@ -402,4 +402,13 @@ Dengan Mudah</string>
     <string name="screenshot_support_unsupported">Tidak didukung</string>
     <string name="screenshot_support_unknown">Tidak diketahui</string>
     <string name="btn_favorites">Favorit</string>
+    <string name="cast_permission_explanation">SmartClick memerlukan akses ke foto dan video di ponsel Anda agar Anda dapat memilih media untuk dicasting ke TV. Foto Anda tetap berada di perangkat Anda kecuali Anda mencastingnya.</string>
+    <string name="cast_permission_grant">Berikan Akses</string>
+    <string name="cast_permission_settings">Buka Pengaturan</string>
+    <string name="cast_permission_denied_title">Izin Media Diperlukan</string>
+    <string name="cast_permission_denied_desc">Izin diperlukan untuk menelusuri foto dan video Anda.</string>
+    <string name="cast_permission_partial_desc">Anda telah memberikan akses sebagian ke foto dan video Anda.</string>
+    <string name="cast_permission_select_more">Pilih Lebih Banyak Foto</string>
+    <string name="cast_permission_picker_fallback">Pilih melalui Pemilih Foto</string>
+    <string name="cast_thumbnail_description">Thumbnail media</string>
 </resources>

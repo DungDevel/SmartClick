@@ -405,4 +405,13 @@
     <string name="screenshot_support_unsupported">Niet ondersteund</string>
     <string name="screenshot_support_unknown">Onbekend</string>
     <string name="btn_favorites">Favorieten</string>
+    <string name="cast_permission_explanation">SmartClick heeft toegang nodig tot de foto\'s en video\'s op je telefoon zodat je media kunt kiezen om naar je tv te casten. Je foto\'s blijven op je apparaat tenzij je ze cast.</string>
+    <string name="cast_permission_grant">Toegang verlenen</string>
+    <string name="cast_permission_settings">Instellingen openen</string>
+    <string name="cast_permission_denied_title">Media-toestemming vereist</string>
+    <string name="cast_permission_denied_desc">Toestemming is vereist om door je foto\'s en video\'s te bladeren.</string>
+    <string name="cast_permission_partial_desc">Je hebt gedeeltelijke toegang tot je foto\'s en video\'s verleend.</string>
+    <string name="cast_permission_select_more">Meer foto\'s selecteren</string>
+    <string name="cast_permission_picker_fallback">Kiezen via fotokiezer</string>
+    <string name="cast_thumbnail_description">Mediaminiatuur</string>
 </resources>

@@ -413,4 +413,13 @@
     <string name="screenshot_support_unsupported">Nieobsługiwane</string>
     <string name="screenshot_support_unknown">Nieznane</string>
     <string name="btn_favorites">Ulubione</string>
+    <string name="cast_permission_explanation">SmartClick potrzebuje dostępu do zdjęć i filmów w telefonie, aby można było wybrać media do przesyłania na telewizor. Twoje zdjęcia pozostają na urządzeniu, chyba że je przesyłasz.</string>
+    <string name="cast_permission_grant">Udziel dostępu</string>
+    <string name="cast_permission_settings">Otwórz ustawienia</string>
+    <string name="cast_permission_denied_title">Wymagane uprawnienie do multimediów</string>
+    <string name="cast_permission_denied_desc">Do przeglądania zdjęć i filmów wymagane jest uprawnienie.</string>
+    <string name="cast_permission_partial_desc">Przyznano częściowy dostęp do zdjęć i filmów.</string>
+    <string name="cast_permission_select_more">Wybierz więcej zdjęć</string>
+    <string name="cast_permission_picker_fallback">Wybierz za pomocą selektora zdjęć</string>
+    <string name="cast_thumbnail_description">Miniatura multimediów</string>
 </resources>

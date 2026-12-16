@@ -405,4 +405,13 @@
     <string name="screenshot_support_unsupported">Desteklenmiyor</string>
     <string name="screenshot_support_unknown">Bilinmiyor</string>
     <string name="btn_favorites">Favoriler</string>
+    <string name="cast_permission_explanation">SmartClick, TV\'nize aktarılacak medyayı seçebilmeniz için telefonunuzun fotoğraflarına ve videolarına erişime ihtiyaç duyar. Siz yayınlamadığınız sürece fotoğraflarınız cihazınızda kalır.</string>
+    <string name="cast_permission_grant">Erişim Ver</string>
+    <string name="cast_permission_settings">Ayarları Aç</string>
+    <string name="cast_permission_denied_title">Medya İzni Gerekli</string>
+    <string name="cast_permission_denied_desc">Fotoğraflarınıza dan videolarınıza göz atmak için izin gereklidir.</string>
+    <string name="cast_permission_partial_desc">Fotoğraflarınıza ve videolarınıza kısmi erişim verdiniz.</string>
+    <string name="cast_permission_select_more">Daha Fazla Fotoğraf Seç</string>
+    <string name="cast_permission_picker_fallback">Fotoğraf Seçici ile Seç</string>
+    <string name="cast_thumbnail_description">Medya küçük resmi</string>
 </resources>

@@ -409,4 +409,13 @@
     <string name="screenshot_support_unsupported">Non supportato</string>
     <string name="screenshot_support_unknown">Sconosciuto</string>
     <string name="btn_favorites">Preferiti</string>
+    <string name="cast_permission_explanation">SmartClick richiede l\'accesso alle foto e ai video del tuo telefono per consentirti di scegliere i file multimediali da trasmettere alla TV. Le tue foto rimangono sul tuo dispositivo a meno che tu non le trasmetta.</string>
+    <string name="cast_permission_grant">Concedi l\'accesso</string>
+    <string name="cast_permission_settings">Apri impostazioni</string>
+    <string name="cast_permission_denied_title">Autorizzazione multimediale richiesta</string>
+    <string name="cast_permission_denied_desc">È necessaria l\'autorizzazione per sfogliare foto e video.</string>
+    <string name="cast_permission_partial_desc">Hai concesso l\'accesso parziale a foto e video.</string>
+    <string name="cast_permission_select_more">Seleziona altre foto</string>
+    <string name="cast_permission_picker_fallback">Scegli tramite selettore di foto</string>
+    <string name="cast_thumbnail_description">Miniatura multimediale</string>
 </resources>

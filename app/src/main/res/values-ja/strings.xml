@@ -402,4 +402,13 @@
     <string name="screenshot_support_unsupported">非対応</string>
     <string name="screenshot_support_unknown">不明</string>
     <string name="btn_favorites">お気に入り</string>
+    <string name="cast_permission_explanation">SmartClickは、テレビにキャストするメディアを選択するため、携帯電話の写真と動画へのアクセスを必要とします。キャストしない限り、写真はデバイス内に保存されます。</string>
+    <string name="cast_permission_grant">アクセスを許可</string>
+    <string name="cast_permission_settings">設定を開く</string>
+    <string name="cast_permission_denied_title">メディア権限が必要です</string>
+    <string name="cast_permission_denied_desc">写真や動画を閲覧するには権限が必要です。</string>
+    <string name="cast_permission_partial_desc">写真と動画への部分的なアクセスが許可されています。</string>
+    <string name="cast_permission_select_more">他の写真を選択</string>
+    <string name="cast_permission_picker_fallback">フォトピッカーから選択</string>
+    <string name="cast_thumbnail_description">メディアのサムネイル</string>
 </resources>

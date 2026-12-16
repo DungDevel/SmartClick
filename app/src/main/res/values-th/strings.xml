@@ -402,4 +402,13 @@
     <string name="screenshot_support_unsupported">ไม่รองรับ</string>
     <string name="screenshot_support_unknown">ไม่ทราบ</string>
     <string name="btn_favorites">รายการโปรด</string>
+    <string name="cast_permission_explanation">SmartClick ต้องการเข้าถึงรูปภาพและวิดีโอในโทรศัพท์ของคุณเพื่อให้คุณสามารถเลือกสื่อที่จะแคสต์ไปยังทีวีได้ รูปภาพของคุณจะอยู่บนอุปกรณ์ของคุณเว้นแต่คุณจะแคสต์</string>
+    <string name="cast_permission_grant">อนุญาตการเข้าถึง</string>
+    <string name="cast_permission_settings">เปิดการตั้งค่า</string>
+    <string name="cast_permission_denied_title">จำเป็นต้องได้รับสิทธิ์เข้าถึงสื่อ</string>
+    <string name="cast_permission_denied_desc">จำเป็นต้องได้รับสิทธิ์เพื่อเรียกดูรูปภาพและวิดีโอของคุณ</string>
+    <string name="cast_permission_partial_desc">คุณได้ให้สิทธิ์เข้าถึงรูปภาพและวิดีโอบางส่วนแล้ว</string>
+    <string name="cast_permission_select_more">เลือกรูปภาพเพิ่มเติม</string>
+    <string name="cast_permission_picker_fallback">เลือกผ่านตัวเลือกรูปภาพ</string>
+    <string name="cast_thumbnail_description">รูปขนาดย่อของสื่อ</string>
 </resources>
