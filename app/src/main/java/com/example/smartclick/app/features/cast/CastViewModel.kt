@@ -423,44 +423,82 @@ class CastViewModel @Inject constructor(
 
     fun startCasting() {
         val selectedIds = _selectedMediaIds.value
-        if (selectedIds.isNotEmpty()) {
-            viewModelScope.launch {
-                val mediaList = uiState.value.mediaItems
-                val targetMedia = mediaList.firstOrNull { selectedIds.contains(it.id) }
-                if (targetMedia != null) {
-                    val mediaType = targetMedia.toCastMediaTypeOrNull()
-                    if (mediaType == null) {
-                        _uiEvents.emit(CastUiEvent.UnsupportedFormat)
-                        _selectedMediaIds.value = emptySet()
-                        return@launch
-                    }
-                    val gate = checkAccess(mediaType)
-                    if (gate != null) {
-                        _uiEvents.emit(gate)
-                        return@launch
-                    }
-                    val readable = mediaRepository.verifyReadable(targetMedia)
-                    if (readable.isFailure) {
-                        emitMediaError(readable.exceptionOrNull())
-                        _selectedMediaIds.value = emptySet()
-                        return@launch
-                    }
-                    _isCasting.value = true
-                    _requestState.value = CastRequestState.PREPARING
-                    val result = castMediaUseCase(targetMedia)
-                    if (result.isFailure) {
-                        _isCasting.value = false
-                        _requestState.value = CastRequestState.ERROR
-                        val error = result.exceptionOrNull()
-                        _uiEvents.emit(CastUiEvent.CastFailed(
-                            (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
-                        ))
-                    } else {
-                        _requestState.value = CastRequestState.SENT
-                    }
+        if (selectedIds.isEmpty()) return
+        if (selectedIds.size > 1) {
+            startMultiItemCast()
+            return
+        }
+        viewModelScope.launch {
+            val mediaList = uiState.value.mediaItems
+            val targetMedia = mediaList.firstOrNull { selectedIds.contains(it.id) }
+            if (targetMedia != null) {
+                val mediaType = targetMedia.toCastMediaTypeOrNull()
+                if (mediaType == null) {
+                    _uiEvents.emit(CastUiEvent.UnsupportedFormat)
                     _selectedMediaIds.value = emptySet()
+                    return@launch
                 }
+                val gate = checkAccess(mediaType)
+                if (gate != null) {
+                    _uiEvents.emit(gate)
+                    return@launch
+                }
+                val readable = mediaRepository.verifyReadable(targetMedia)
+                if (readable.isFailure) {
+                    emitMediaError(readable.exceptionOrNull())
+                    _selectedMediaIds.value = emptySet()
+                    return@launch
+                }
+                _isCasting.value = true
+                _requestState.value = CastRequestState.PREPARING
+                val result = castMediaUseCase(targetMedia)
+                if (result.isFailure) {
+                    _isCasting.value = false
+                    _requestState.value = CastRequestState.ERROR
+                    val error = result.exceptionOrNull()
+                    _uiEvents.emit(CastUiEvent.CastFailed(
+                        (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
+                    ))
+                } else {
+                    _requestState.value = CastRequestState.SENT
+                }
+                _selectedMediaIds.value = emptySet()
             }
+        }
+    }
+
+    fun startMultiItemCast() {
+        val selectedIds = _selectedMediaIds.value
+        if (selectedIds.isEmpty()) return
+        viewModelScope.launch {
+            val mediaList = uiState.value.mediaItems
+            val items = CastSelectionLogic.playlistItems(mediaList, selectedIds)
+            if (items.isNotEmpty()) {
+                val device = activeDevice.value
+                val reliableEnd = device?.capabilities?.contains(TvCapability.CAST_PLAYBACK) ?: true
+                val filteredItems = if (!reliableEnd) {
+                    items.filter { !it.mimeType.startsWith("video/") }
+                } else {
+                    items
+                }
+                if (filteredItems.isEmpty()) {
+                    _uiEvents.emit(CastUiEvent.PlaylistNotSupported)
+                    return@launch
+                }
+                _isCasting.value = true
+                _requestState.value = CastRequestState.SENT
+                playlistController.start(filteredItems, autoAdvancePhotos = false)
+                _selectedMediaIds.value = emptySet()
+            }
+        }
+    }
+
+    fun retry() {
+        val playlist = uiState.value.playlist
+        if (playlist.status == PlaylistStatus.ERROR || playlist.items.isNotEmpty()) {
+            playlistController.moveToIndex(playlist.currentIndex)
+        } else {
+            startCasting()
         }
     }
 
@@ -507,6 +545,7 @@ class CastViewModel @Inject constructor(
     fun stopCasting() {
         viewModelScope.launch {
             castMediaUseCase.teardown()
+            playlistController.stop()
             mediaRepository.clearSelectedMedia()
             _selectedMediaIds.value = emptySet()
             _isCasting.value = false
@@ -517,6 +556,7 @@ class CastViewModel @Inject constructor(
     override fun onCleared() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             castMediaUseCase.teardown()
+            playlistController.stop()
             mediaRepository.clearSelectedMedia()
         }
         super.onCleared()
@@ -524,15 +564,25 @@ class CastViewModel @Inject constructor(
 
     fun play() {
         viewModelScope.launch {
-            val controller = activeTvSession.currentController.value as? ICastController
-            controller?.controlCast(CastCommand.Play)
+            val playlistStatus = uiState.value.playlist.status
+            if (playlistStatus == PlaylistStatus.PAUSED) {
+                playlistController.resume()
+            } else {
+                val controller = activeTvSession.currentController.value as? ICastController
+                controller?.controlCast(CastCommand.Play)
+            }
         }
     }
 
     fun pause() {
         viewModelScope.launch {
-            val controller = activeTvSession.currentController.value as? ICastController
-            controller?.controlCast(CastCommand.Pause)
+            val playlistStatus = uiState.value.playlist.status
+            if (playlistStatus == PlaylistStatus.PLAYING) {
+                playlistController.pause()
+            } else {
+                val controller = activeTvSession.currentController.value as? ICastController
+                controller?.controlCast(CastCommand.Pause)
+            }
         }
     }
 

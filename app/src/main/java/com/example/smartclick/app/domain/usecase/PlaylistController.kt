@@ -39,13 +39,15 @@ class PlaylistController(
 
     private var playbackJob: Job? = null
     private var scope: CoroutineScope? = null
+    private var autoAdvancePhotos: Boolean = true
 
     fun bindScope(coroutineScope: CoroutineScope) {
         scope = coroutineScope
     }
 
-    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false) {
+    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false, autoAdvancePhotos: Boolean = true) {
         if (items.isEmpty()) return
+        this.autoAdvancePhotos = autoAdvancePhotos
         playbackJob?.cancel()
         _playlistState.value = CastPlaylist(
             items = items,
@@ -222,10 +224,12 @@ class PlaylistController(
                     next()
                 }
             } else {
-                // Photo: wait for imageDurationSeconds
-                delay(state.imageDurationSeconds * 1000L)
-                if (isActive) {
-                    next()
+                // Photo: wait for imageDurationSeconds if autoAdvancePhotos is true
+                if (autoAdvancePhotos) {
+                    delay(state.imageDurationSeconds * 1000L)
+                    if (isActive) {
+                        next()
+                    }
                 }
             }
         }
