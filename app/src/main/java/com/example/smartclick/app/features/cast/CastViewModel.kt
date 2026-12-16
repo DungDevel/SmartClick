@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartclick.app.domain.model.MediaItem
 import android.net.Uri
+import android.util.Log
 import com.example.smartclick.app.domain.connection.CastError
 import com.example.smartclick.app.domain.model.CastMediaType
 import com.example.smartclick.app.domain.model.TvCapability
@@ -40,7 +41,8 @@ data class CastUiState(
     val sessionInfo: CastSessionInfo = CastSessionInfo(),
     val requestState: CastRequestState = CastRequestState.IDLE,
     val playlist: CastPlaylist = CastPlaylist(),
-    val permissionState: MediaPermissionState = MediaPermissionState.DENIED
+    val permissionState: MediaPermissionState = MediaPermissionState.DENIED,
+    val hasRequestedPermission: Boolean = false
 )
 
 enum class CastRequestState { IDLE, PREPARING, SENT, ERROR }
@@ -78,10 +80,14 @@ class CastViewModel @Inject constructor(
     private val _libraryMediaItems = MutableStateFlow<List<MediaItem>>(emptyList())
     private val _pickerMediaItems = MutableStateFlow<List<MediaItem>>(emptyList())
     private val _permissionState = MutableStateFlow<MediaPermissionState>(MediaPermissionState.DENIED)
-    val permissionState: StateFlow<MediaPermissionState> = _permissionState.asStateFlow()
+    private val _hasRequestedPermission = MutableStateFlow(false)
 
     fun updatePermissionState(state: MediaPermissionState) {
         _permissionState.value = state
+    }
+
+    fun setHasRequestedPermission(requested: Boolean) {
+        _hasRequestedPermission.value = requested
     }
 
     fun loadDeviceMedia(context: android.content.Context) {
@@ -92,28 +98,59 @@ class CastViewModel @Inject constructor(
                 android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME,
                 android.provider.MediaStore.Files.FileColumns.MIME_TYPE,
                 android.provider.MediaStore.Files.FileColumns.SIZE,
-                android.provider.MediaStore.Files.FileColumns.DATE_ADDED
+                android.provider.MediaStore.Files.FileColumns.DATE_ADDED,
+                android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE
             )
             val selection = "${android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE}=? OR ${android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE}=?"
             val selectionArgs = arrayOf(
                 android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString(),
                 android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString()
             )
-            val sortOrder = "${android.provider.MediaStore.Files.FileColumns.DATE_ADDED} DESC LIMIT 300"
             val queryUri = android.provider.MediaStore.Files.getContentUri("external")
             try {
-                context.contentResolver.query(queryUri, projection, selection, selectionArgs, sortOrder)?.use { cursor ->
-                    val idCol = cursor.getColumnIndexOrThrow(android.provider.MediaStore.Files.FileColumns._ID)
-                    val nameCol = cursor.getColumnIndex(android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME)
-                    val mimeCol = cursor.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MIME_TYPE)
-                    val sizeCol = cursor.getColumnIndex(android.provider.MediaStore.Files.FileColumns.SIZE)
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getLong(idCol)
-                        val name = if (nameCol >= 0) cursor.getString(nameCol) else "media_$id"
-                        val mimeType = if (mimeCol >= 0) cursor.getString(mimeCol) else "image/jpeg"
-                        val size = if (sizeCol >= 0) cursor.getLong(sizeCol) else 0L
+                val cursor = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    val args = android.os.Bundle().apply {
+                        putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                        putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, selectionArgs)
+                        putStringArray(android.content.ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(android.provider.MediaStore.Files.FileColumns.DATE_ADDED))
+                        putInt(android.content.ContentResolver.QUERY_ARG_SORT_DIRECTION, android.content.ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+                        putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, 300)
+                    }
+                    context.contentResolver.query(queryUri, projection, args, null)
+                } else {
+                    val sortOrder = "${android.provider.MediaStore.Files.FileColumns.DATE_ADDED} DESC LIMIT 300"
+                    context.contentResolver.query(queryUri, projection, selection, selectionArgs, sortOrder)
+                }
+
+                cursor?.use { c ->
+                    val idCol = c.getColumnIndexOrThrow(android.provider.MediaStore.Files.FileColumns._ID)
+                    val nameCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME)
+                    val mimeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MIME_TYPE)
+                    val sizeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.SIZE)
+                    val mediaTypeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE)
+
+                    while (c.moveToNext()) {
+                        val id = c.getLong(idCol)
+                        val name = if (nameCol >= 0) c.getString(nameCol) else "media_$id"
+                        val mimeType = if (mimeCol >= 0) c.getString(mimeCol) else "image/jpeg"
+                        val size = if (sizeCol >= 0) c.getLong(sizeCol) else 0L
+                        val mediaType = if (mediaTypeCol >= 0) c.getInt(mediaTypeCol) else 0
+
                         if (mimeType == null || (!mimeType.startsWith("image/") && !mimeType.startsWith("video/"))) continue
-                        val contentUri = android.content.ContentUris.withAppendedId(queryUri, id)
+
+                        val contentUri = when (mediaType) {
+                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                            else -> {
+                                if (mimeType.startsWith("image/"))
+                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                                else
+                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                            }
+                        }
+
                         items.add(
                             MediaItem(
                                 id = "ms:$id",
@@ -125,8 +162,10 @@ class CastViewModel @Inject constructor(
                         )
                     }
                 }
-            } catch (_: Exception) {}
-            _libraryMediaItems.value = items
+                _libraryMediaItems.value = items
+            } catch (e: Exception) {
+                Log.w("CastGallery", "Failed to load device media from MediaStore", e)
+            }
         }
     }
 
@@ -228,6 +267,8 @@ class CastViewModel @Inject constructor(
         )
     }.combine(_permissionState) { state, permState ->
         state.copy(permissionState = permState)
+    }.combine(_hasRequestedPermission) { state, req ->
+        state.copy(hasRequestedPermission = req)
     }.combine(sessionInfo) { state, session ->
         state.copy(sessionInfo = session)
     }.stateIn(
