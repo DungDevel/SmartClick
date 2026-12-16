@@ -55,6 +55,7 @@ fun CastScreen(
     val isPremium by viewModel.isPremium.collectAsState()
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
+    val currentHasRequested = rememberUpdatedState(uiState.hasRequestedPermission)
 
     val showCastStopAd = {
         context.findActivity()?.let { activity ->
@@ -105,7 +106,7 @@ fun CastScreen(
                         androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, perm)
                     } ?: false
                 }
-                val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, uiState.hasRequestedPermission)
+                val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, currentHasRequested.value)
                 viewModel.updatePermissionState(state)
                 if (state == MediaPermissionState.FULL || state == MediaPermissionState.PARTIAL) {
                     viewModel.loadDeviceMedia(context)
@@ -501,7 +502,7 @@ fun CastScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (uiState.selectedMediaIds.size >= 2 && !uiState.isCasting) {
+                    if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !uiState.isCasting) {
                         Button(
                             onClick = viewModel::startPlaylist,
                             modifier = Modifier.weight(1f),
