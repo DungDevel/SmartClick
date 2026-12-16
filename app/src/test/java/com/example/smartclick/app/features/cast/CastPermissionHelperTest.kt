@@ -6,65 +6,65 @@ import org.junit.Test
 class CastPermissionHelperTest {
 
     @Test
-    fun `evaluate permission state unrequested is DENIED`() {
-        val state = CastPermissionHelper.evaluate(34, emptyMap(), emptyMap(), false)
-        assertEquals(MediaPermissionState.DENIED, state)
+    fun `evaluate permission unrequested is DENIED across APIs`() {
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(34, emptyMap(), emptyMap(), false))
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(33, emptyMap(), emptyMap(), false))
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(32, emptyMap(), emptyMap(), false))
     }
 
     @Test
-    fun `evaluate permission state for SDK 34 FULL`() {
-        val grantResults = mapOf(
+    fun `evaluate permission SDK 34 combinations`() {
+        // FULL
+        val fullGrants = mapOf(
             CastPermissionHelper.permissionReadMediaImages to true,
-            CastPermissionHelper.permissionReadMediaVideo to true,
-            CastPermissionHelper.permissionReadMediaVisualUserSelected to false
+            CastPermissionHelper.permissionReadMediaVideo to true
         )
-        val state = CastPermissionHelper.evaluate(34, grantResults, emptyMap(), true)
-        assertEquals(MediaPermissionState.FULL, state)
-    }
+        assertEquals(MediaPermissionState.FULL, CastPermissionHelper.evaluate(34, fullGrants, emptyMap(), true))
 
-    @Test
-    fun `evaluate permission state for SDK 34 PARTIAL`() {
-        val grantResults = mapOf(
+        // PARTIAL
+        val partialGrants = mapOf(
             CastPermissionHelper.permissionReadMediaImages to false,
             CastPermissionHelper.permissionReadMediaVideo to false,
             CastPermissionHelper.permissionReadMediaVisualUserSelected to true
         )
-        val state = CastPermissionHelper.evaluate(34, grantResults, emptyMap(), true)
-        assertEquals(MediaPermissionState.PARTIAL, state)
+        assertEquals(MediaPermissionState.PARTIAL, CastPermissionHelper.evaluate(34, partialGrants, emptyMap(), true))
+
+        // DENIED first time (rationale true)
+        val deniedGrants = emptyMap<String, Boolean>()
+        val rationaleTrue = mapOf(CastPermissionHelper.permissionReadMediaImages to true)
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(34, deniedGrants, rationaleTrue, true))
+
+        // DENIED_PERMANENT (rationale false after request)
+        val rationaleFalse = mapOf(CastPermissionHelper.permissionReadMediaImages to false)
+        assertEquals(MediaPermissionState.DENIED_PERMANENT, CastPermissionHelper.evaluate(34, deniedGrants, rationaleFalse, true))
     }
 
     @Test
-    fun `evaluate permission state for SDK 34 DENIED`() {
-        val grantResults = mapOf(
-            CastPermissionHelper.permissionReadMediaImages to false,
-            CastPermissionHelper.permissionReadMediaVideo to false,
-            CastPermissionHelper.permissionReadMediaVisualUserSelected to false
+    fun `evaluate permission SDK 33 combinations`() {
+        val fullGrants = mapOf(
+            CastPermissionHelper.permissionReadMediaImages to true,
+            CastPermissionHelper.permissionReadMediaVideo to true
         )
-        val rationale = mapOf(
-            CastPermissionHelper.permissionReadMediaImages to true
-        )
-        val state = CastPermissionHelper.evaluate(34, grantResults, rationale, true)
-        assertEquals(MediaPermissionState.DENIED, state)
+        assertEquals(MediaPermissionState.FULL, CastPermissionHelper.evaluate(33, fullGrants, emptyMap(), true))
+
+        val deniedGrants = emptyMap<String, Boolean>()
+        val rationaleTrue = mapOf(CastPermissionHelper.permissionReadMediaImages to true)
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(33, deniedGrants, rationaleTrue, true))
+
+        val rationaleFalse = mapOf(CastPermissionHelper.permissionReadMediaImages to false)
+        assertEquals(MediaPermissionState.DENIED_PERMANENT, CastPermissionHelper.evaluate(33, deniedGrants, rationaleFalse, true))
     }
 
     @Test
-    fun `evaluate permission state for SDK 34 DENIED_PERMANENT`() {
-        val grantResults = mapOf(
-            CastPermissionHelper.permissionReadMediaImages to false,
-            CastPermissionHelper.permissionReadMediaVideo to false,
-            CastPermissionHelper.permissionReadMediaVisualUserSelected to false
-        )
-        val state = CastPermissionHelper.evaluate(34, grantResults, emptyMap(), true)
-        assertEquals(MediaPermissionState.DENIED_PERMANENT, state)
-    }
+    fun `evaluate permission SDK 32 and below combinations`() {
+        val fullGrants = mapOf(CastPermissionHelper.aospReadExternalStorage to true)
+        assertEquals(MediaPermissionState.FULL, CastPermissionHelper.evaluate(32, fullGrants, emptyMap(), true))
 
-    @Test
-    fun `evaluate permission state for legacy SDK 32 FULL and DENIED`() {
-        val fullResults = mapOf(CastPermissionHelper.aospReadExternalStorage to true)
-        assertEquals(MediaPermissionState.FULL, CastPermissionHelper.evaluate(32, fullResults, emptyMap(), true))
+        val deniedGrants = emptyMap<String, Boolean>()
+        val rationaleTrue = mapOf(CastPermissionHelper.aospReadExternalStorage to true)
+        assertEquals(MediaPermissionState.DENIED, CastPermissionHelper.evaluate(32, deniedGrants, rationaleTrue, true))
 
-        val deniedResults = mapOf(CastPermissionHelper.aospReadExternalStorage to false)
-        val rationale = mapOf(CastPermissionHelper.aospReadExternalStorage to false)
-        assertEquals(MediaPermissionState.DENIED_PERMANENT, CastPermissionHelper.evaluate(32, deniedResults, rationale, true))
+        val rationaleFalse = mapOf(CastPermissionHelper.aospReadExternalStorage to false)
+        assertEquals(MediaPermissionState.DENIED_PERMANENT, CastPermissionHelper.evaluate(32, deniedGrants, rationaleFalse, true))
     }
 }

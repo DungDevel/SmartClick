@@ -127,38 +127,17 @@ class CastViewModel @Inject constructor(
                     val nameCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME)
                     val mimeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MIME_TYPE)
                     val sizeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.SIZE)
-                    val mediaTypeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE)
 
                     while (c.moveToNext()) {
                         val id = c.getLong(idCol)
                         val name = if (nameCol >= 0) c.getString(nameCol) else "media_$id"
                         val mimeType = if (mimeCol >= 0) c.getString(mimeCol) else "image/jpeg"
                         val size = if (sizeCol >= 0) c.getLong(sizeCol) else 0L
-                        val mediaType = if (mediaTypeCol >= 0) c.getInt(mediaTypeCol) else 0
 
                         if (mimeType == null || (!mimeType.startsWith("image/") && !mimeType.startsWith("video/"))) continue
 
-                        val contentUri = when (mediaType) {
-                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
-                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
-                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
-                            else -> {
-                                if (mimeType.startsWith("image/"))
-                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-                                else
-                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
-                            }
-                        }
-
                         items.add(
-                            MediaItem(
-                                id = "ms:$id",
-                                title = name ?: "Media $id",
-                                url = contentUri.toString(),
-                                mimeType = mimeType,
-                                sizeBytes = size
-                            )
+                            CastSelectionLogic.buildLibraryMediaItem(id, name, mimeType, size, queryUri.toString())
                         )
                     }
                 }
@@ -279,8 +258,8 @@ class CastViewModel @Inject constructor(
 
     fun startPlaylist() {
         val selectedIds = _selectedMediaIds.value
-        if (selectedIds.size < 2) return
-        val items = uiState.value.mediaItems.filter { selectedIds.contains(it.id) }
+        if (!CastSelectionLogic.canStartSlideshow(selectedIds)) return
+        val items = CastSelectionLogic.playlistItems(uiState.value.mediaItems, selectedIds)
         if (items.isNotEmpty()) {
             val device = activeDevice.value
             val supportsPlaylist = device?.capabilities?.contains(TvCapability.CAST_PLAYLIST) ?: true
@@ -380,7 +359,7 @@ class CastViewModel @Inject constructor(
                 _uiEvents.emit(gate)
                 return@launch
             }
-            val updatedPicker = (listOf(item) + _pickerMediaItems.value).distinctBy { it.url }
+            val updatedPicker = CastSelectionLogic.mergePickerItems(_pickerMediaItems.value, listOf(item))
             _pickerMediaItems.value = updatedPicker
             mediaRepository.selectMedia(item)
             _selectedMediaIds.value = setOf(item.id)
@@ -417,9 +396,9 @@ class CastViewModel @Inject constructor(
                 }
                 return@launch
             }
-            val updatedPicker = (preparedItems + _pickerMediaItems.value).distinctBy { it.url }
+            val updatedPicker = CastSelectionLogic.mergePickerItems(_pickerMediaItems.value, preparedItems)
             _pickerMediaItems.value = updatedPicker
-            val newSelectedIds = _selectedMediaIds.value + preparedItems.map { it.id }.toSet()
+            val newSelectedIds = CastSelectionLogic.selectionAfterPick(_selectedMediaIds.value, preparedItems)
             _selectedMediaIds.value = newSelectedIds
             val allItems = uiState.value.mediaItems
             val selectedItems = allItems.filter { newSelectedIds.contains(it.id) }
