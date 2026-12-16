@@ -33,58 +33,29 @@ object CastPermissionHelper {
     fun evaluate(
         sdkInt: Int,
         grantResults: Map<String, Boolean>,
-        rationaleResults: Map<String, Boolean>
+        rationaleResults: Map<String, Boolean>,
+        hasRequested: Boolean
     ): MediaPermissionState {
-        if (sdkInt >= 34) {
-            val visualSelected = grantResults[permissionReadMediaVisualUserSelected] == true
-            val imagesGranted = grantResults[permissionReadMediaImages] == true
-            val videoGranted = grantResults[permissionReadMediaVideo] == true
-
-            if (imagesGranted && videoGranted) {
-                return MediaPermissionState.FULL
-            }
-            if (visualSelected && !imagesGranted && !videoGranted) {
+        val anyGranted = grantResults.values.any { it }
+        if (anyGranted) {
+            if (sdkInt >= 34 && grantResults[permissionReadMediaVisualUserSelected] == true &&
+                grantResults[permissionReadMediaImages] != true && grantResults[permissionReadMediaVideo] != true) {
                 return MediaPermissionState.PARTIAL
             }
-            if (imagesGranted || videoGranted) {
-                return MediaPermissionState.FULL
-            }
-            val anyRationale = getRequiredPermissions(sdkInt).any { perm ->
-                rationaleResults[perm] == true
-            }
-            return if (anyRationale) {
-                MediaPermissionState.DENIED
-            } else {
-                MediaPermissionState.DENIED_PERMANENT
-            }
-        } else if (sdkInt == 33) {
-            val imagesGranted = grantResults[permissionReadMediaImages] == true
-            val videoGranted = grantResults[permissionReadMediaVideo] == true
-            if (imagesGranted && videoGranted) {
-                return MediaPermissionState.FULL
-            }
-            if (imagesGranted || videoGranted) {
-                return MediaPermissionState.FULL
-            }
-            val anyRationale = getRequiredPermissions(sdkInt).any { perm ->
-                rationaleResults[perm] == true
-            }
-            return if (anyRationale) {
-                MediaPermissionState.DENIED
-            } else {
-                MediaPermissionState.DENIED_PERMANENT
-            }
+            return MediaPermissionState.FULL
+        }
+
+        if (!hasRequested) {
+            return MediaPermissionState.DENIED
+        }
+
+        val anyRationale = getRequiredPermissions(sdkInt).any { perm ->
+            rationaleResults[perm] == true
+        }
+        return if (anyRationale) {
+            MediaPermissionState.DENIED
         } else {
-            val granted = grantResults[aospReadExternalStorage] == true
-            if (granted) {
-                return MediaPermissionState.FULL
-            }
-            val rationale = rationaleResults[aospReadExternalStorage] == true
-            return if (rationale) {
-                MediaPermissionState.DENIED
-            } else {
-                MediaPermissionState.DENIED_PERMANENT
-            }
+            MediaPermissionState.DENIED_PERMANENT
         }
     }
 }
