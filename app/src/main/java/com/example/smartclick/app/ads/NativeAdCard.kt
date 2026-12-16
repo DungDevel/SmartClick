@@ -136,7 +136,7 @@ fun NativeAdCard(
         .clip(RoundedCornerShape(18.dp))
         .background(colors.surf)
         .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
-        .padding(10.dp)
+        .padding(if (isCompact) 8.dp else 10.dp)
 
     AndroidView(
         modifier = cardModifier,
@@ -179,14 +179,19 @@ private fun setupNativeAdView(
 
     // Media container sizing & clipping (12dp rounded corners)
     val sizePx = if (isCompact) {
-        // Dưới 120dp nên quảng cáo video không được phân phối cho vị trí này (chính sách AdMob)
-        (72f * view.resources.displayMetrics.density).toInt()
+        (56f * view.resources.displayMetrics.density).toInt()
     } else {
         (120f * view.resources.displayMetrics.density).toInt()
     }
-    mediaContainer?.layoutParams?.width = sizePx
-    mediaContainer?.layoutParams?.height = sizePx
-    mediaContainer?.requestLayout()
+    mediaContainer?.let { container ->
+        val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (lp != null) {
+            lp.width = sizePx
+            lp.height = sizePx
+            lp.marginEnd = ((if (isCompact) 8 else 12) * view.resources.displayMetrics.density).toInt()
+            container.layoutParams = lp
+        }
+    }
 
     val mediaBg = android.graphics.drawable.GradientDrawable().apply {
         shape = android.graphics.drawable.GradientDrawable.RECTANGLE
@@ -206,10 +211,25 @@ private fun setupNativeAdView(
     }
     advertiserView?.background = pillDrawable
     advertiserView?.setTextColor(colors.adPillText.toArgb())
+    advertiserView?.let { adv ->
+        val lp = adv.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (lp != null) {
+            lp.bottomMargin = ((if (isCompact) 2 else 4) * view.resources.displayMetrics.density).toInt()
+            adv.layoutParams = lp
+        }
+    }
 
     // Headline styling
     headlineView?.text = ad.headline
     headlineView?.setTextColor(colors.tx1.toArgb())
+    val headlineContainer = headlineView?.parent as? android.widget.LinearLayout
+    headlineContainer?.let { hc ->
+        val lp = hc.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (lp != null) {
+            lp.bottomMargin = ((if (isCompact) 1 else 3) * view.resources.displayMetrics.density).toInt()
+            hc.layoutParams = lp
+        }
+    }
 
     // Icon handling
     if (ad.icon != null && ad.icon?.drawable != null) {
@@ -220,7 +240,9 @@ private fun setupNativeAdView(
     }
 
     // Body styling & visibility
-    if (!ad.body.isNullOrEmpty()) {
+    if (isCompact) {
+        bodyView?.visibility = android.view.View.GONE
+    } else if (!ad.body.isNullOrEmpty()) {
         bodyView?.text = ad.body
         bodyView?.setTextColor(colors.tx2.toArgb())
         bodyView?.visibility = android.view.View.VISIBLE
@@ -234,11 +256,33 @@ private fun setupNativeAdView(
         ctaView?.text = ad.callToAction
         val ctaDrawable = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            cornerRadius = 18f * view.resources.displayMetrics.density
+            cornerRadius = (if (isCompact) 14f else 18f) * view.resources.displayMetrics.density
             setColor(colors.acc.toArgb())
         }
         ctaView?.background = ctaDrawable
         ctaView?.setTextColor(android.graphics.Color.WHITE)
+        val ctaLp = ctaView?.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (ctaLp != null) {
+            ctaLp.height = ((if (isCompact) 30 else 36) * view.resources.displayMetrics.density).toInt()
+            ctaView?.layoutParams = ctaLp
+        }
+        if (isCompact) {
+            ctaView?.textSize = 11f
+            ctaView?.setPadding(
+                (12f * view.resources.displayMetrics.density).toInt(),
+                0,
+                (12f * view.resources.displayMetrics.density).toInt(),
+                0
+            )
+        } else {
+            ctaView?.textSize = 13f
+            ctaView?.setPadding(
+                (16f * view.resources.displayMetrics.density).toInt(),
+                0,
+                (16f * view.resources.displayMetrics.density).toInt(),
+                0
+            )
+        }
     } else {
         ctaView?.visibility = android.view.View.GONE
     }
