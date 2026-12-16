@@ -429,7 +429,8 @@ fun CastScreen(
                     unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
                     isPremium = isPremium,
                     isCasting = uiState.isCasting,
-                    lastPairedAt = lastPairedAt
+                    lastPairedAt = lastPairedAt,
+                    isCompact = true
                 )
             }
         }

@@ -142,7 +142,8 @@ fun ChannelsScreen(
                                         unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                                         isPremium = isPremium,
                                         isCasting = false,
-                                        lastPairedAt = lastPairedAt
+                                        lastPairedAt = lastPairedAt,
+                                        bottomSpacing = 10.dp
                                     )
                                 }
                             }
@@ -216,7 +217,8 @@ fun YourTvAppsSection(
                             unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                             isPremium = isPremium,
                             isCasting = false,
-                            lastPairedAt = lastPairedAt
+                            lastPairedAt = lastPairedAt,
+                            bottomSpacing = 10.dp
                         )
                     }
                 }

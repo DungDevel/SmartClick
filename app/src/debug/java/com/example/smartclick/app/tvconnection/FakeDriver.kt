@@ -2,6 +2,7 @@ package com.example.smartclick.app.tvconnection
 
 import com.example.smartclick.app.domain.connection.Credentials
 import com.example.smartclick.app.domain.connection.Fingerprint
+import com.example.smartclick.app.domain.connection.ICastController
 import com.example.smartclick.app.domain.connection.IProtocolDriver
 import com.example.smartclick.app.domain.connection.ITvController
 import com.example.smartclick.app.domain.connection.PairingStep
@@ -22,7 +23,9 @@ class FakeDriver @Inject constructor() : IProtocolDriver {
         TvCapability.POINTER,
         TvCapability.DPAD,
         TvCapability.KEYBOARD_TEXT,
-        TvCapability.INSTALLED_APPS
+        TvCapability.INSTALLED_APPS,
+        TvCapability.CAST_IMAGE,
+        TvCapability.CAST_VIDEO
     )
 
     override suspend fun fingerprint(candidate: RawCandidate): Fingerprint? {
@@ -41,6 +44,10 @@ class FakeDriver @Inject constructor() : IProtocolDriver {
     }
 
     override fun createController(device: TvDevice, credentials: Credentials?): ITvController {
+        return FakeTvController()
+    }
+
+    override fun createCastController(device: TvDevice, credentials: Credentials?): ICastController? {
         return FakeTvController()
     }
 }

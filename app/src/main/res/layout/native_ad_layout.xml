@@ -36,14 +36,14 @@
                 android:textStyle="bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:layout_marginBottom="6dp"/>
+                android:layout_marginBottom="4dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="4dp">
+                android:layout_marginBottom="3dp">
 
                 <ImageView
                     android:id="@+id/ad_app_icon"
@@ -71,7 +71,7 @@
                 android:textSize="12sp"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:layout_marginBottom="8dp"/>
+                android:layout_marginBottom="6dp"/>
 
             <Button
                 android:id="@+id/ad_call_to_action"
