@@ -127,17 +127,32 @@ class CastViewModel @Inject constructor(
                     val nameCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME)
                     val mimeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MIME_TYPE)
                     val sizeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.SIZE)
+                    val mediaTypeCol = c.getColumnIndex(android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE)
 
                     while (c.moveToNext()) {
                         val id = c.getLong(idCol)
                         val name = if (nameCol >= 0) c.getString(nameCol) else "media_$id"
                         val mimeType = if (mimeCol >= 0) c.getString(mimeCol) else "image/jpeg"
                         val size = if (sizeCol >= 0) c.getLong(sizeCol) else 0L
+                        val mediaType = if (mediaTypeCol >= 0) c.getInt(mediaTypeCol) else 0
 
                         if (mimeType == null || (!mimeType.startsWith("image/") && !mimeType.startsWith("video/"))) continue
 
+                        val contentUri = when (mediaType) {
+                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                            else -> {
+                                if (mimeType.startsWith("image/"))
+                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                                else
+                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                            }
+                        }
+
                         items.add(
-                            CastSelectionLogic.buildLibraryMediaItem(id, name, mimeType, size, queryUri.toString())
+                            CastSelectionLogic.buildLibraryMediaItem(id, name, mimeType, size, contentUri.toString())
                         )
                     }
                 }

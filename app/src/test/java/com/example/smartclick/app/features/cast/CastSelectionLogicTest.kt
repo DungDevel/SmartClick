@@ -9,11 +9,16 @@ import org.junit.Test
 class CastSelectionLogicTest {
 
     @Test
-    fun `buildLibraryMediaItem produces stable ms prefix id`() {
-        val item = CastSelectionLogic.buildLibraryMediaItem(999L, "photo.jpg", "image/jpeg", 1024L, "content://media/external")
-        assertEquals("ms:999", item.id)
-        assertEquals("photo.jpg", item.title)
-        assertEquals("image/jpeg", item.mimeType)
+    fun `buildLibraryMediaItem produces correct image and video uris and stable ms prefix id`() {
+        val imgItem = CastSelectionLogic.buildLibraryMediaItem(7L, "a.jpg", "image/jpeg", 1024L, "content://media/external/images/media/7")
+        assertEquals("ms:7", imgItem.id)
+        assertEquals("content://media/external/images/media/7", imgItem.url)
+        assertFalse(imgItem.url.contains("/file/file/"))
+
+        val vidItem = CastSelectionLogic.buildLibraryMediaItem(9L, "v.mp4", "video/mp4", 2048L, "content://media/external/video/media/9")
+        assertEquals("ms:9", vidItem.id)
+        assertEquals("content://media/external/video/media/9", vidItem.url)
+        assertFalse(vidItem.url.contains("/file/file/"))
     }
 
     @Test

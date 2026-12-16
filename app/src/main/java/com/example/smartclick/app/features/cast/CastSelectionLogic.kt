@@ -3,12 +3,11 @@ package com.example.smartclick.app.features.cast
 import com.example.smartclick.app.domain.model.MediaItem
 
 object CastSelectionLogic {
-    fun buildLibraryMediaItem(id: Long, name: String?, mimeType: String, size: Long, authorityBase: String = "content://media/external"): MediaItem {
-        val contentUri = "$authorityBase/file/$id"
+    fun buildLibraryMediaItem(id: Long, name: String?, mimeType: String, size: Long, uri: String): MediaItem {
         return MediaItem(
             id = "ms:$id",
             title = name?.takeIf { it.isNotBlank() } ?: "Media $id",
-            url = contentUri,
+            url = uri,
             mimeType = mimeType,
             sizeBytes = size
         )
