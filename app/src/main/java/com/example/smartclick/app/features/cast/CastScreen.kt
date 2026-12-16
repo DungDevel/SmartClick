@@ -1,6 +1,5 @@
 package com.example.smartclick.app.features.cast
 
-import android.net.Uri
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.core.ui.components.NoActiveDeviceState
 import com.example.smartclick.app.core.ui.components.ReconnectBanner
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalContext
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,9 +77,14 @@ fun CastScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
+        viewModel.setHasRequestedPermission(true)
         val grantResults = requiredPermissions.associateWith { results[it] == true }
-        val rationaleResults = requiredPermissions.associateWith { false }
-        val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults)
+        val rationaleResults = requiredPermissions.associateWith { perm ->
+            context.findActivity()?.let { act ->
+                androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, perm)
+            } ?: false
+        }
+        val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, true)
         viewModel.updatePermissionState(state)
         if (state == MediaPermissionState.FULL || state == MediaPermissionState.PARTIAL) {
             viewModel.loadDeviceMedia(context)
@@ -95,8 +100,12 @@ fun CastScreen(
                         context, perm
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 }
-                val rationaleResults = emptyMap<String, Boolean>()
-                val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults)
+                val rationaleResults = requiredPermissions.associateWith { perm ->
+                    context.findActivity()?.let { act ->
+                        androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, perm)
+                    } ?: false
+                }
+                val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, uiState.hasRequestedPermission)
                 viewModel.updatePermissionState(state)
                 if (state == MediaPermissionState.FULL || state == MediaPermissionState.PARTIAL) {
                     viewModel.loadDeviceMedia(context)
@@ -408,7 +417,10 @@ fun CastScreen(
                             items(uiState.mediaItems, key = { it.id }) { media ->
                                 val isSelected = uiState.selectedMediaIds.contains(media.id)
                                 val thumbnail = remember(media.url) {
-                                    MediaThumbnailLoader.loadThumbnail(context, media.url, media.mimeType)
+                                    mutableStateOf<android.graphics.Bitmap?>(null)
+                                }
+                                LaunchedEffect(media.url) {
+                                    thumbnail.value = MediaThumbnailLoader.loadThumbnail(context, media.url, media.mimeType)
                                 }
 
                                 Box(
@@ -424,9 +436,9 @@ fun CastScreen(
                                             viewModel.toggleSelection(media.id)
                                         }
                                 ) {
-                                    if (thumbnail != null) {
+                                    if (thumbnail.value != null) {
                                         Image(
-                                            bitmap = thumbnail.asImageBitmap(),
+                                            bitmap = thumbnail.value!!.asImageBitmap(),
                                             contentDescription = stringResource(R.string.cast_thumbnail_description),
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -478,14 +490,14 @@ fun CastScreen(
                 }
             }
 
-            // Bottom Target Action & Pinned Native Ad
+            // Bottom Target Action & Pinned Native Ad (No background, no HorizontalDivider)
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -527,11 +539,10 @@ fun CastScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 12.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     com.example.smartclick.app.ads.NativeAdCard(
                         unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
