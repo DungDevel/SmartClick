@@ -341,7 +341,7 @@ fun CastScreen(
                                     colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                                 ) {
                                     Text(
-                                        text = stringResource(R.string.cast_next) + " ⏭",
+                                        text = stringResource(R.string.cast_next),
                                         color = Color.White,
                                         fontSize = 12.sp
                                     )
@@ -583,7 +583,7 @@ fun CastScreen(
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
-                                text = "📺 " + pluralStringResource(R.plurals.cast_items, count, count),
+                                text = pluralStringResource(R.plurals.cast_items, count, count),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
