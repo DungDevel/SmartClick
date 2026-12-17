@@ -456,6 +456,10 @@ class CastViewModel @Inject constructor(
                     _isCasting.value = false
                     _requestState.value = CastRequestState.ERROR
                     val error = result.exceptionOrNull()
+                    runCatching {
+                        val exName = error?.javaClass?.simpleName ?: "CastError"
+                        Log.w("CastError", "$exName: ${error?.message ?: "Cast failed"}")
+                    }
                     _uiEvents.emit(CastUiEvent.CastFailed(
                         (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
                     ))

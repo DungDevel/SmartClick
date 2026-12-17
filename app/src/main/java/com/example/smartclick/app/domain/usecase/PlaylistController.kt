@@ -141,7 +141,8 @@ class PlaylistController(
             if (!resume) {
                 val result = castMediaUseCase(item)
                 if (result.isFailure) {
-                    handleItemError(result.exceptionOrNull()?.message ?: "Cast failed")
+                    val ex = result.exceptionOrNull()
+                    handleItemError(ex?.message ?: "Cast failed", ex)
                     return@launch
                 }
             }
@@ -152,7 +153,7 @@ class PlaylistController(
             if (isVideo) {
                 val controller = castMediaUseCase.activeCastController.value
                 if (controller == null) {
-                    handleItemError("No active cast controller")
+                    handleItemError("No active cast controller", IllegalStateException("No active cast controller"))
                     return@launch
                 }
 
@@ -177,17 +178,17 @@ class PlaylistController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    handleItemError(e.message ?: "Video start error")
+                    handleItemError(e.message ?: "Video start error", e)
                     return@launch
                 }
 
                 if (started == null || started == CastPlaybackState.ERROR) {
-                    handleItemError("Video failed to start playing")
+                    handleItemError("Video failed to start playing", Exception("Video failed to start playing"))
                     return@launch
                 }
                 if (started == CastPlaybackState.COMPLETED) {
                     logWarn("Video completed before playing")
-                    handleItemError("Video completed before playing")
+                    handleItemError("Video completed before playing", Exception("Video completed before playing"))
                     return@launch
                 }
 
@@ -206,7 +207,7 @@ class PlaylistController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    handleItemError(e.message ?: "Video completion error")
+                    handleItemError(e.message ?: "Video completion error", e)
                     return@launch
                 }
 
@@ -216,7 +217,7 @@ class PlaylistController(
                     return@launch
                 }
                 if (ended == CastPlaybackState.ERROR) {
-                    handleItemError("Video playback error state")
+                    handleItemError("Video playback error state", Exception("Video playback error state"))
                     return@launch
                 }
 
@@ -235,7 +236,11 @@ class PlaylistController(
         }
     }
 
-    private fun handleItemError(errorMsg: String) {
+    private fun handleItemError(errorMsg: String, exception: Throwable? = null) {
+        runCatching {
+            val exName = exception?.javaClass?.simpleName ?: "CastError"
+            Log.w("CastError", "$exName: $errorMsg")
+        }
         val current = _playlistState.value
         val newErrors = current.errorCount + 1
         if (newErrors >= 3 || current.currentIndex >= current.items.size - 1) {
