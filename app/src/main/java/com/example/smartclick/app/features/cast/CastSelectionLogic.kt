@@ -1,8 +1,43 @@
 package com.example.smartclick.app.features.cast
 
 import com.example.smartclick.app.domain.model.MediaItem
+import com.example.smartclick.app.domain.model.PlaylistStatus
+import com.example.smartclick.app.domain.cast.CastPlaybackState
 
 object CastSelectionLogic {
+    fun isSessionActive(
+        isCasting: Boolean,
+        requestState: CastRequestState,
+        playlistStatus: PlaylistStatus,
+        playbackState: CastPlaybackState
+    ): Boolean {
+        return isCasting &&
+            requestState != CastRequestState.ERROR &&
+            playlistStatus != PlaylistStatus.FINISHED &&
+            playlistStatus != PlaylistStatus.ERROR &&
+            playbackState != CastPlaybackState.COMPLETED &&
+            playbackState != CastPlaybackState.ERROR
+    }
+
+    fun castingItemId(
+        isSessionActive: Boolean,
+        playlistItems: List<MediaItem>,
+        playlistIndex: Int,
+        playlistStatus: PlaylistStatus,
+        singleCastingId: String?
+    ): String? {
+        if (!isSessionActive) return null
+        if (playlistItems.isNotEmpty()) {
+            if (playlistStatus == PlaylistStatus.PLAYING || playlistStatus == PlaylistStatus.PAUSED || playlistStatus == PlaylistStatus.PREPARING) {
+                return playlistItems.getOrNull(playlistIndex)?.id
+            }
+            return null
+        }
+        if (playlistStatus == PlaylistStatus.ERROR || playlistStatus == PlaylistStatus.FINISHED) {
+            return null
+        }
+        return singleCastingId
+    }
     fun buildLibraryMediaItem(id: Long, name: String?, mimeType: String, size: Long, uri: String): MediaItem {
         return MediaItem(
             id = "ms:$id",

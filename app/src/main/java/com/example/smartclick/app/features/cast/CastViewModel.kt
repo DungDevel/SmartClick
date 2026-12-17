@@ -42,7 +42,8 @@ data class CastUiState(
     val requestState: CastRequestState = CastRequestState.IDLE,
     val playlist: CastPlaylist = CastPlaylist(),
     val permissionState: MediaPermissionState = MediaPermissionState.DENIED,
-    val hasRequestedPermission: Boolean = false
+    val hasRequestedPermission: Boolean = false,
+    val castingMediaId: String? = null
 )
 
 enum class CastRequestState { IDLE, PREPARING, SENT, ERROR }
@@ -74,6 +75,7 @@ class CastViewModel @Inject constructor(
     private val _selectedMediaIds = MutableStateFlow<Set<String>>(emptySet())
     private val _isCasting = MutableStateFlow(false)
     private val _requestState = MutableStateFlow(CastRequestState.IDLE)
+    private val _singleCastingMediaId = MutableStateFlow<String?>(null)
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
 
@@ -185,6 +187,7 @@ class CastViewModel @Inject constructor(
                     _selectedMediaIds.value = emptySet()
                     _isCasting.value = false
                     _requestState.value = CastRequestState.IDLE
+                    _singleCastingMediaId.value = null
                 }
                 previous = next
                 initialized = true
@@ -249,16 +252,32 @@ class CastViewModel @Inject constructor(
             playlist.status == PlaylistStatus.ERROR -> CastRequestState.ERROR
             else -> request
         }
+        val isCastingActive = selection.third || playlist.status == PlaylistStatus.PLAYING || playlist.status == PlaylistStatus.PAUSED
         CastUiState(
             mediaItems = selection.first,
             selectedMediaIds = selection.second,
-            isCasting = selection.third || playlist.status == PlaylistStatus.PLAYING || playlist.status == PlaylistStatus.PAUSED,
+            isCasting = isCastingActive,
             activeTvName = device?.name,
             playbackState = playback,
             sessionInfo = CastSessionInfo(),
             requestState = currentRequestState,
             playlist = playlist
         )
+    }.combine(_singleCastingMediaId) { state, singleCastingId ->
+        val sessionActive = CastSelectionLogic.isSessionActive(
+            state.isCasting,
+            state.requestState,
+            state.playlist.status,
+            state.playbackState
+        )
+        val castingId = CastSelectionLogic.castingItemId(
+            sessionActive,
+            state.playlist.items,
+            state.playlist.currentIndex,
+            state.playlist.status,
+            singleCastingId
+        )
+        state.copy(castingMediaId = castingId)
     }.combine(_permissionState) { state, permState ->
         state.copy(permissionState = permState)
     }.combine(_hasRequestedPermission) { state, req ->
@@ -332,7 +351,17 @@ class CastViewModel @Inject constructor(
         playlistController.setLoop(loop)
     }
 
+    private fun isSessionActiveNow(): Boolean {
+        return CastSelectionLogic.isSessionActive(
+            _isCasting.value,
+            _requestState.value,
+            playlistController.playlistState.value.status,
+            playbackState.value
+        )
+    }
+
     fun toggleSelection(mediaId: String) {
+        if (isSessionActiveNow()) return
         val current = _selectedMediaIds.value
         val newSelected = if (current.contains(mediaId)) current - mediaId else current + mediaId
         _selectedMediaIds.value = newSelected
@@ -344,6 +373,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun clearSelection() {
+        if (isSessionActiveNow()) return
         _selectedMediaIds.value = emptySet()
         viewModelScope.launch {
             mediaRepository.clearSelectedMedia()
@@ -351,6 +381,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun requestMediaPicker() {
+        if (isSessionActiveNow()) return
         viewModelScope.launch {
             val gate = checkAccess(mediaType = null)
             _uiEvents.emit(gate ?: CastUiEvent.OpenPicker)
@@ -382,6 +413,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun onMediaPickedList(uris: List<Uri>) {
+        if (isSessionActiveNow()) return
         viewModelScope.launch {
             val preparedItems = mutableListOf<MediaItem>()
             var lastError: Throwable? = null
@@ -449,10 +481,12 @@ class CastViewModel @Inject constructor(
                     _selectedMediaIds.value = emptySet()
                     return@launch
                 }
+                _singleCastingMediaId.value = targetMedia.id
                 _isCasting.value = true
                 _requestState.value = CastRequestState.PREPARING
                 val result = castMediaUseCase(targetMedia)
                 if (result.isFailure) {
+                    _singleCastingMediaId.value = null
                     _isCasting.value = false
                     _requestState.value = CastRequestState.ERROR
                     val error = result.exceptionOrNull()
@@ -489,6 +523,7 @@ class CastViewModel @Inject constructor(
                     _uiEvents.emit(CastUiEvent.PlaylistNotSupported)
                     return@launch
                 }
+                _singleCastingMediaId.value = null
                 _isCasting.value = true
                 _requestState.value = CastRequestState.SENT
                 playlistController.start(filteredItems, autoAdvancePhotos = false)
@@ -554,6 +589,7 @@ class CastViewModel @Inject constructor(
             _selectedMediaIds.value = emptySet()
             _isCasting.value = false
             _requestState.value = CastRequestState.IDLE
+            _singleCastingMediaId.value = null
         }
     }
 
@@ -562,6 +598,7 @@ class CastViewModel @Inject constructor(
             castMediaUseCase.teardown()
             playlistController.stop()
             mediaRepository.clearSelectedMedia()
+            _singleCastingMediaId.value = null
         }
         super.onCleared()
     }

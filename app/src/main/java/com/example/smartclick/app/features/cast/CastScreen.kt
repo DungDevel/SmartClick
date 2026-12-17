@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -57,6 +59,15 @@ fun CastScreen(
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
     val currentHasRequested = rememberUpdatedState(uiState.hasRequestedPermission)
+
+    val sessionActive = remember(uiState.isCasting, uiState.requestState, uiState.playlist.status, uiState.playbackState) {
+        CastSelectionLogic.isSessionActive(
+            uiState.isCasting,
+            uiState.requestState,
+            uiState.playlist.status,
+            uiState.playbackState
+        )
+    }
 
     val showCastStopAd = {
         context.findActivity()?.let { activity ->
@@ -371,6 +382,7 @@ fun CastScreen(
                         )
                         Button(
                             onClick = { permissionLauncher.launch(requiredPermissions.toTypedArray()) },
+                            enabled = !sessionActive,
                             colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                         ) {
                             Text(stringResource(R.string.cast_permission_grant))
@@ -378,6 +390,7 @@ fun CastScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = viewModel::requestMediaPicker,
+                            enabled = !sessionActive,
                             colors = ButtonDefaults.buttonColors(containerColor = colors.surf)
                         ) {
                             Text(stringResource(R.string.cast_permission_picker_fallback), color = colors.tx1)
@@ -414,6 +427,7 @@ fun CastScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = viewModel::requestMediaPicker,
+                            enabled = !sessionActive,
                             colors = ButtonDefaults.buttonColors(containerColor = colors.surf)
                         ) {
                             Text(stringResource(R.string.cast_permission_picker_fallback), color = colors.tx1)
@@ -447,6 +461,7 @@ fun CastScreen(
                                 )
                                 Button(
                                     onClick = { permissionLauncher.launch(requiredPermissions.toTypedArray()) },
+                                    enabled = !sessionActive,
                                     colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                                 ) {
                                     Text(stringResource(R.string.cast_permission_select_more), fontSize = 11.sp)
@@ -477,11 +492,12 @@ fun CastScreen(
                                         .aspectRatio(1f)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(colors.surf)
+                                        .alpha(if (sessionActive && media.id != uiState.castingMediaId) 0.5f else 1f)
                                         .then(
                                             if (isSelected) Modifier.border(2.5.dp, colors.acc, RoundedCornerShape(12.dp))
                                             else Modifier
                                         )
-                                        .clickable {
+                                        .clickable(enabled = !sessionActive) {
                                             viewModel.toggleSelection(media.id)
                                         }
                                 ) {
@@ -515,7 +531,21 @@ fun CastScreen(
                                         }
                                     }
 
-                                    if (isSelected) {
+                                    val isCastingItem = media.id == uiState.castingMediaId
+                                    if (isCastingItem) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(Color.Black.copy(alpha = 0.55f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Image(
+                                                painter = painterResource(R.drawable.casting),
+                                                contentDescription = stringResource(R.string.cast_state_playing),
+                                                modifier = Modifier.size(40.dp)
+                                            )
+                                        }
+                                    } else if (isSelected) {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
@@ -550,7 +580,7 @@ fun CastScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !uiState.isCasting) {
+                    if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !sessionActive) {
                         Button(
                             onClick = viewModel::startPlaylist,
                             modifier = Modifier.weight(1f),
@@ -566,7 +596,7 @@ fun CastScreen(
                             )
                         }
                     }
-                    if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
+                    if (uiState.selectedMediaIds.isNotEmpty() && !sessionActive) {
                         val count = uiState.selectedMediaIds.size
                         Button(
                             onClick = {

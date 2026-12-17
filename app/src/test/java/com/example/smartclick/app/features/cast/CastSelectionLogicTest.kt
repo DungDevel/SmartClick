@@ -1,9 +1,12 @@
 package com.example.smartclick.app.features.cast
 
 import com.example.smartclick.app.domain.model.MediaItem
+import com.example.smartclick.app.domain.model.PlaylistStatus
+import com.example.smartclick.app.domain.cast.CastPlaybackState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CastSelectionLogicTest {
@@ -65,5 +68,78 @@ class CastSelectionLogicTest {
         assertEquals(2, selected.size)
         assertEquals("1", selected[0].id)
         assertEquals("3", selected[1].id)
+    }
+
+    @Test
+    fun `isSessionActive evaluates session correctly`() {
+        assertTrue(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.PLAYING,
+                playbackState = CastPlaybackState.PLAYING
+            )
+        )
+        assertFalse(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.FINISHED,
+                playbackState = CastPlaybackState.IDLE
+            )
+        )
+        assertFalse(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.ERROR,
+                playbackState = CastPlaybackState.IDLE
+            )
+        )
+        assertFalse(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.ERROR,
+                playlistStatus = PlaylistStatus.IDLE,
+                playbackState = CastPlaybackState.IDLE
+            )
+        )
+        assertTrue(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.IDLE,
+                playbackState = CastPlaybackState.IDLE
+            )
+        )
+        assertFalse(
+            CastSelectionLogic.isSessionActive(
+                isCasting = true,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.IDLE,
+                playbackState = CastPlaybackState.COMPLETED
+            )
+        )
+        assertFalse(
+            CastSelectionLogic.isSessionActive(
+                isCasting = false,
+                requestState = CastRequestState.SENT,
+                playlistStatus = PlaylistStatus.IDLE,
+                playbackState = CastPlaybackState.PLAYING
+            )
+        )
+    }
+
+    @Test
+    fun `castingItemId returns correct item id`() {
+        val items = listOf(
+            MediaItem("1", "A", "url1", "image/jpeg"),
+            MediaItem("2", "B", "url2", "image/jpeg")
+        )
+        assertEquals("2", CastSelectionLogic.castingItemId(true, items, 1, PlaylistStatus.PLAYING, null))
+        assertNull(CastSelectionLogic.castingItemId(false, items, 1, PlaylistStatus.PLAYING, null))
+        assertNull(CastSelectionLogic.castingItemId(true, items, 1, PlaylistStatus.FINISHED, null))
+        assertEquals("single_id", CastSelectionLogic.castingItemId(true, emptyList(), 0, PlaylistStatus.IDLE, "single_id"))
+        assertNull(CastSelectionLogic.castingItemId(true, emptyList(), 0, PlaylistStatus.ERROR, "single_id"))
     }
 }
