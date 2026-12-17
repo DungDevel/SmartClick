@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 
 class FakeDriver @Inject constructor() : IProtocolDriver {
-    override val protocol: TvProtocol = TvProtocol.SAMSUNG_TIZEN
+    override val protocol: TvProtocol = TvProtocol.UNKNOWN
 
     override val capabilities: Set<TvCapability> = setOf(
         TvCapability.VOLUME,

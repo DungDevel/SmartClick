@@ -4,8 +4,11 @@ import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.domain.model.TvDevice
 import com.example.smartclick.app.domain.model.TvProtocol
 import com.example.smartclick.app.domain.model.TvCapability
+import com.example.smartclick.app.domain.connection.DriverRegistry
+import com.example.smartclick.app.tvconnection.FakeDriver
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,5 +68,15 @@ class FakeTvControllerTest {
         )
         assertTrue(device.capabilities.contains(TvCapability.CAST_IMAGE))
         assertTrue(device.capabilities.contains(TvCapability.CAST_VIDEO))
+    }
+
+    @Test
+    fun `driverRegistry returns FakeDriver for UNKNOWN protocol in debug`() = runTest {
+        val fakeDriver = FakeDriver()
+        val registry = DriverRegistry(setOf(fakeDriver))
+        val driver = registry.getDriver(TvProtocol.UNKNOWN)
+        assertNotNull(driver)
+        assertEquals(TvProtocol.UNKNOWN, driver?.protocol)
+        assertTrue(driver is FakeDriver)
     }
 }
