@@ -141,7 +141,8 @@ fun NativeAdCard(
     AndroidView(
         modifier = cardModifier,
         factory = { ctx ->
-            val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
+            val layoutRes = if (isCompact) R.layout.native_ad_compact_layout else R.layout.native_ad_layout
+            val view = android.view.LayoutInflater.from(ctx).inflate(layoutRes, null) as NativeAdView
             view.layoutParams = android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -178,18 +179,24 @@ private fun setupNativeAdView(
     view.iconView = iconView
 
     // Media container sizing & clipping (12dp rounded corners)
-    val sizePx = if (isCompact) {
-        (56f * view.resources.displayMetrics.density).toInt()
+    if (!isCompact) {
+        val sizePx = (120f * view.resources.displayMetrics.density).toInt()
+        mediaContainer?.let { container ->
+            val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
+            if (lp != null) {
+                lp.width = sizePx
+                lp.height = sizePx
+                lp.marginEnd = (12f * view.resources.displayMetrics.density).toInt()
+                container.layoutParams = lp
+            }
+        }
     } else {
-        (120f * view.resources.displayMetrics.density).toInt()
-    }
-    mediaContainer?.let { container ->
-        val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
-        if (lp != null) {
-            lp.width = sizePx
-            lp.height = sizePx
-            lp.marginEnd = ((if (isCompact) 8 else 12) * view.resources.displayMetrics.density).toInt()
-            container.layoutParams = lp
+        mediaContainer?.let { container ->
+            val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
+            if (lp != null) {
+                lp.marginEnd = (8f * view.resources.displayMetrics.density).toInt()
+                container.layoutParams = lp
+            }
         }
     }
 
@@ -242,41 +249,33 @@ private fun setupNativeAdView(
     // Body styling & visibility
     if (isCompact) {
         bodyView?.visibility = android.view.View.GONE
-    } else if (!ad.body.isNullOrEmpty()) {
-        bodyView?.text = ad.body
-        bodyView?.setTextColor(colors.tx2.toArgb())
-        bodyView?.visibility = android.view.View.VISIBLE
+    } else if (bodyView != null && !ad.body.isNullOrEmpty()) {
+        bodyView.text = ad.body
+        bodyView.setTextColor(colors.tx2.toArgb())
+        bodyView.visibility = android.view.View.VISIBLE
     } else {
         bodyView?.visibility = android.view.View.GONE
     }
 
     // CTA Button styling & visibility
-    if (!ad.callToAction.isNullOrEmpty()) {
-        ctaView?.visibility = android.view.View.VISIBLE
-        ctaView?.text = ad.callToAction
+    if (!ad.callToAction.isNullOrEmpty() && ctaView != null) {
+        ctaView.visibility = android.view.View.VISIBLE
+        ctaView.text = ad.callToAction
         val ctaDrawable = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
             cornerRadius = (if (isCompact) 14f else 18f) * view.resources.displayMetrics.density
             setColor(colors.acc.toArgb())
         }
-        ctaView?.background = ctaDrawable
-        ctaView?.setTextColor(android.graphics.Color.WHITE)
-        val ctaLp = ctaView?.layoutParams as? android.widget.LinearLayout.LayoutParams
-        if (ctaLp != null) {
-            ctaLp.height = ((if (isCompact) 30 else 36) * view.resources.displayMetrics.density).toInt()
-            ctaView?.layoutParams = ctaLp
+        ctaView.background = ctaDrawable
+        ctaView.setTextColor(android.graphics.Color.WHITE)
+        val ctaLp = ctaView.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (!isCompact && ctaLp != null) {
+            ctaLp.height = (36f * view.resources.displayMetrics.density).toInt()
+            ctaView.layoutParams = ctaLp
         }
-        if (isCompact) {
-            ctaView?.textSize = 11f
-            ctaView?.setPadding(
-                (12f * view.resources.displayMetrics.density).toInt(),
-                0,
-                (12f * view.resources.displayMetrics.density).toInt(),
-                0
-            )
-        } else {
-            ctaView?.textSize = 13f
-            ctaView?.setPadding(
+        if (!isCompact) {
+            ctaView.textSize = 13f
+            ctaView.setPadding(
                 (16f * view.resources.displayMetrics.density).toInt(),
                 0,
                 (16f * view.resources.displayMetrics.density).toInt(),
