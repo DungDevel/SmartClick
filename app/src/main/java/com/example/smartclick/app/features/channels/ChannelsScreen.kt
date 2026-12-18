@@ -141,7 +141,6 @@ fun ChannelsScreen(
                                     NativeAdCard(
                                         unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                                         isPremium = isPremium,
-                                        isCasting = false,
                                         lastPairedAt = lastPairedAt,
                                         bottomSpacing = 10.dp
                                     )
@@ -216,7 +215,6 @@ fun YourTvAppsSection(
                         NativeAdCard(
                             unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_APPS,
                             isPremium = isPremium,
-                            isCasting = false,
                             lastPairedAt = lastPairedAt,
                             bottomSpacing = 10.dp
                         )

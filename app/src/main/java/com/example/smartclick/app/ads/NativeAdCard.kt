@@ -34,17 +34,12 @@ private const val TAG = "AdsDebug"
 fun NativeAdCard(
     unitId: String,
     isPremium: Boolean,
-    isCasting: Boolean,
     lastPairedAt: Long,
     isCompact: Boolean = false,
     bottomSpacing: Dp = 0.dp
 ) {
     if (isPremium) {
         LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
-        return
-    }
-    if (isCasting) {
-        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Casting active") }
         return
     }
 

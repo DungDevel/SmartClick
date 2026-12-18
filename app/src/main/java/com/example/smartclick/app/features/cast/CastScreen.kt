@@ -636,7 +636,6 @@ fun CastScreen(
                     com.example.smartclick.app.ads.NativeAdCard(
                         unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
                         isPremium = isPremium,
-                        isCasting = uiState.isCasting,
                         lastPairedAt = lastPairedAt,
                         isCompact = true
                     )

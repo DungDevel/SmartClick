@@ -300,7 +300,6 @@ fun AdsTestScreen(
                             NativeAdCard(
                                 unitId = AdUnitIds.NATIVE_CAST,
                                 isPremium = uiState.isPremium,
-                                isCasting = false,
                                 lastPairedAt = uiState.lastPairedAt
                             )
                         }
