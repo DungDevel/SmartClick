@@ -475,4 +475,48 @@ class CastViewModelTest {
         assertTrue(viewModel.uiState.value.selectedMediaIds.isEmpty())
         assertNull(viewModel.uiState.value.errorAction)
     }
+
+    @Test
+    fun `toggleSelection maintains selection order and re-selecting unselected item moves it to end`() = runTest {
+        val m1 = MediaItem("1", "M1", "url1", "image/jpeg")
+        val m2 = MediaItem("2", "M2", "url2", "image/jpeg")
+        val m3 = MediaItem("3", "M3", "url3", "image/jpeg")
+        every { mediaRepository.getLocalMedia() } returns MutableStateFlow(listOf(m1, m2, m3))
+        val vm = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
+
+        vm.toggleSelection("1")
+        vm.toggleSelection("3")
+        vm.toggleSelection("2")
+        assertEquals(listOf("1", "3", "2"), vm.uiState.value.selectedMediaIds.toList())
+
+        // Unselect "3"
+        vm.toggleSelection("3")
+        assertEquals(listOf("1", "2"), vm.uiState.value.selectedMediaIds.toList())
+
+        // Select "3" again -> should move to end
+        vm.toggleSelection("3")
+        assertEquals(listOf("1", "2", "3"), vm.uiState.value.selectedMediaIds.toList())
+    }
+
+    @Test
+    fun `startMultiItemCast passes items in selection order`() = runTest {
+        val m1 = MediaItem("1", "M1", "url1", "image/jpeg")
+        val m2 = MediaItem("2", "M2", "url2", "image/jpeg")
+        val m3 = MediaItem("3", "M3", "url3", "image/jpeg")
+        every { mediaRepository.getLocalMedia() } returns MutableStateFlow(listOf(m1, m2, m3))
+        val vm = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
+
+        vm.toggleSelection("3")
+        vm.toggleSelection("1")
+        vm.toggleSelection("2")
+
+        vm.startMultiItemCast()
+        runCurrent()
+
+        coVerify {
+            playlistController.start(match { list ->
+                list.map { it.id } == listOf("3", "1", "2")
+            }, autoAdvancePhotos = false)
+        }
+    }
 }

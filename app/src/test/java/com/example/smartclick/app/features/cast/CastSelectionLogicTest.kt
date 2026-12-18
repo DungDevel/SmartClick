@@ -56,18 +56,26 @@ class CastSelectionLogicTest {
     }
 
     @Test
-    fun `playlistItems filters strictly by selectedIds and returns in order`() {
+    fun `playlistItems returns items in exact selection order and ignores non-existent ids`() {
         val all = listOf(
             MediaItem("1", "A", "url1", "image/jpeg"),
             MediaItem("2", "B", "url2", "image/jpeg"),
-            MediaItem("3", "C", "url3", "image/jpeg")
+            MediaItem("3", "C", "url3", "image/jpeg"),
+            MediaItem("4", "D", "url4", "image/jpeg"),
+            MediaItem("5", "E", "url5", "image/jpeg"),
+            MediaItem("6", "F", "url6", "image/jpeg")
         )
         assertTrue(CastSelectionLogic.playlistItems(all, emptySet()).isEmpty())
 
-        val selected = CastSelectionLogic.playlistItems(all, setOf("3", "1"))
-        assertEquals(2, selected.size)
+        val selectedIds = linkedSetOf("1", "3", "6", "4", "5", "2", "non_existent")
+        val selected = CastSelectionLogic.playlistItems(all, selectedIds)
+        assertEquals(6, selected.size)
         assertEquals("1", selected[0].id)
         assertEquals("3", selected[1].id)
+        assertEquals("6", selected[2].id)
+        assertEquals("4", selected[3].id)
+        assertEquals("5", selected[4].id)
+        assertEquals("2", selected[5].id)
     }
 
     @Test

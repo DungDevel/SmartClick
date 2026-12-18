@@ -369,10 +369,16 @@ class CastViewModel @Inject constructor(
     fun toggleSelection(mediaId: String) {
         if (isSessionActiveNow()) return
         val current = _selectedMediaIds.value
-        val newSelected = if (current.contains(mediaId)) current - mediaId else current + mediaId
+        val newSelected = LinkedHashSet(current).apply {
+            if (contains(mediaId)) {
+                remove(mediaId)
+            } else {
+                add(mediaId)
+            }
+        }
         _selectedMediaIds.value = newSelected
         val allItems = uiState.value.mediaItems
-        val selectedItems = allItems.filter { newSelected.contains(it.id) }
+        val selectedItems = newSelected.mapNotNull { id -> allItems.firstOrNull { it.id == id } }
         viewModelScope.launch {
             mediaRepository.selectMediaItems(selectedItems)
         }

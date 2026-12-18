@@ -57,7 +57,11 @@ object CastSelectionLogic {
     }
 
     fun selectionAfterPick(current: Set<String>, picked: List<MediaItem>): Set<String> {
-        return current + picked.map { it.id }.toSet()
+        val result = LinkedHashSet(current)
+        for (item in picked) {
+            result.add(item.id)
+        }
+        return result
     }
 
     fun canStartSlideshow(selectedIds: Set<String>): Boolean {
@@ -66,7 +70,8 @@ object CastSelectionLogic {
 
     fun playlistItems(all: List<MediaItem>, selectedIds: Set<String>): List<MediaItem> {
         if (selectedIds.isEmpty()) return emptyList()
-        return all.filter { selectedIds.contains(it.id) }
+        val map = all.associateBy { it.id }
+        return selectedIds.mapNotNull { map[it] }
     }
 
     fun resolveErrorAction(explicit: CastErrorAction?, playlistStatus: PlaylistStatus): CastErrorAction? {
