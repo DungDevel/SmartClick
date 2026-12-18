@@ -81,7 +81,6 @@ fun CastScreen(
         Unit
     }
 
-    var errorAction by remember { mutableStateOf<CastErrorAction?>(null) }
     val pickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(30)
     ) { uris -> if (uris.isNotEmpty()) viewModel.onMediaPickedList(uris) }
@@ -146,7 +145,6 @@ fun CastScreen(
                 CastUiEvent.MediaUnavailable -> context.getString(R.string.cast_media_unavailable)
                 CastUiEvent.PlaylistNotSupported -> context.getString(R.string.cast_playlist_not_supported)
                 is CastUiEvent.CastFailed -> {
-                    errorAction = event.presentation.action
                     context.getString(event.presentation.message.stringRes())
                 }
             }
@@ -257,25 +255,24 @@ fun CastScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            if (errorAction != null && errorAction != CastErrorAction.NONE) {
+                            if (uiState.errorAction != null && uiState.errorAction != CastErrorAction.NONE) {
                                 Box(
                                     modifier = Modifier
                                         .heightIn(min = 48.dp)
                                         .clickable {
-                                            when (errorAction) {
+                                            when (uiState.errorAction) {
                                                 CastErrorAction.RETRY -> viewModel.retry()
                                                 CastErrorAction.REPAIR_DEVICE -> onNavigateToDevices()
                                                 CastErrorAction.CHOOSE_MEDIA -> viewModel.requestMediaPicker()
                                                 else -> Unit
                                             }
-                                            errorAction = null
                                         }
                                         .padding(horizontal = 8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = stringResource(
-                                            when (errorAction) {
+                                            when (uiState.errorAction) {
                                                 CastErrorAction.RETRY -> R.string.cast_action_retry
                                                 CastErrorAction.REPAIR_DEVICE -> R.string.cast_action_repair
                                                 CastErrorAction.CHOOSE_MEDIA -> R.string.cast_action_choose

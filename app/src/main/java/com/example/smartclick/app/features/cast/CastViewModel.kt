@@ -43,7 +43,8 @@ data class CastUiState(
     val playlist: CastPlaylist = CastPlaylist(),
     val permissionState: MediaPermissionState = MediaPermissionState.DENIED,
     val hasRequestedPermission: Boolean = false,
-    val castingMediaId: String? = null
+    val castingMediaId: String? = null,
+    val errorAction: CastErrorAction? = null
 )
 
 enum class CastRequestState { IDLE, PREPARING, SENT, ERROR }
@@ -76,6 +77,21 @@ class CastViewModel @Inject constructor(
     private val _isCasting = MutableStateFlow(false)
     private val _requestState = MutableStateFlow(CastRequestState.IDLE)
     private val _singleCastingMediaId = MutableStateFlow<String?>(null)
+    private val _errorAction = MutableStateFlow<CastErrorAction?>(null)
+
+    init {
+        viewModelScope.launch {
+            playlistController.playlistState.collect { playlist ->
+                if (playlist.status == PlaylistStatus.ERROR) {
+                    if (_errorAction.value == null || _errorAction.value == CastErrorAction.NONE) {
+                        _errorAction.value = CastErrorAction.RETRY
+                    }
+                } else if (playlist.status == PlaylistStatus.PLAYING) {
+                    _errorAction.value = null
+                }
+            }
+        }
+    }
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
 
@@ -284,6 +300,8 @@ class CastViewModel @Inject constructor(
         state.copy(hasRequestedPermission = req)
     }.combine(sessionInfo) { state, session ->
         state.copy(sessionInfo = session)
+    }.combine(_errorAction) { state, errAction ->
+        state.copy(errorAction = errAction)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
@@ -340,6 +358,7 @@ class CastViewModel @Inject constructor(
 
     fun stopPlaylist() {
         _isCasting.value = false
+        _errorAction.value = null
         playlistController.stop()
     }
 
@@ -461,6 +480,7 @@ class CastViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
+            _errorAction.value = null
             val mediaList = uiState.value.mediaItems
             val targetMedia = mediaList.firstOrNull { selectedIds.contains(it.id) }
             if (targetMedia != null) {
@@ -494,13 +514,14 @@ class CastViewModel @Inject constructor(
                         val exName = error?.javaClass?.simpleName ?: "CastError"
                         Log.w("CastError", "$exName: ${error?.message ?: "Cast failed"}")
                     }
-                    _uiEvents.emit(CastUiEvent.CastFailed(
-                        (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
-                    ))
+                    val presentation = (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
+                    _errorAction.value = presentation.action
+                    _uiEvents.emit(CastUiEvent.CastFailed(presentation))
                 } else {
                     _requestState.value = CastRequestState.SENT
+                    _errorAction.value = null
+                    _selectedMediaIds.value = emptySet()
                 }
-                _selectedMediaIds.value = emptySet()
             }
         }
     }
@@ -509,6 +530,7 @@ class CastViewModel @Inject constructor(
         val selectedIds = _selectedMediaIds.value
         if (selectedIds.isEmpty()) return
         viewModelScope.launch {
+            _errorAction.value = null
             val mediaList = uiState.value.mediaItems
             val items = CastSelectionLogic.playlistItems(mediaList, selectedIds)
             if (items.isNotEmpty()) {
@@ -533,6 +555,8 @@ class CastViewModel @Inject constructor(
     }
 
     fun retry() {
+        _errorAction.value = null
+        playlistController.resetErrors()
         val playlist = uiState.value.playlist
         if (playlist.status == PlaylistStatus.ERROR || playlist.items.isNotEmpty()) {
             playlistController.moveToIndex(playlist.currentIndex)
@@ -590,6 +614,7 @@ class CastViewModel @Inject constructor(
             _isCasting.value = false
             _requestState.value = CastRequestState.IDLE
             _singleCastingMediaId.value = null
+            _errorAction.value = null
         }
     }
 

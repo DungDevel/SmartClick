@@ -110,6 +110,15 @@ class PlaylistController(
         }
     }
 
+    fun resetErrors() {
+        val current = _playlistState.value
+        if (current.status == PlaylistStatus.ERROR) {
+            _playlistState.value = current.copy(status = PlaylistStatus.PREPARING, errorCount = 0, errorMessage = null)
+        } else {
+            _playlistState.value = current.copy(errorCount = 0)
+        }
+    }
+
     fun stop() {
         playbackJob?.cancel()
         playbackJob = null
