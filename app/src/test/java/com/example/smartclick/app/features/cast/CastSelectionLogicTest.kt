@@ -177,4 +177,14 @@ class CastSelectionLogicTest {
         assertEquals(displayBefore, displayAfter)
         assertEquals("6", displayAfter[5].id)
     }
+
+    @Test
+    fun `resolveErrorAction resolves correct action based on explicit and playlist status`() {
+        assertEquals(CastErrorAction.RETRY, CastSelectionLogic.resolveErrorAction(CastErrorAction.RETRY, PlaylistStatus.IDLE))
+        assertEquals(CastErrorAction.REPAIR_DEVICE, CastSelectionLogic.resolveErrorAction(CastErrorAction.REPAIR_DEVICE, PlaylistStatus.ERROR))
+        assertEquals(CastErrorAction.RETRY, CastSelectionLogic.resolveErrorAction(null, PlaylistStatus.ERROR))
+        assertEquals(CastErrorAction.RETRY, CastSelectionLogic.resolveErrorAction(CastErrorAction.NONE, PlaylistStatus.ERROR))
+        assertNull(CastSelectionLogic.resolveErrorAction(null, PlaylistStatus.PLAYING))
+        assertNull(CastSelectionLogic.resolveErrorAction(null, PlaylistStatus.IDLE))
+    }
 }
