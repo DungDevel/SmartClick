@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -440,5 +441,38 @@ class CastViewModelTest {
         runCurrent()
 
         coVerify { playlistController.start(match { it.size == 1 && it.first() == photo }) }
+    }
+
+    @Test
+    fun `single item casting failure keeps selection and sets errorAction, retry keeps errorAction on repeated failure, stop and success clear errorAction and selection`() = runTest {
+        coEvery { castMediaUseCase(any()) } returns Result.failure(CastError.NetworkError(Exception("Network error")))
+        viewModel.toggleSelection(media.id)
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+
+        viewModel.startCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+        assertEquals(CastErrorAction.RETRY, viewModel.uiState.value.errorAction)
+
+        viewModel.retry()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+        assertEquals(CastErrorAction.RETRY, viewModel.uiState.value.errorAction)
+
+        viewModel.stopCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.isEmpty())
+        assertNull(viewModel.uiState.value.errorAction)
+
+        viewModel.toggleSelection(media.id)
+        coEvery { castMediaUseCase(any()) } returns Result.success(Unit)
+        viewModel.startCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.isEmpty())
+        assertNull(viewModel.uiState.value.errorAction)
     }
 }
