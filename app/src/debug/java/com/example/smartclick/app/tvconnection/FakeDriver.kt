@@ -26,7 +26,8 @@ class FakeDriver @Inject constructor() : IProtocolDriver {
         TvCapability.INSTALLED_APPS,
         TvCapability.CAST_IMAGE,
         TvCapability.CAST_VIDEO,
-        TvCapability.CAST_PLAYLIST
+        TvCapability.CAST_PLAYLIST,
+        TvCapability.CAST_PLAYBACK
     )
 
     override suspend fun fingerprint(candidate: RawCandidate): Fingerprint? {

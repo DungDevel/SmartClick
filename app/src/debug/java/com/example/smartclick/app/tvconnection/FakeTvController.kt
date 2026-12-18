@@ -11,10 +11,13 @@ import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
 import javax.inject.Inject
 
 class FakeTvController @Inject constructor() : ITvController, ICastController {
@@ -35,8 +38,13 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
         TvCapability.FAVORITES,
         TvCapability.CAST_IMAGE,
         TvCapability.CAST_VIDEO,
-        TvCapability.CAST_PLAYLIST
+        TvCapability.CAST_PLAYLIST,
+        TvCapability.CAST_PLAYBACK
     )
+
+    companion object {
+        const val FAKE_VIDEO_DURATION_MS = 5_000L
+    }
 
     private val _castPlaybackState = MutableStateFlow(CastPlaybackState.IDLE)
     override val castPlaybackState: StateFlow<CastPlaybackState> = _castPlaybackState.asStateFlow()
@@ -102,6 +110,14 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
         _castPlaybackState.value = CastPlaybackState.BUFFERING
         delay(500L)
         _castPlaybackState.value = CastPlaybackState.PLAYING
+        if (type == CastMediaType.VIDEO || mimeType.startsWith("video/")) {
+            CoroutineScope(coroutineContext).launch {
+                delay(FAKE_VIDEO_DURATION_MS)
+                if (_castPlaybackState.value == CastPlaybackState.PLAYING) {
+                    _castPlaybackState.value = CastPlaybackState.COMPLETED
+                }
+            }
+        }
         return Result.success(Unit)
     }
 
