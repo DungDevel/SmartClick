@@ -52,6 +52,10 @@ object CastSelectionLogic {
         return (picked + existing).distinctBy { it.url }
     }
 
+    fun buildDisplayMedia(repoMedia: List<MediaItem>, picker: List<MediaItem>, library: List<MediaItem>): List<MediaItem> {
+        return (picker + library + repoMedia).distinctBy { it.url }
+    }
+
     fun selectionAfterPick(current: Set<String>, picked: List<MediaItem>): Set<String> {
         return current + picked.map { it.id }.toSet()
     }

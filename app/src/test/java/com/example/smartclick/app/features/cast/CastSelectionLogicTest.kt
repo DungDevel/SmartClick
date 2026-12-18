@@ -142,4 +142,39 @@ class CastSelectionLogicTest {
         assertEquals("single_id", CastSelectionLogic.castingItemId(true, emptyList(), 0, PlaylistStatus.IDLE, "single_id"))
         assertNull(CastSelectionLogic.castingItemId(true, emptyList(), 0, PlaylistStatus.ERROR, "single_id"))
     }
+
+    @Test
+    fun `buildDisplayMedia preserves picker then library then repo order and deduplicates by url`() {
+        val picker = listOf(MediaItem("p1", "Picker 1", "content://picker/1", "image/jpeg"))
+        val library = listOf(
+            MediaItem("1", "Lib 1", "content://media/1", "image/jpeg"),
+            MediaItem("2", "Lib 2", "content://media/2", "image/jpeg")
+        )
+        val repo = listOf(
+            MediaItem("1", "Lib 1 Selected", "content://media/1", "image/jpeg"),
+            MediaItem("r1", "Repo Only", "content://repo/1", "image/jpeg")
+        )
+
+        val display = CastSelectionLogic.buildDisplayMedia(repo, picker, library)
+        assertEquals(4, display.size)
+        assertEquals("content://picker/1", display[0].url)
+        assertEquals("content://media/1", display[1].url)
+        assertEquals("content://media/2", display[2].url)
+        assertEquals("content://repo/1", display[3].url)
+    }
+
+    @Test
+    fun `buildDisplayMedia keeps order stable when repoMedia content changes due to selection`() {
+        val picker = emptyList<MediaItem>()
+        val library = (1..6).map { MediaItem(it.toString(), "Item $it", "content://media/$it", "image/jpeg") }
+
+        val repoBefore = emptyList<MediaItem>()
+        val displayBefore = CastSelectionLogic.buildDisplayMedia(repoBefore, picker, library)
+
+        val repoAfter = listOf(library[5]) // simulating selecting item 6
+        val displayAfter = CastSelectionLogic.buildDisplayMedia(repoAfter, picker, library)
+
+        assertEquals(displayBefore, displayAfter)
+        assertEquals("6", displayAfter[5].id)
+    }
 }

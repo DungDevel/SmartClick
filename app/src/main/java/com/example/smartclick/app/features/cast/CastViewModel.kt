@@ -233,7 +233,7 @@ class CastViewModel @Inject constructor(
         _pickerMediaItems,
         _libraryMediaItems
     ) { repoMedia, picker, library ->
-        (repoMedia + picker + library).distinctBy { it.url }
+        CastSelectionLogic.buildDisplayMedia(repoMedia, picker, library)
     }
 
     private val mediaSelectionState = combine(
