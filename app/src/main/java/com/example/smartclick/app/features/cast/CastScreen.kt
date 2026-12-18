@@ -130,7 +130,6 @@ fun CastScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            viewModel.stopCasting()
         }
     }
 
