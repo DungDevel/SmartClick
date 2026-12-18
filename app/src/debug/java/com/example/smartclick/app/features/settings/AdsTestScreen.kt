@@ -92,6 +92,16 @@ fun AdsTestScreen(
                         })
                     }
                 }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Simulate fake TV cast failure", color = colors.tx1, modifier = Modifier.weight(1f))
+                        var failCasts by remember { mutableStateOf(viewModel.fakeTvFailCasts) }
+                        Switch(checked = failCasts, onCheckedChange = {
+                            failCasts = it
+                            viewModel.fakeTvFailCasts = it
+                        })
+                    }
+                }
             }
             // Status Card
             Card(

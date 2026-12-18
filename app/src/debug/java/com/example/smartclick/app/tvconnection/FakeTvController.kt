@@ -92,6 +92,10 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
     }
 
     override suspend fun castMedia(url: String, mimeType: String, type: CastMediaType, title: String): Result<Unit> {
+        if (FakeTvDebugFlags.failCasts.get()) {
+            println("FakeTv: FakeTvController: simulated cast failure for title='$title'")
+            return Result.failure(Exception("Fake TV: simulated cast failure"))
+        }
         println("FakeTv: FakeTvController: Casting media title='$title', type=$type, mime=$mimeType, url=$url")
         _castSessionInfo.value = CastSessionInfo(currentUrl = url)
         _castPlaybackState.value = CastPlaybackState.BUFFERING

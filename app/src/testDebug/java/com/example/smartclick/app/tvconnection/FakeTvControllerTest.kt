@@ -79,4 +79,16 @@ class FakeTvControllerTest {
         assertEquals(TvProtocol.UNKNOWN, driver?.protocol)
         assertTrue(driver is FakeDriver)
     }
+
+    @Test
+    fun `castMedia fails when FakeTvDebugFlags failCasts is enabled`() = runTest {
+        val controller = FakeTvController()
+        FakeTvDebugFlags.failCasts.set(true)
+        try {
+            val result = controller.castMedia("content://media/external/images/media/1", "image/jpeg", com.example.smartclick.app.domain.model.CastMediaType.PHOTO, "Test Image")
+            assertTrue(result.isFailure)
+        } finally {
+            FakeTvDebugFlags.failCasts.set(false)
+        }
+    }
 }
