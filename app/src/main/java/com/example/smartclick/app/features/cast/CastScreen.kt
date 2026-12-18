@@ -333,6 +333,8 @@ fun CastScreen(
                                     onClick = {
                                         if (controls.isPlaying) viewModel.pause() else viewModel.play()
                                     },
+                                    modifier = Modifier.height(36.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                                 ) {
                                     Text(
@@ -349,6 +351,8 @@ fun CastScreen(
                                 Button(
                                     onClick = { viewModel.nextPlaylist() },
                                     enabled = controls.nextEnabled,
+                                    modifier = Modifier.height(36.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                                 ) {
                                     Text(
@@ -583,16 +587,19 @@ fun CastScreen(
                     if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !sessionActive) {
                         Button(
                             onClick = viewModel::startPlaylist,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.acc),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
-                                stringResource(
+                                text = stringResource(
                                     R.string.cast_slideshow_count,
                                     uiState.selectedMediaIds.size
                                 ),
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
                             )
                         }
                     }
