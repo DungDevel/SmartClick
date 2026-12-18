@@ -34,7 +34,8 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
         TvCapability.INSTALLED_APPS,
         TvCapability.FAVORITES,
         TvCapability.CAST_IMAGE,
-        TvCapability.CAST_VIDEO
+        TvCapability.CAST_VIDEO,
+        TvCapability.CAST_PLAYLIST
     )
 
     private val _castPlaybackState = MutableStateFlow(CastPlaybackState.IDLE)

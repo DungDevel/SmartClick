@@ -49,6 +49,7 @@ class FakeTvControllerTest {
         val controller = FakeTvController()
         assertTrue(controller.capabilities.contains(TvCapability.CAST_IMAGE))
         assertTrue(controller.capabilities.contains(TvCapability.CAST_VIDEO))
+        assertTrue(controller.capabilities.contains(TvCapability.CAST_PLAYLIST))
 
         val result = controller.castMedia("content://media/external/images/media/1", "image/jpeg", com.example.smartclick.app.domain.model.CastMediaType.PHOTO, "Test Image")
         assertTrue(result.isSuccess)
