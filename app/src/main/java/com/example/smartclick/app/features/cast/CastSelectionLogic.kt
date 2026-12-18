@@ -68,4 +68,14 @@ object CastSelectionLogic {
         if (selectedIds.isEmpty()) return emptyList()
         return all.filter { selectedIds.contains(it.id) }
     }
+
+    fun resolveErrorAction(explicit: CastErrorAction?, playlistStatus: PlaylistStatus): CastErrorAction? {
+        return if (explicit != null && explicit != CastErrorAction.NONE) {
+            explicit
+        } else if (playlistStatus == PlaylistStatus.ERROR) {
+            CastErrorAction.RETRY
+        } else {
+            null
+        }
+    }
 }

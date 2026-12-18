@@ -79,19 +79,6 @@ class CastViewModel @Inject constructor(
     private val _singleCastingMediaId = MutableStateFlow<String?>(null)
     private val _errorAction = MutableStateFlow<CastErrorAction?>(null)
 
-    init {
-        viewModelScope.launch {
-            playlistController.playlistState.collect { playlist ->
-                if (playlist.status == PlaylistStatus.ERROR) {
-                    if (_errorAction.value == null || _errorAction.value == CastErrorAction.NONE) {
-                        _errorAction.value = CastErrorAction.RETRY
-                    }
-                } else if (playlist.status == PlaylistStatus.PLAYING) {
-                    _errorAction.value = null
-                }
-            }
-        }
-    }
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
 
@@ -301,7 +288,7 @@ class CastViewModel @Inject constructor(
     }.combine(sessionInfo) { state, session ->
         state.copy(sessionInfo = session)
     }.combine(_errorAction) { state, errAction ->
-        state.copy(errorAction = errAction)
+        state.copy(errorAction = CastSelectionLogic.resolveErrorAction(errAction, state.playlist.status))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
