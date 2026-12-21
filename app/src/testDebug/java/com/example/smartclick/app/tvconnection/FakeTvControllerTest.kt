@@ -61,7 +61,9 @@ class FakeTvControllerTest {
 
     @Test
     fun `video cast transitions to COMPLETED after duration`() = runTest {
-        val controller = FakeTvController()
+        val controller = FakeTvController().apply {
+            scope = backgroundScope
+        }
         assertTrue(controller.capabilities.contains(TvCapability.CAST_PLAYBACK))
 
         val result = controller.castMedia("content://media/external/video/media/1", "video/mp4", com.example.smartclick.app.domain.model.CastMediaType.VIDEO, "Test Video")
