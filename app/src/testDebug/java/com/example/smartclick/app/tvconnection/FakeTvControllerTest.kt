@@ -77,6 +77,29 @@ class FakeTvControllerTest {
     }
 
     @Test
+    fun `video cast respects custom video duration`() = runTest {
+        val controller = FakeTvController().apply {
+            scope = backgroundScope
+        }
+        FakeTvDebugFlags.videoDurationMs.set(2000L)
+        try {
+            val result = controller.castMedia("content://media/external/video/media/1", "video/mp4", com.example.smartclick.app.domain.model.CastMediaType.VIDEO, "Test Video")
+            assertTrue(result.isSuccess)
+            assertEquals(com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING, controller.castPlaybackState.value)
+
+            advanceTimeBy(1999L)
+            runCurrent()
+            assertEquals(com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING, controller.castPlaybackState.value)
+
+            advanceTimeBy(1L)
+            runCurrent()
+            assertEquals(com.example.smartclick.app.domain.cast.CastPlaybackState.COMPLETED, controller.castPlaybackState.value)
+        } finally {
+            FakeTvDebugFlags.videoDurationMs.set(0L)
+        }
+    }
+
+    @Test
     fun `photo cast does not transition to COMPLETED`() = runTest {
         val controller = FakeTvController()
         val result = controller.castMedia("content://media/external/images/media/1", "image/jpeg", com.example.smartclick.app.domain.model.CastMediaType.PHOTO, "Test Image")

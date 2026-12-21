@@ -115,7 +115,14 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
         _castPlaybackState.value = CastPlaybackState.PLAYING
         if (type == CastMediaType.VIDEO || mimeType.startsWith("video/")) {
             scope.launch {
-                delay(FAKE_VIDEO_DURATION_MS)
+                val configured = FakeTvDebugFlags.videoDurationMs.get()
+                val duration = if (configured > 0L) {
+                    configured
+                } else {
+                    FAKE_VIDEO_DURATION_MS
+                }
+                val cappedDuration = minOf(duration, 120_000L)
+                delay(cappedDuration)
                 if (_castPlaybackState.value == CastPlaybackState.PLAYING || _castPlaybackState.value == CastPlaybackState.BUFFERING) {
                     _castPlaybackState.value = CastPlaybackState.COMPLETED
                 }
