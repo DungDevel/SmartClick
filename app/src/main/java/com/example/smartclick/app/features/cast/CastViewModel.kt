@@ -24,6 +24,8 @@ import com.example.smartclick.app.domain.cast.CastCommand
 import com.example.smartclick.app.domain.usecase.CastMediaUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -118,7 +120,8 @@ class CastViewModel @Inject constructor(
                 android.provider.MediaStore.Files.FileColumns.MIME_TYPE,
                 android.provider.MediaStore.Files.FileColumns.SIZE,
                 android.provider.MediaStore.Files.FileColumns.DATE_ADDED,
-                android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE
+                android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE,
+                android.provider.MediaStore.Video.VideoColumns.DURATION
             )
             val selection = "${android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE}=? OR ${android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE}=?"
             val selectionArgs = arrayOf(
@@ -157,22 +160,26 @@ class CastViewModel @Inject constructor(
 
                         if (mimeType == null || (!mimeType.startsWith("image/") && !mimeType.startsWith("video/"))) continue
 
-                        val contentUri = when (mediaType) {
-                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
-                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-                            android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
-                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
-                            else -> {
-                                if (mimeType.startsWith("image/"))
-                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-                                else
-                                    android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
-                            }
-                        }
+                    val durationCol = c.getColumnIndex(android.provider.MediaStore.Video.VideoColumns.DURATION)
+                    val duration = if (durationCol >= 0 && !c.isNull(durationCol)) c.getLong(durationCol).takeIf { it > 0 } else null
+                    val durationMs = if (mimeType.startsWith("video/")) duration else null
 
-                        items.add(
-                            CastSelectionLogic.buildLibraryMediaItem(id, name, mimeType, size, contentUri.toString())
-                        )
+                    val contentUri = when (mediaType) {
+                        android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
+                            android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                        android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
+                            android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                        else -> {
+                            if (mimeType.startsWith("image/"))
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+                            else
+                                android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+                        }
+                    }
+
+                    items.add(
+                        CastSelectionLogic.buildLibraryMediaItem(id, name, mimeType, size, contentUri.toString(), durationMs)
+                    )
                     }
                 }
                 _libraryMediaItems.value = items
@@ -420,14 +427,15 @@ class CastViewModel @Inject constructor(
         }
     }
 
-    fun onMediaPicked(uri: Uri) {
+    fun onMediaPicked(uri: Uri, context: android.content.Context? = null) {
         viewModelScope.launch {
             val prepared = mediaRepository.prepareMedia(uri)
             val item = prepared.getOrElse { error ->
                 emitMediaError(error)
                 return@launch
             }
-            val mediaType = item.toCastMediaTypeOrNull()
+            val enrichedItem = if (context != null) enrichMediaDuration(context, item) else item
+            val mediaType = enrichedItem.toCastMediaTypeOrNull()
             if (mediaType == null) {
                 _uiEvents.emit(CastUiEvent.UnsupportedFormat)
                 return@launch
@@ -437,14 +445,14 @@ class CastViewModel @Inject constructor(
                 _uiEvents.emit(gate)
                 return@launch
             }
-            val updatedPicker = CastSelectionLogic.mergePickerItems(_pickerMediaItems.value, listOf(item))
+            val updatedPicker = CastSelectionLogic.mergePickerItems(_pickerMediaItems.value, listOf(enrichedItem))
             _pickerMediaItems.value = updatedPicker
-            mediaRepository.selectMedia(item)
-            _selectedMediaIds.value = setOf(item.id)
+            mediaRepository.selectMedia(enrichedItem)
+            _selectedMediaIds.value = setOf(enrichedItem.id)
         }
     }
 
-    fun onMediaPickedList(uris: List<Uri>) {
+    fun onMediaPickedList(uris: List<Uri>, context: android.content.Context? = null) {
         if (isSessionActiveNow()) return
         viewModelScope.launch {
             val preparedItems = mutableListOf<MediaItem>()
@@ -455,11 +463,12 @@ class CastViewModel @Inject constructor(
                     lastError = error
                     null
                 } ?: continue
-                val mediaType = item.toCastMediaTypeOrNull()
+                val enrichedItem = if (context != null) enrichMediaDuration(context, item) else item
+                val mediaType = enrichedItem.toCastMediaTypeOrNull()
                 if (mediaType != null) {
                     val gate = checkAccess(mediaType)
                     if (gate == null) {
-                        preparedItems.add(item)
+                        preparedItems.add(enrichedItem)
                     } else {
                         _uiEvents.emit(gate)
                     }
@@ -686,6 +695,28 @@ class CastViewModel @Inject constructor(
         viewModelScope.launch {
             val controller = castMediaUseCase.activeCastController.value as? ICastController
             controller?.controlCast(CastCommand.SeekTo(positionMs))
+        }
+    }
+
+    private suspend fun enrichMediaDuration(context: android.content.Context, item: MediaItem): MediaItem {
+        if (!item.mimeType.startsWith("video/")) return item
+        val durMs = item.durationMs
+        if (durMs != null && durMs > 0) return item
+        return withContext(Dispatchers.IO) {
+            try {
+                val retriever = android.media.MediaMetadataRetriever()
+                retriever.setDataSource(context, Uri.parse(item.url))
+                val durStr = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                retriever.release()
+                val dur = durStr?.toLongOrNull()
+                if (dur != null && dur > 0) {
+                    item.copy(durationMs = dur)
+                } else {
+                    item
+                }
+            } catch (_: Exception) {
+                item
+            }
         }
     }
 }

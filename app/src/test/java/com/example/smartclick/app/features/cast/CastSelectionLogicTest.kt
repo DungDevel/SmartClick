@@ -195,4 +195,16 @@ class CastSelectionLogicTest {
         assertNull(CastSelectionLogic.resolveErrorAction(null, PlaylistStatus.PLAYING))
         assertNull(CastSelectionLogic.resolveErrorAction(null, PlaylistStatus.IDLE))
     }
+
+    @Test
+    fun `formatDuration formats millisecond durations correctly`() {
+        assertNull(CastSelectionLogic.formatDuration(null))
+        assertNull(CastSelectionLogic.formatDuration(0L))
+        assertNull(CastSelectionLogic.formatDuration(-1000L))
+        assertEquals("0:05", CastSelectionLogic.formatDuration(5000L))
+        assertEquals("0:59", CastSelectionLogic.formatDuration(59999L))
+        assertEquals("1:05", CastSelectionLogic.formatDuration(65000L))
+        assertEquals("1:00:00", CastSelectionLogic.formatDuration(3600000L))
+        assertEquals("1:02:05", CastSelectionLogic.formatDuration(3725000L))
+    }
 }

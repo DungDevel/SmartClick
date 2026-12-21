@@ -6,5 +6,6 @@ data class MediaItem(
     val url: String,
     val mimeType: String, // e.g., "video/mp4", "image/jpeg"
     val thumbnailUrl: String? = null,
-    val sizeBytes: Long? = null
+    val sizeBytes: Long? = null,
+    val durationMs: Long? = null
 )

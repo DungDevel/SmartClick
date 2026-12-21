@@ -38,14 +38,28 @@ object CastSelectionLogic {
         }
         return singleCastingId
     }
-    fun buildLibraryMediaItem(id: Long, name: String?, mimeType: String, size: Long, uri: String): MediaItem {
+    fun buildLibraryMediaItem(id: Long, name: String?, mimeType: String, size: Long, uri: String, durationMs: Long? = null): MediaItem {
         return MediaItem(
             id = "ms:$id",
             title = name?.takeIf { it.isNotBlank() } ?: "Media $id",
             url = uri,
             mimeType = mimeType,
-            sizeBytes = size
+            sizeBytes = size,
+            durationMs = durationMs
         )
+    }
+
+    fun formatDuration(ms: Long?): String? {
+        if (ms == null || ms <= 0L) return null
+        val totalSeconds = ms / 1000
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val seconds = totalSeconds % 60
+        return if (hours > 0) {
+            String.format(java.util.Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(java.util.Locale.ROOT, "%d:%02d", minutes, seconds)
+        }
     }
 
     fun mergePickerItems(existing: List<MediaItem>, picked: List<MediaItem>): List<MediaItem> {

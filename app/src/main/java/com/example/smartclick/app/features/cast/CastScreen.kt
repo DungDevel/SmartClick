@@ -531,6 +531,25 @@ fun CastScreen(
                                         ) {
                                             Text("▶", color = Color.White, fontSize = 8.sp)
                                         }
+
+                                        val formattedDuration = remember(media.durationMs) {
+                                            CastSelectionLogic.formatDuration(media.durationMs)
+                                        }
+                                        if (formattedDuration != null) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .padding(5.dp)
+                                                    .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
+                                                    .padding(horizontal = 5.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = formattedDuration,
+                                                    color = Color.White,
+                                                    fontSize = 10.sp
+                                                )
+                                            }
+                                        }
                                     }
 
                                     val isCastingItem = media.id == uiState.castingMediaId
