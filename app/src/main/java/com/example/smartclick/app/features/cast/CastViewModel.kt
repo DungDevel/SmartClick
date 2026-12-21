@@ -44,7 +44,8 @@ data class CastUiState(
     val permissionState: MediaPermissionState = MediaPermissionState.DENIED,
     val hasRequestedPermission: Boolean = false,
     val castingMediaId: String? = null,
-    val errorAction: CastErrorAction? = null
+    val errorAction: CastErrorAction? = null,
+    val userPaused: Boolean = false
 )
 
 enum class CastRequestState { IDLE, PREPARING, SENT, ERROR }
@@ -78,6 +79,7 @@ class CastViewModel @Inject constructor(
     private val _requestState = MutableStateFlow(CastRequestState.IDLE)
     private val _singleCastingMediaId = MutableStateFlow<String?>(null)
     private val _errorAction = MutableStateFlow<CastErrorAction?>(null)
+    private val _userPaused = MutableStateFlow(false)
 
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
@@ -289,6 +291,8 @@ class CastViewModel @Inject constructor(
         state.copy(sessionInfo = session)
     }.combine(_errorAction) { state, errAction ->
         state.copy(errorAction = CastSelectionLogic.resolveErrorAction(errAction, state.playlist.status))
+    }.combine(_userPaused) { state, paused ->
+        state.copy(userPaused = paused)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
@@ -296,6 +300,7 @@ class CastViewModel @Inject constructor(
     )
 
     fun startPlaylist() {
+        _userPaused.value = false
         val selectedIds = _selectedMediaIds.value
         if (!CastSelectionLogic.canStartSlideshow(selectedIds)) return
         val items = CastSelectionLogic.playlistItems(uiState.value.mediaItems, selectedIds)
@@ -336,14 +341,17 @@ class CastViewModel @Inject constructor(
     }
 
     fun nextPlaylist() {
+        _userPaused.value = false
         playlistController.next()
     }
 
     fun prevPlaylist() {
+        _userPaused.value = false
         playlistController.prev()
     }
 
     fun stopPlaylist() {
+        _userPaused.value = false
         _isCasting.value = false
         _errorAction.value = null
         playlistController.stop()
@@ -466,6 +474,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun startCasting() {
+        _userPaused.value = false
         val selectedIds = _selectedMediaIds.value
         if (selectedIds.isEmpty()) return
         if (selectedIds.size > 1) {
@@ -520,6 +529,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun startMultiItemCast() {
+        _userPaused.value = false
         val selectedIds = _selectedMediaIds.value
         if (selectedIds.isEmpty()) return
         viewModelScope.launch {
@@ -548,6 +558,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun retry() {
+        _userPaused.value = false
         _errorAction.value = null
         playlistController.resetErrors()
         val playlist = uiState.value.playlist
@@ -599,6 +610,7 @@ class CastViewModel @Inject constructor(
     }
 
     fun stopCasting() {
+        _userPaused.value = false
         viewModelScope.launch {
             castMediaUseCase.teardown()
             playlistController.stop()
@@ -612,6 +624,7 @@ class CastViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        _userPaused.value = false
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             castMediaUseCase.teardown()
             playlistController.stop()
@@ -623,24 +636,32 @@ class CastViewModel @Inject constructor(
 
     fun play() {
         viewModelScope.launch {
+            _userPaused.value = false
             val playlistStatus = uiState.value.playlist.status
             if (playlistStatus == PlaylistStatus.PAUSED) {
                 playlistController.resume()
             } else {
-                val controller = activeTvSession.currentController.value as? ICastController
-                controller?.controlCast(CastCommand.Play)
+                val controller = castMediaUseCase.activeCastController.value as? ICastController
+                val result = controller?.controlCast(CastCommand.Play) ?: Result.success(Unit)
+                if (result.isFailure) {
+                    _userPaused.value = true
+                }
             }
         }
     }
 
     fun pause() {
         viewModelScope.launch {
+            _userPaused.value = true
             val playlistStatus = uiState.value.playlist.status
             if (playlistStatus == PlaylistStatus.PLAYING) {
                 playlistController.pause()
             } else {
-                val controller = activeTvSession.currentController.value as? ICastController
-                controller?.controlCast(CastCommand.Pause)
+                val controller = castMediaUseCase.activeCastController.value as? ICastController
+                val result = controller?.controlCast(CastCommand.Pause) ?: Result.success(Unit)
+                if (result.isFailure) {
+                    _userPaused.value = false
+                }
             }
         }
     }

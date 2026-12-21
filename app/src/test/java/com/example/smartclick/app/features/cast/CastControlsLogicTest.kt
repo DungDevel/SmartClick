@@ -1,6 +1,7 @@
 package com.example.smartclick.app.features.cast
 
 import com.example.smartclick.app.domain.cast.CastPlaybackState
+import com.example.smartclick.app.domain.model.PlaylistStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -13,6 +14,8 @@ class CastControlsLogicTest {
             totalItems = 1,
             currentIndex = 0,
             playbackState = CastPlaybackState.IDLE,
+            playlistStatus = PlaylistStatus.IDLE,
+            userPaused = false,
             isError = false
         )
         assertEquals(false, state.showPlayPause)
@@ -26,6 +29,8 @@ class CastControlsLogicTest {
             totalItems = 3,
             currentIndex = 0,
             playbackState = CastPlaybackState.IDLE,
+            playlistStatus = PlaylistStatus.IDLE,
+            userPaused = false,
             isError = false
         )
         assertEquals(false, state.showPlayPause)
@@ -34,17 +39,48 @@ class CastControlsLogicTest {
     }
 
     @Test
-    fun singleVideoPlayingHasPlayPauseAndNoNext() {
-        val state = CastControlsLogic.computeControls(
-            mimeType = "video/mp4",
-            totalItems = 1,
-            currentIndex = 0,
-            playbackState = CastPlaybackState.PLAYING,
-            isError = false
+    fun singleVideoIdleBufferingSentPlayingShowsPause() {
+        listOf(
+            CastPlaybackState.IDLE,
+            CastPlaybackState.BUFFERING,
+            CastPlaybackState.PLAYING
+        ).forEach { playbackState ->
+            val state = CastControlsLogic.computeControls(
+                mimeType = "video/mp4",
+                totalItems = 1,
+                currentIndex = 0,
+                playbackState = playbackState,
+                playlistStatus = PlaylistStatus.IDLE,
+                userPaused = false,
+                isError = false
+            )
+            assertEquals(true, state.showPlayPause)
+            assertEquals(true, state.isPlaying)
+            assertEquals(false, state.showNext)
+        }
+    }
+
+    @Test
+    fun singleVideoPausedCompletedOrUserPausedShowsPlay() {
+        val states = listOf(
+            Triple(CastPlaybackState.PAUSED, PlaylistStatus.IDLE, false),
+            Triple(CastPlaybackState.COMPLETED, PlaylistStatus.IDLE, false),
+            Triple(CastPlaybackState.PLAYING, PlaylistStatus.PAUSED, false),
+            Triple(CastPlaybackState.PLAYING, PlaylistStatus.IDLE, true)
         )
-        assertEquals(true, state.showPlayPause)
-        assertEquals(true, state.isPlaying)
-        assertEquals(false, state.showNext)
+        states.forEach { (playback, playlist, userPaused) ->
+            val state = CastControlsLogic.computeControls(
+                mimeType = "video/mp4",
+                totalItems = 1,
+                currentIndex = 0,
+                playbackState = playback,
+                playlistStatus = playlist,
+                userPaused = userPaused,
+                isError = false
+            )
+            assertEquals(true, state.showPlayPause)
+            assertEquals(false, state.isPlaying)
+        }
     }
 
     @Test
@@ -54,6 +90,8 @@ class CastControlsLogicTest {
             totalItems = 2,
             currentIndex = 0,
             playbackState = CastPlaybackState.PAUSED,
+            playlistStatus = PlaylistStatus.IDLE,
+            userPaused = false,
             isError = false
         )
         assertEquals(true, state.showPlayPause)
@@ -69,6 +107,8 @@ class CastControlsLogicTest {
             totalItems = 2,
             currentIndex = 1,
             playbackState = CastPlaybackState.IDLE,
+            playlistStatus = PlaylistStatus.IDLE,
+            userPaused = false,
             isError = false
         )
         assertEquals(true, state.showNext)
@@ -82,6 +122,8 @@ class CastControlsLogicTest {
             totalItems = 2,
             currentIndex = 0,
             playbackState = CastPlaybackState.PLAYING,
+            playlistStatus = PlaylistStatus.PLAYING,
+            userPaused = false,
             isError = true
         )
         assertEquals(false, state.showPlayPause)

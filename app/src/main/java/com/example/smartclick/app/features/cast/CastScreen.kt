@@ -306,7 +306,7 @@ fun CastScreen(
                     }
 
                     val isError = uiState.requestState == CastRequestState.ERROR || uiState.playlist.status == PlaylistStatus.ERROR || uiState.playbackState == com.example.smartclick.app.domain.cast.CastPlaybackState.ERROR
-                    val currentMime = uiState.playlist.currentItem?.mimeType
+                    val currentMime = uiState.playlist.currentItem?.mimeType ?: uiState.mediaItems.firstOrNull { it.id == uiState.castingMediaId }?.mimeType
                     val totalItems = if (uiState.playlist.items.isNotEmpty()) uiState.playlist.items.size else 1
                     val currentIndex = uiState.playlist.currentIndex
                     val controls = CastControlsLogic.computeControls(
@@ -314,6 +314,8 @@ fun CastScreen(
                         totalItems = totalItems,
                         currentIndex = currentIndex,
                         playbackState = uiState.playbackState,
+                        playlistStatus = uiState.playlist.status,
+                        userPaused = uiState.userPaused,
                         isError = isError
                     )
 
