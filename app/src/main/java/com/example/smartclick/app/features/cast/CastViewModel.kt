@@ -81,6 +81,18 @@ class CastViewModel @Inject constructor(
     private val _errorAction = MutableStateFlow<CastErrorAction?>(null)
     private val _userPaused = MutableStateFlow(false)
 
+    init {
+        viewModelScope.launch {
+            var lastIndex = playlistController.playlistState.value.currentIndex
+            playlistController.playlistState.collect { playlist ->
+                if (playlist.currentIndex != lastIndex) {
+                    lastIndex = playlist.currentIndex
+                    _userPaused.value = false
+                }
+            }
+        }
+    }
+
     private val _uiEvents = MutableSharedFlow<CastUiEvent>(extraBufferCapacity = 8)
     val uiEvents = _uiEvents.asSharedFlow()
 
@@ -672,7 +684,7 @@ class CastViewModel @Inject constructor(
 
     fun seekTo(positionMs: Long) {
         viewModelScope.launch {
-            val controller = activeTvSession.currentController.value as? ICastController
+            val controller = castMediaUseCase.activeCastController.value as? ICastController
             controller?.controlCast(CastCommand.SeekTo(positionMs))
         }
     }

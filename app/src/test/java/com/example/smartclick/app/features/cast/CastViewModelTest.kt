@@ -375,7 +375,7 @@ class CastViewModelTest {
     @Test
     fun `play calls controlCast Play on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.play()
@@ -386,7 +386,7 @@ class CastViewModelTest {
     @Test
     fun `pause calls controlCast Pause on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.pause()
@@ -397,12 +397,59 @@ class CastViewModelTest {
     @Test
     fun `seekTo calls controlCast SeekTo on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.seekTo(30000L)
 
         coVerify { mockController.controlCast(CastCommand.SeekTo(30000L)) }
+    }
+
+    @Test
+    fun `controlCast Pause failure resets userPaused to false`() = runTest {
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Pause) } returns Result.failure(Exception("Fail"))
+
+        viewModel.pause()
+
+        assertEquals(false, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `controlCast Play failure sets userPaused to true`() = runTest {
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Play) } returns Result.failure(Exception("Fail"))
+
+        viewModel.play()
+
+        assertEquals(true, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `pause sets userPaused true and play sets userPaused false`() = runTest {
+        viewModel.pause()
+        assertEquals(true, viewModel.uiState.value.userPaused)
+
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Play) } returns Result.success(Unit)
+
+        viewModel.play()
+        assertEquals(false, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `playing item change clears userPaused`() = runTest {
+        viewModel.pause()
+        assertEquals(true, viewModel.uiState.value.userPaused)
+
+        val playlistState = playlistController.playlistState as MutableStateFlow
+        playlistState.value = CastPlaylist(currentIndex = 1)
+        runCurrent()
+
+        assertEquals(false, viewModel.uiState.value.userPaused)
     }
 
     @Test
