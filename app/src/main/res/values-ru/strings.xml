@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Повторить</string>
     <string name="cast_action_repair">Удалить телевизор и выполнить сопряжение снова</string>
     <string name="cast_action_choose">Выбрать медиа</string>
+    <string name="cast_next">Далее</string>
     <string name="cast_error_device_not_found">Телевизор не найден. Проверьте подключение и повторите попытку.</string>
     <string name="cast_error_invalid_source">Этот источник медиа не поддерживается. Выберите его в «Фото» или «Видео».</string>
     <string name="cast_error_network">Ошибка сети. Проверьте Wi-Fi и повторите попытку.</string>
@@ -301,7 +302,7 @@
     <string name="language_thai">ไทย</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_chinese_simplified">简体中文</string>
-    <string name="cast_slideshow_count">▶ Слайд-шоу (%1$d)</string>
+    <string name="cast_slideshow_count">Слайд-шоу (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -413,4 +414,19 @@
     <string name="screenshot_support_unsupported">Не поддерживается</string>
     <string name="screenshot_support_unknown">Неизвестно</string>
     <string name="btn_favorites">Избранное</string>
+    <string name="cast_permission_explanation">Приложению SmartClick нужен доступ к фото и видео на вашем телефоне, чтобы вы могли транслировать контент на телевизор. Ваши фото остаются на устройстве, если вы их не транслируете.</string>
+    <string name="cast_permission_grant">Предоставить доступ</string>
+    <string name="cast_permission_settings">Открыть настройки</string>
+    <string name="cast_permission_denied_title">Требуется разрешение на доступ к медиафайлам</string>
+    <string name="cast_permission_denied_desc">Необходимо разрешение для просмотра фото и видео.</string>
+    <string name="cast_permission_partial_desc">Вы предоставили частичный доступ к фото и видео.</string>
+    <string name="cast_permission_select_more">Выбрать больше фото</string>
+    <string name="cast_permission_picker_fallback">Выбрать через средство выбора фото</string>
+    <string name="cast_thumbnail_description">Эскиз медиафайла</string>
+    <string name="cast_slideshow_settings">Настройки слайд-шоу</string>
+    <string name="cast_slideshow_photo_duration">Время на фото</string>
+    <string name="cast_seconds">%1$d с</string>
+    <string name="cast_slideshow_video_note">Видео переключаются после окончания.</string>
+    <string name="cast_slideshow_start">Начать</string>
+    <string name="language_arabic">العربية</string>
 </resources>

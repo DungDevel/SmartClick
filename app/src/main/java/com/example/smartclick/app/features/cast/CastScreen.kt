@@ -1,17 +1,21 @@
 package com.example.smartclick.app.features.cast
+
+import com.example.smartclick.app.domain.model.PlaylistStatus
 import com.example.smartclick.app.domain.connection.TvConnectionState
 import com.example.smartclick.app.core.ui.components.NoActiveDeviceState
 import com.example.smartclick.app.core.ui.components.ReconnectBanner
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -21,13 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,17 +50,37 @@ import com.example.smartclick.app.ads.findActivity
 fun CastScreen(
     onNavigateToDevices: () -> Unit = {},
     onNavigateToPremium: () -> Unit = {},
-
     viewModel: CastViewModel = hiltViewModel()
 ) {
     val colors = SmartClickThemeTokens.colors
-    val scrollState = rememberScrollState()
-
     val uiState by viewModel.uiState.collectAsState()
     val connectionState by viewModel.connectionState.collectAsState()
     val isPremium by viewModel.isPremium.collectAsState()
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
+    var showSlideshowDialog by remember { mutableStateOf(false) }
+    val slideshowSeconds by viewModel.slideshowImageSeconds.collectAsState()
+    if (showSlideshowDialog) {
+        SlideshowStartDialog(
+            initialSeconds = slideshowSeconds,
+            onConfirm = { seconds ->
+                showSlideshowDialog = false
+                viewModel.startSlideshow(seconds)
+            },
+            onDismiss = { showSlideshowDialog = false }
+        )
+    }
+    val currentHasRequested = rememberUpdatedState(uiState.hasRequestedPermission)
+
+    val sessionActive = remember(uiState.isCasting, uiState.requestState, uiState.playlist.status, uiState.playbackState) {
+        CastSelectionLogic.isSessionActive(
+            uiState.isCasting,
+            uiState.requestState,
+            uiState.playlist.status,
+            uiState.playbackState
+        )
+    }
+
     val showCastStopAd = {
         context.findActivity()?.let { activity ->
             InterstitialAdManager.showIfEligible(
@@ -64,22 +92,55 @@ fun CastScreen(
         }
         Unit
     }
-    var errorAction by remember { mutableStateOf<CastErrorAction?>(null) }
+
     val pickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(30)
     ) { uris -> if (uris.isNotEmpty()) viewModel.onMediaPickedList(uris) }
 
+    val requiredPermissions = CastPermissionHelper.getRequiredPermissions(android.os.Build.VERSION.SDK_INT)
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        viewModel.setHasRequestedPermission(true)
+        val grantResults = requiredPermissions.associateWith { results[it] == true }
+        val rationaleResults = requiredPermissions.associateWith { perm ->
+            context.findActivity()?.let { act ->
+                androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, perm)
+            } ?: false
+        }
+        val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, true)
+        viewModel.updatePermissionState(state)
+        if (state == MediaPermissionState.FULL || state == MediaPermissionState.PARTIAL) {
+            viewModel.loadDeviceMedia(context)
+        }
+    }
+
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val grantResults = requiredPermissions.associateWith { perm ->
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        context, perm
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                }
+                val rationaleResults = requiredPermissions.associateWith { perm ->
+                    context.findActivity()?.let { act ->
+                        androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(act, perm)
+                    } ?: false
+                }
+                val state = CastPermissionHelper.evaluate(android.os.Build.VERSION.SDK_INT, grantResults, rationaleResults, currentHasRequested.value)
+                viewModel.updatePermissionState(state)
+                if (state == MediaPermissionState.FULL || state == MediaPermissionState.PARTIAL) {
+                    viewModel.loadDeviceMedia(context)
+                }
+            } else if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
                 viewModel.pausePlaylist()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            viewModel.stopCasting()
         }
     }
 
@@ -96,7 +157,6 @@ fun CastScreen(
                 CastUiEvent.MediaUnavailable -> context.getString(R.string.cast_media_unavailable)
                 CastUiEvent.PlaylistNotSupported -> context.getString(R.string.cast_playlist_not_supported)
                 is CastUiEvent.CastFailed -> {
-                    errorAction = event.presentation.action
                     context.getString(event.presentation.message.stringRes())
                 }
             }
@@ -110,7 +170,6 @@ fun CastScreen(
         }
     }
 
-    // Pulsing animation for the casting indicator
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 0.8f,
@@ -147,41 +206,6 @@ fun CastScreen(
                 color = colors.tx2,
                 fontSize = 12.sp
             )
-            Button(onClick = viewModel::requestMediaPicker) {
-                Text(stringResource(R.string.cast_pick_media))
-            }
-            if (uiState.mediaItems.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = viewModel::startPlaylist,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
-                    ) {
-                        Text(
-                            stringResource(
-                                R.string.cast_slideshow_count,
-                                uiState.selectedMediaIds.size.let { if (it > 0) it else uiState.mediaItems.size }
-                            )
-                        )
-                    }
-                    if (uiState.isCasting || uiState.playlist.status != com.example.smartclick.app.domain.model.PlaylistStatus.IDLE) {
-                        Button(
-                            onClick = {
-                                viewModel.stopPlaylist()
-                                showCastStopAd()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = colors.red)
-                        ) {
-                            Text("⏹ " + stringResource(R.string.stop))
-                        }
-                    }
-                }
-            }
         }
 
         HorizontalDivider(color = colors.bord)
@@ -195,247 +219,298 @@ fun CastScreen(
             NoActiveDeviceState(onNavigateToDevices = onNavigateToDevices)
         } else {
             // Casting Banner & Playback Controls
-            if (uiState.isCasting || uiState.requestState == CastRequestState.ERROR || uiState.playbackState != com.example.smartclick.app.domain.cast.CastPlaybackState.IDLE) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(colors.acDim)
-                        .border(1.dp, colors.acc.copy(alpha = 0.26f))
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .scale(pulseScale)
-                                .background(
-                                    when (uiState.playbackState) {
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING -> colors.green
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.PAUSED -> Color(0xFFFF9800)
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.ERROR -> colors.red
-                                        else -> colors.acc
-                                    },
-                                    CircleShape
-                                )
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.casting_to_tv, uiState.activeTvName ?: "TV") + " • " + stringResource(
-                                when {
-                                    uiState.playbackState == com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING -> R.string.cast_state_playing
-                                    uiState.requestState == CastRequestState.PREPARING -> R.string.cast_state_preparing
-                                    uiState.requestState == CastRequestState.SENT -> R.string.cast_state_sent
-                                    uiState.requestState == CastRequestState.ERROR -> R.string.cast_state_error
-                                    else -> R.string.cast_state_idle
-                                }
-                            ),
-                            color = colors.tx1,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = stringResource(R.string.stop),
-                            color = colors.red,
-                            fontSize = 12.sp,
-                            modifier = Modifier.clickable {
-                                viewModel.stopCasting()
-                                showCastStopAd()
-                            }
-                        )
-                    }
+            CastControlBar(
+                viewModel = viewModel,
+                pulseScale = pulseScale,
+                onNavigateToDevices = onNavigateToDevices,
+                onStop = {
+                    viewModel.stopCasting()
+                    showCastStopAd()
+                }
+            )
 
-                    // Transport Controls Row
-                    if (errorAction != null && errorAction != CastErrorAction.NONE) {
-                        Button(onClick = {
-                            when (errorAction) {
-                                CastErrorAction.RETRY -> viewModel.startCasting()
-                                CastErrorAction.REPAIR_DEVICE -> onNavigateToDevices()
-                                CastErrorAction.CHOOSE_MEDIA -> viewModel.requestMediaPicker()
-                                else -> Unit
-                            }
-                            errorAction = null
-                        }) {
-                            Text(stringResource(when (errorAction) {
-                                CastErrorAction.RETRY -> R.string.cast_action_retry
-                                CastErrorAction.REPAIR_DEVICE -> R.string.cast_action_repair
-                                CastErrorAction.CHOOSE_MEDIA -> R.string.cast_action_choose
-                                else -> R.string.cast_action_retry
-                            }))
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+            // Main Content Area: Permission states or Media Grid
+            when (uiState.permissionState) {
+                MediaPermissionState.DENIED -> {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (uiState.playbackState == com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING) {
-                            Button(
-                                onClick = { viewModel.pause() },
-                                colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
-                            ) {
-                                Text("⏸ " + stringResource(R.string.cast_pause), color = Color.White, fontSize = 12.sp)
-                            }
-                        } else {
-                            Button(
-                                onClick = { viewModel.play() },
-                                colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
-                            ) {
-                                Text("▶ " + stringResource(R.string.cast_play), color = Color.White, fontSize = 12.sp)
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.cast_permission_explanation),
+                            color = colors.tx2,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
                         Button(
-                            onClick = {
-                                viewModel.stop()
-                                showCastStopAd()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = colors.red)
+                            onClick = { permissionLauncher.launch(requiredPermissions.toTypedArray()) },
+                            enabled = !sessionActive,
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                         ) {
-                            Text("⏹ " + stringResource(R.string.cast_stop), color = Color.White, fontSize = 12.sp)
+                            Text(stringResource(R.string.cast_permission_grant))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(
+                            onClick = viewModel::requestMediaPicker,
+                            enabled = !sessionActive,
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.surf)
+                        ) {
+                            Text(stringResource(R.string.cast_permission_picker_fallback), color = colors.tx1)
                         }
                     }
                 }
-            }
-
-        // Scrollable Media Grid
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState)
-                .padding(12.dp)
-        ) {
-            val chunkedMedia = uiState.mediaItems.chunked(3)
-            chunkedMedia.forEach { rowMedia ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    rowMedia.forEach { media ->
-                        val isSelected = uiState.selectedMediaIds.contains(media.id)
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(colors.surf)
-                                .then(
-                                    if (isSelected) Modifier.border(2.5.dp, colors.acc, RoundedCornerShape(12.dp))
-                                    else Modifier
+                MediaPermissionState.DENIED_PERMANENT -> {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(R.string.cast_permission_denied_desc),
+                            color = colors.tx2,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+                        Button(
+                            onClick = {
+                                val intent = android.content.Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}")
                                 )
-                                .clickable {
-                                    viewModel.toggleSelection(media.id)
-                                }
+                                context.startActivity(intent)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                         ) {
-                            Text(
-                                text = media.title,
-                                color = colors.tx1,
-                                modifier = Modifier.align(Alignment.Center).padding(8.dp),
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            if (media.mimeType.startsWith("video")) {
-                                // Video badge
-                                Row(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(5.dp)
-                                        .background(Color.Black.copy(alpha = 0.65f), CircleShape)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            Text(stringResource(R.string.cast_permission_settings))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(
+                            onClick = viewModel::requestMediaPicker,
+                            enabled = !sessionActive,
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.surf)
+                        ) {
+                            Text(stringResource(R.string.cast_permission_picker_fallback), color = colors.tx1)
+                        }
+                    }
+                }
+                MediaPermissionState.PARTIAL, MediaPermissionState.FULL -> {
+                    LaunchedEffect(Unit) {
+                        viewModel.loadDeviceMedia(context)
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        if (uiState.permissionState == MediaPermissionState.PARTIAL) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(colors.surf)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.cast_permission_partial_desc),
+                                    color = colors.tx2,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Button(
+                                    onClick = { permissionLauncher.launch(requiredPermissions.toTypedArray()) },
+                                    enabled = !sessionActive,
+                                    colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
                                 ) {
-                                    Text("▶", color = Color.White, fontSize = 8.sp)
+                                    Text(stringResource(R.string.cast_permission_select_more), fontSize = 11.sp)
                                 }
                             }
+                        }
 
-                            if (isSelected) {
-                                // Selected Overlay
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(3),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(uiState.mediaItems, key = { it.id }) { media ->
+                                val isSelected = uiState.selectedMediaIds.contains(media.id)
+                                val thumbnail = remember(media.url) {
+                                    mutableStateOf<android.graphics.Bitmap?>(null)
+                                }
+                                LaunchedEffect(media.url) {
+                                    thumbnail.value = MediaThumbnailLoader.loadThumbnail(context, media.url, media.mimeType)
+                                }
+
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(colors.acc.copy(alpha = 0.3f)),
-                                    contentAlignment = Alignment.Center
+                                        .aspectRatio(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.surf)
+                                        .alpha(if (sessionActive && media.id != uiState.castingMediaId) 0.5f else 1f)
+                                        .then(
+                                            if (isSelected) Modifier.border(2.5.dp, colors.acc, RoundedCornerShape(12.dp))
+                                            else Modifier
+                                        )
+                                        .clickable(enabled = !sessionActive) {
+                                            viewModel.toggleSelection(media.id)
+                                        }
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(24.dp)
-                                            .background(colors.acc, CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    if (thumbnail.value != null) {
+                                        Image(
+                                            bitmap = thumbnail.value!!.asImageBitmap(),
+                                            contentDescription = stringResource(R.string.cast_thumbnail_description),
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Text(
+                                            text = media.title,
+                                            color = colors.tx1,
+                                            modifier = Modifier.align(Alignment.Center).padding(8.dp),
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+
+                                    if (media.mimeType.startsWith("video")) {
+                                        val formattedDuration = remember(media.durationMs) {
+                                            CastSelectionLogic.formatDuration(media.durationMs)
+                                        }
+                                        if (formattedDuration != null) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .padding(5.dp)
+                                                    .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
+                                                    .padding(horizontal = 5.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = formattedDuration,
+                                                    color = Color.White,
+                                                    fontSize = 10.sp
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    val isCastingItem = media.id == uiState.castingMediaId
+                                    if (isCastingItem) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(Color.Black.copy(alpha = 0.55f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Image(
+                                                painter = painterResource(R.drawable.casting),
+                                                contentDescription = stringResource(R.string.cast_state_playing),
+                                                modifier = Modifier.size(40.dp)
+                                            )
+                                        }
+                                    } else if (isSelected) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(colors.acc.copy(alpha = 0.3f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .background(colors.acc, CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                }
+            }
 
-                    if (rowMedia.size < 3) {
-                        repeat(3 - rowMedia.size) {
-                            Spacer(modifier = Modifier.weight(1f))
+            // Bottom Target Action & Pinned Native Ad (No background, no HorizontalDivider)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !sessionActive) {
+                        Button(
+                            onClick = { showSlideshowDialog = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.acc),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.cast_slideshow_count,
+                                    uiState.selectedMediaIds.size
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                    if (uiState.selectedMediaIds.isNotEmpty() && !sessionActive) {
+                        val count = uiState.selectedMediaIds.size
+                        Button(
+                            onClick = {
+                                if (count == 1) viewModel.startCasting()
+                                else viewModel.startMultiItemCast()
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.acc,
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                text = pluralStringResource(R.plurals.cast_items, count, count),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
                         }
                     }
                 }
-            }
-        }
 
-        // Bottom Target Action & Pinned Native Ad
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.surf)
-        ) {
-            HorizontalDivider(color = colors.bord)
-            if (uiState.selectedMediaIds.isNotEmpty() && !uiState.isCasting) {
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Box(
-                    Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    val count = uiState.selectedMediaIds.size
-                    Button(
-                        onClick = { viewModel.startCasting() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.acc,
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(
-                            text = "📺 " + pluralStringResource(R.plurals.cast_items, count, count),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
+                    com.example.smartclick.app.ads.NativeAdCard(
+                        unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
+                        isPremium = isPremium,
+                        lastPairedAt = lastPairedAt,
+                        isCompact = true
+                    )
                 }
-            } else {
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 12.dp)
-            ) {
-                com.example.smartclick.app.ads.NativeAdCard(
-                    unitId = com.example.smartclick.app.ads.AdUnitIds.NATIVE_CAST,
-                    isPremium = isPremium,
-                    isCasting = uiState.isCasting,
-                    lastPairedAt = lastPairedAt,
-                    isCompact = true
-                )
             }
         }
     }
 }
-
-}
-

@@ -11,13 +11,20 @@ import com.example.smartclick.app.domain.model.RemoteCommand
 import com.example.smartclick.app.domain.model.TvApp
 import com.example.smartclick.app.domain.model.TvCapability
 import com.example.smartclick.app.domain.model.TvDevice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class FakeTvController @Inject constructor() : ITvController, ICastController {
+    internal var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var completionJob: kotlinx.coroutines.Job? = null
+
     private val _connectionState = MutableStateFlow<TvConnectionState>(TvConnectionState.Idle)
     override val connectionState: StateFlow<TvConnectionState> = _connectionState.asStateFlow()
 
@@ -34,8 +41,14 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
         TvCapability.INSTALLED_APPS,
         TvCapability.FAVORITES,
         TvCapability.CAST_IMAGE,
-        TvCapability.CAST_VIDEO
+        TvCapability.CAST_VIDEO,
+        TvCapability.CAST_PLAYLIST,
+        TvCapability.CAST_PLAYBACK
     )
+
+    companion object {
+        const val FAKE_VIDEO_DURATION_MS = 120_000L
+    }
 
     private val _castPlaybackState = MutableStateFlow(CastPlaybackState.IDLE)
     override val castPlaybackState: StateFlow<CastPlaybackState> = _castPlaybackState.asStateFlow()
@@ -92,11 +105,31 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
     }
 
     override suspend fun castMedia(url: String, mimeType: String, type: CastMediaType, title: String): Result<Unit> {
+        if (FakeTvDebugFlags.failCasts.get()) {
+            println("FakeTv: FakeTvController: simulated cast failure for title='$title'")
+            return Result.failure(Exception("Fake TV: simulated cast failure"))
+        }
         println("FakeTv: FakeTvController: Casting media title='$title', type=$type, mime=$mimeType, url=$url")
+        completionJob?.cancel()
         _castSessionInfo.value = CastSessionInfo(currentUrl = url)
         _castPlaybackState.value = CastPlaybackState.BUFFERING
         delay(500L)
         _castPlaybackState.value = CastPlaybackState.PLAYING
+        if (type == CastMediaType.VIDEO || mimeType.startsWith("video/")) {
+            completionJob = scope.launch {
+                val configured = FakeTvDebugFlags.videoDurationMs.get()
+                val duration = if (configured > 0L) {
+                    configured
+                } else {
+                    FAKE_VIDEO_DURATION_MS
+                }
+                val cappedDuration = minOf(duration, 120_000L)
+                delay(cappedDuration)
+                if (_castPlaybackState.value == CastPlaybackState.PLAYING || _castPlaybackState.value == CastPlaybackState.BUFFERING) {
+                    _castPlaybackState.value = CastPlaybackState.COMPLETED
+                }
+            }
+        }
         return Result.success(Unit)
     }
 
@@ -117,6 +150,7 @@ class FakeTvController @Inject constructor() : ITvController, ICastController {
 
     override suspend fun teardown(): Result<Unit> {
         println("FakeTv: FakeTvController: teardown")
+        completionJob?.cancel()
         _castPlaybackState.value = CastPlaybackState.IDLE
         _castSessionInfo.value = CastSessionInfo()
         return Result.success(Unit)

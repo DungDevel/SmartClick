@@ -32,7 +32,7 @@ fun AppearanceScreen(
 ) {
     val colors = SmartClickThemeTokens.colors
     val settings by viewModel.settings.collectAsState()
-    val currentMode = settings?.themeMode ?: ThemeMode.DARK
+    val currentMode = settings?.themeMode ?: ThemeMode.SYSTEM
 
         val themes = listOf(
         Triple(ThemeMode.DARK, stringResource(R.string.theme_dark), stringResource(R.string.theme_dark_desc)),

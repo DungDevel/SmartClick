@@ -89,6 +89,12 @@ class AdsTestViewModel @Inject constructor(
     val fakeScreenshotEnabled: Boolean get() = fakeScreenshot.enabled
     val fakeScreenshotBlack: Boolean get() = fakeScreenshot.blackImage
 
+    var fakeTvFailCasts: Boolean
+        get() = com.example.smartclick.app.tvconnection.FakeTvDebugFlags.failCasts.get()
+        set(value) {
+            com.example.smartclick.app.tvconnection.FakeTvDebugFlags.failCasts.set(value)
+        }
+
     fun connectFakeTv() {
         if (!fakeScreenshot.enabled) return
         viewModelScope.launch {

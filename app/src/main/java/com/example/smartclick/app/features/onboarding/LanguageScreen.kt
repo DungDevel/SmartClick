@@ -38,6 +38,7 @@ import com.example.smartclick.app.core.ui.theme.Typography
 import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
 import com.example.smartclick.app.core.ui.theme.onboardingBackground
+import androidx.compose.ui.graphics.Color
 
 data class LanguageItem(val code: String, val nameRes: Int, val flag: String)
 
@@ -59,7 +60,8 @@ val LANGUAGES = listOf(
     LanguageItem("tr", R.string.language_turkish, "🇹🇷"),
     LanguageItem("nl", R.string.language_dutch, "🇳🇱"),
     LanguageItem("pl", R.string.language_polish, "🇵🇱"),
-    LanguageItem("hi", R.string.language_hindi, "🇮🇳")
+    LanguageItem("hi", R.string.language_hindi, "🇮🇳"),
+    LanguageItem("ar", R.string.language_arabic, "🇸🇦")
 )
 
 @Composable
@@ -103,28 +105,25 @@ fun LanguageScreen(
                     val isSelected = selectedLanguageCode == language.code
 
                     Row(
+
                         modifier = Modifier
                             .fillMaxWidth()
-                            .run {
-                                if (isSelected) {
-                                    shadow(
-                                        elevation = 8.dp,
-                                        shape = RoundedCornerShape(14.dp),
-                                        ambientColor = colors.acGlow,
-                                        spotColor = colors.acGlow
-                                    )
-                                } else this
-                            }
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (isSelected) colors.acDim else colors.surf)
+                            .background(
+                                if (isSelected) colors.acDim
+                                else colors.surf
+                            )
                             .border(
                                 width = 1.5.dp,
-                                color = if (isSelected) colors.acc else colors.bord,
+                                color = if (isSelected) colors.acc
+                                else Color.Transparent,
                                 shape = RoundedCornerShape(14.dp)
                             )
-                            .clickable { selectedLanguageCode = language.code }
+                            .clickable {
+                                selectedLanguageCode = language.code
+                            }
                             .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(text = language.flag, fontSize = 24.sp)

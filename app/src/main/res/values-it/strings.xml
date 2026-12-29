@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Riprova</string>
     <string name="cast_action_repair">Rimuovi TV e associa di nuovo</string>
     <string name="cast_action_choose">Scegli contenuto</string>
+    <string name="cast_next">Avanti</string>
     <string name="cast_error_device_not_found">TV non trovata. Verifichi la connessione e riprovi.</string>
     <string name="cast_error_invalid_source">Questa origine multimediale non è supportata. La scelga in Foto o Video.</string>
     <string name="cast_error_network">Errore di rete. Verifichi la Sua rete Wi-Fi e riprovi.</string>
@@ -300,7 +301,7 @@
     <string name="language_thai">ไทย</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_chinese_simplified">简体中文</string>
-    <string name="cast_slideshow_count">▶ Presentazione (%1$d)</string>
+    <string name="cast_slideshow_count">Presentazione (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -409,4 +410,19 @@
     <string name="screenshot_support_unsupported">Non supportato</string>
     <string name="screenshot_support_unknown">Sconosciuto</string>
     <string name="btn_favorites">Preferiti</string>
+    <string name="cast_permission_explanation">SmartClick richiede l\'accesso alle foto e ai video del tuo telefono per consentirti di scegliere i file multimediali da trasmettere alla TV. Le tue foto rimangono sul tuo dispositivo a meno che tu non le trasmetta.</string>
+    <string name="cast_permission_grant">Concedi l\'accesso</string>
+    <string name="cast_permission_settings">Apri impostazioni</string>
+    <string name="cast_permission_denied_title">Autorizzazione multimediale richiesta</string>
+    <string name="cast_permission_denied_desc">È necessaria l\'autorizzazione per sfogliare foto e video.</string>
+    <string name="cast_permission_partial_desc">Hai concesso l\'accesso parziale a foto e video.</string>
+    <string name="cast_permission_select_more">Seleziona altre foto</string>
+    <string name="cast_permission_picker_fallback">Scegli tramite selettore di foto</string>
+    <string name="cast_thumbnail_description">Miniatura multimediale</string>
+    <string name="cast_slideshow_settings">Impostazioni presentazione</string>
+    <string name="cast_slideshow_photo_duration">Tempo per foto</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">I video avanzano quando finiscono.</string>
+    <string name="cast_slideshow_start">Avvia</string>
+    <string name="language_arabic">العربية</string>
 </resources>

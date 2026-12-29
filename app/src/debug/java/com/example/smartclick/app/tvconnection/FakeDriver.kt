@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 
 class FakeDriver @Inject constructor() : IProtocolDriver {
-    override val protocol: TvProtocol = TvProtocol.SAMSUNG_TIZEN
+    override val protocol: TvProtocol = TvProtocol.UNKNOWN
 
     override val capabilities: Set<TvCapability> = setOf(
         TvCapability.VOLUME,
@@ -25,7 +25,9 @@ class FakeDriver @Inject constructor() : IProtocolDriver {
         TvCapability.KEYBOARD_TEXT,
         TvCapability.INSTALLED_APPS,
         TvCapability.CAST_IMAGE,
-        TvCapability.CAST_VIDEO
+        TvCapability.CAST_VIDEO,
+        TvCapability.CAST_PLAYLIST,
+        TvCapability.CAST_PLAYBACK
     )
 
     override suspend fun fingerprint(candidate: RawCandidate): Fingerprint? {

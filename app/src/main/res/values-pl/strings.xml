@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Spróbuj ponownie</string>
     <string name="cast_action_repair">Usuń telewizor i sparuj ponownie</string>
     <string name="cast_action_choose">Wybierz media</string>
+    <string name="cast_next">Dalej</string>
     <string name="cast_error_device_not_found">Nie znaleziono telewizora. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="cast_error_invalid_source">To źródło mediów nie jest obsługiwane. Wybierz je ze Zdjęć lub Wideo.</string>
     <string name="cast_error_network">Błąd sieci. Sprawdź sieć Wi-Fi i spróbuj ponownie.</string>
@@ -301,7 +302,7 @@
     <string name="language_thai">ไทย</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_chinese_simplified">简体中文</string>
-    <string name="cast_slideshow_count">▶ Pokaz slajdów (%1$d)</string>
+    <string name="cast_slideshow_count">Pokaz slajdów (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -413,4 +414,19 @@
     <string name="screenshot_support_unsupported">Nieobsługiwane</string>
     <string name="screenshot_support_unknown">Nieznane</string>
     <string name="btn_favorites">Ulubione</string>
+    <string name="cast_permission_explanation">SmartClick potrzebuje dostępu do zdjęć i filmów w telefonie, aby można było wybrać media do przesyłania na telewizor. Twoje zdjęcia pozostają na urządzeniu, chyba że je przesyłasz.</string>
+    <string name="cast_permission_grant">Udziel dostępu</string>
+    <string name="cast_permission_settings">Otwórz ustawienia</string>
+    <string name="cast_permission_denied_title">Wymagane uprawnienie do multimediów</string>
+    <string name="cast_permission_denied_desc">Do przeglądania zdjęć i filmów wymagane jest uprawnienie.</string>
+    <string name="cast_permission_partial_desc">Przyznano częściowy dostęp do zdjęć i filmów.</string>
+    <string name="cast_permission_select_more">Wybierz więcej zdjęć</string>
+    <string name="cast_permission_picker_fallback">Wybierz za pomocą selektora zdjęć</string>
+    <string name="cast_thumbnail_description">Miniatura multimediów</string>
+    <string name="cast_slideshow_settings">Ustawienia pokazu slajdów</string>
+    <string name="cast_slideshow_photo_duration">Czas na zdjęcie</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Filmy przełączają się po zakończeniu.</string>
+    <string name="cast_slideshow_start">Start</string>
+    <string name="language_arabic">العربية</string>
 </resources>

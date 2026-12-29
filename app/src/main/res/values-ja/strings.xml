@@ -107,6 +107,7 @@
     <string name="cast_action_retry">再試行</string>
     <string name="cast_action_repair">テレビを削除して再度ペアリング</string>
     <string name="cast_action_choose">メディアを選択</string>
+    <string name="cast_next">次へ</string>
     <string name="cast_error_device_not_found">テレビが見つかりません。接続を確認して再試行してください。</string>
     <string name="cast_error_invalid_source">このメディアソースはサポートされていません。写真または動画から選択してください。</string>
     <string name="cast_error_network">ネットワークエラー。Wi-Fiを確認して再試行してください。</string>
@@ -299,7 +300,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">ヒンディー語</string>
-    <string name="cast_slideshow_count">▶ スライドショー (%1$d)</string>
+    <string name="cast_slideshow_count">スライドショー (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -402,4 +403,19 @@
     <string name="screenshot_support_unsupported">非対応</string>
     <string name="screenshot_support_unknown">不明</string>
     <string name="btn_favorites">お気に入り</string>
+    <string name="cast_permission_explanation">SmartClickは、テレビにキャストするメディアを選択するため、携帯電話の写真と動画へのアクセスを必要とします。キャストしない限り、写真はデバイス内に保存されます。</string>
+    <string name="cast_permission_grant">アクセスを許可</string>
+    <string name="cast_permission_settings">設定を開く</string>
+    <string name="cast_permission_denied_title">メディア権限が必要です</string>
+    <string name="cast_permission_denied_desc">写真や動画を閲覧するには権限が必要です。</string>
+    <string name="cast_permission_partial_desc">写真と動画への部分的なアクセスが許可されています。</string>
+    <string name="cast_permission_select_more">他の写真を選択</string>
+    <string name="cast_permission_picker_fallback">フォトピッカーから選択</string>
+    <string name="cast_thumbnail_description">メディアのサムネイル</string>
+    <string name="cast_slideshow_settings">スライドショー設定</string>
+    <string name="cast_slideshow_photo_duration">写真1枚の表示時間</string>
+    <string name="cast_seconds">%1$d秒</string>
+    <string name="cast_slideshow_video_note">動画は再生が終わると次に進みます。</string>
+    <string name="cast_slideshow_start">開始</string>
+    <string name="language_arabic">العربية</string>
 </resources>

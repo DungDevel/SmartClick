@@ -196,6 +196,25 @@ class PlaylistControllerTest {
     }
 
     @Test
+    fun `manual playlist stays on a finished video`() = runTest {
+        val stateFlow = MutableStateFlow(CastPlaybackState.IDLE)
+        every { castController.castPlaybackState } returns stateFlow
+        playlistController = PlaylistController(castMediaUseCase, StandardTestDispatcher(testScheduler))
+        playlistController.bindScope(this)
+        playlistController.start(listOf(video1, video2), autoAdvancePhotos = false, autoAdvanceVideos = false)
+        runCurrent()
+
+        stateFlow.value = CastPlaybackState.PLAYING
+        runCurrent()
+        stateFlow.value = CastPlaybackState.COMPLETED
+        runCurrent()
+
+        assertEquals(0, playlistController.playlistState.value.currentIndex)
+        assertEquals(PlaylistStatus.PLAYING, playlistController.playlistState.value.status)
+        playlistController.stop()
+    }
+
+    @Test
     fun `video playing for 60 seconds completes normally and auto next`() = runTest {
         val stateFlow = MutableStateFlow(CastPlaybackState.IDLE)
         every { castController.castPlaybackState } returns stateFlow
@@ -336,6 +355,29 @@ class PlaylistControllerTest {
         runCurrent()
 
         coVerify(exactly = 1) { castMediaUseCase(video1) }
+        playlistController.stop()
+    }
+
+    @Test
+    fun `resetErrors resets error count and moveToIndex re-enters error on failure`() = runTest {
+        playlistController = PlaylistController(castMediaUseCase, StandardTestDispatcher(testScheduler))
+        playlistController.bindScope(this)
+        coEvery { castMediaUseCase(any()) } returns Result.failure(Exception("Failed"))
+
+        playlistController.start(listOf(photo1, photo2, video1))
+        advanceUntilIdle()
+
+        assertEquals(PlaylistStatus.ERROR, playlistController.playlistState.value.status)
+        assertEquals(3, playlistController.playlistState.value.errorCount)
+
+        playlistController.resetErrors()
+        assertEquals(PlaylistStatus.PREPARING, playlistController.playlistState.value.status)
+        assertEquals(0, playlistController.playlistState.value.errorCount)
+
+        playlistController.moveToIndex(0)
+        runCurrent()
+
+        assertEquals(PlaylistStatus.ERROR, playlistController.playlistState.value.status)
         playlistController.stop()
     }
 }

@@ -3,7 +3,7 @@ package com.example.smartclick.app.domain.model
 enum class ThemeMode { DARK, LIGHT, SYSTEM }
 
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val hapticEnabled: Boolean = true,
     val languageTag: String? = null,
     val onboardingCompleted: Boolean = false,
@@ -15,4 +15,5 @@ data class AppSettings(
     val screenshotJpegQuality: String = "HIGH",
     val screenshotAfterCapture: String = "ASK",
     val screenshotFeedback: Boolean = true,
+    val slideshowImageSeconds: Int = 5,
 )

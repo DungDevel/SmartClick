@@ -136,7 +136,7 @@
     <string name="cast_playlist_not_supported">This TV does not support playlist casting.</string>
     <string name="cast_state_idle">Ready</string><string name="cast_state_preparing">Preparing</string><string name="cast_state_sent">Sent to TV</string><string name="cast_state_playing">Playing</string><string name="cast_state_error">Error</string>
     <string name="cast_error_no_lan">No private Wi-Fi address is available to share this media.</string>
-    <string name="cast_action_retry">Retry</string><string name="cast_action_repair">Remove TV and pair again</string><string name="cast_action_choose">Choose media</string>
+    <string name="cast_action_retry">Retry</string><string name="cast_action_repair">Remove TV and pair again</string><string name="cast_action_choose">Choose media</string><string name="cast_next">Next</string>
     <string name="cast_error_device_not_found">TV was not found. Check the connection and retry.</string><string name="cast_error_invalid_source">This media source is unsupported. Choose it from Photos or Videos.</string><string name="cast_error_network">Network error. Check your Wi-Fi and retry.</string><string name="cast_error_discovery">The TV timed out. Retry the cast.</string><string name="cast_error_unsupported_device">This TV does not support receiving this media.</string><string name="cast_error_unsupported_command">The TV rejected this cast command.</string><string name="cast_error_media_registration">Could not register the media with the TV. Retry.</string><string name="cast_error_device_rejected">The TV rejected the media request.</string><string name="cast_error_invalid_credentials">TV credentials are invalid. Remove the TV and pair again.</string><string name="cast_error_certificate_changed">The TV certificate changed. Remove the TV and pair again.</string><string name="cast_error_protocol">The TV protocol request failed. Retry.</string>
     <string name="casting_to_tv">Casting to %1$s</string>
 
@@ -341,7 +341,7 @@ Effortlessly
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Slideshow (%1$d)</string>
+    <string name="cast_slideshow_count">Slideshow (%1$d)</string>
     <string name="pro_badge" translatable="false">PRO</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
@@ -440,4 +440,19 @@ Effortlessly
     <string name="screenshot_support_needs_setup">Setup required</string>
     <string name="screenshot_support_unsupported">Not supported</string>
     <string name="screenshot_support_unknown">Unknown</string>
+    <string name="cast_permission_explanation">SmartClick needs access to your phone\'s photos and videos so you can choose media to cast to your TV. Your photos stay on your device unless you cast them.</string>
+    <string name="cast_permission_grant">Grant Access</string>
+    <string name="cast_permission_settings">Open Settings</string>
+    <string name="cast_permission_denied_title">Media Permission Required</string>
+    <string name="cast_permission_denied_desc">Permission is required to browse your photos and videos.</string>
+    <string name="cast_permission_partial_desc">You have given partial access to your photos and videos.</string>
+    <string name="cast_permission_select_more">Select More Photos</string>
+    <string name="cast_permission_picker_fallback">Choose via Photo Picker</string>
+    <string name="cast_thumbnail_description">Media thumbnail</string>
+    <string name="cast_slideshow_settings">Slideshow settings</string>
+    <string name="cast_slideshow_photo_duration">Time per photo</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Videos move on when they finish.</string>
+    <string name="cast_slideshow_start">Start</string>
+    <string name="language_arabic">العربية</string>
 </resources>

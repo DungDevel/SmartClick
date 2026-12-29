@@ -100,7 +100,7 @@
     <string name="cast_playlist_not_supported">La reproducción de listas de reproducción no es compatible con esta TV.</string>
     <string name="cast_state_idle">Listo</string><string name="cast_state_preparing">Preparando</string><string name="cast_state_sent">Enviado al televisor</string><string name="cast_state_playing">Reproduciendo</string><string name="cast_state_error">Error</string>
     <string name="cast_error_no_lan">No hay una dirección Wi-Fi privada disponible para compartir este contenido.</string>
-    <string name="cast_action_retry">Reintentar</string><string name="cast_action_repair">Quitar y volver a vincular el televisor</string><string name="cast_action_choose">Elegir contenido</string>
+    <string name="cast_action_retry">Reintentar</string><string name="cast_action_repair">Quitar y volver a vincular el televisor</string><string name="cast_action_choose">Elegir contenido</string><string name="cast_next">Siguiente</string>
     <string name="cast_error_device_not_found">No se encontró el televisor. Comprueba la conexión e inténtalo de nuevo.</string><string name="cast_error_invalid_source">Esta fuente no es compatible. Elige una foto o un vídeo.</string><string name="cast_error_network">Error de red. Comprueba el Wi-Fi e inténtalo de nuevo.</string><string name="cast_error_discovery">El televisor agotó el tiempo de espera. Reintenta la transmisión.</string><string name="cast_error_unsupported_device">Este televisor no admite recibir este contenido.</string><string name="cast_error_unsupported_command">El televisor rechazó este comando.</string><string name="cast_error_media_registration">No se pudo registrar el contenido. Reintenta.</string><string name="cast_error_device_rejected">El televisor rechazó la solicitud de contenido.</string><string name="cast_error_invalid_credentials">Las credenciales no son válidas. Quita el televisor y vuelve a vincularlo.</string><string name="cast_error_certificate_changed">El certificado cambió. Quita el televisor y vuelve a vincularlo.</string><string name="cast_error_protocol">Falló la solicitud del protocolo. Reintenta.</string>
     <string name="casting_to_tv">Transmitiendo a %1$s</string>
     <string name="account_information">Información de la cuenta</string>
@@ -282,7 +282,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Presentación (%1$d)</string>
+    <string name="cast_slideshow_count">Presentación (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -391,4 +391,19 @@
     <string name="screenshot_support_unsupported">No compatible</string>
     <string name="screenshot_support_unknown">Desconocido</string>
     <string name="btn_favorites">Favoritos</string>
+    <string name="cast_permission_explanation">SmartClick necesita acceso a las fotos y videos de tu teléfono para que puedas elegir contenido para transmitir a tu TV. Tus fotos permanecen en tu dispositivo a menos que las transmitas.</string>
+    <string name="cast_permission_grant">Conceder acceso</string>
+    <string name="cast_permission_settings">Abrir configuración</string>
+    <string name="cast_permission_denied_title">Permiso de medios requerido</string>
+    <string name="cast_permission_denied_desc">Se requiere permiso para explorar tus fotos y videos.</string>
+    <string name="cast_permission_partial_desc">Has otorgado acceso parcial a tus fotos y videos.</string>
+    <string name="cast_permission_select_more">Seleccionar más fotos</string>
+    <string name="cast_permission_picker_fallback">Elegir mediante selector de fotos</string>
+    <string name="cast_thumbnail_description">Miniatura de contenido</string>
+    <string name="cast_slideshow_settings">Ajustes de presentación</string>
+    <string name="cast_slideshow_photo_duration">Tiempo por foto</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Los vídeos avanzan al terminar.</string>
+    <string name="cast_slideshow_start">Iniciar</string>
+    <string name="language_arabic">العربية</string>
 </resources>

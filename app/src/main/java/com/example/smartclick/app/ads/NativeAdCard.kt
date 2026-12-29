@@ -34,17 +34,12 @@ private const val TAG = "AdsDebug"
 fun NativeAdCard(
     unitId: String,
     isPremium: Boolean,
-    isCasting: Boolean,
     lastPairedAt: Long,
     isCompact: Boolean = false,
     bottomSpacing: Dp = 0.dp
 ) {
     if (isPremium) {
         LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Premium") }
-        return
-    }
-    if (isCasting) {
-        LaunchedEffect(Unit) { Log.d(TAG, "Native ($unitId) hidden: Casting active") }
         return
     }
 
@@ -136,12 +131,13 @@ fun NativeAdCard(
         .clip(RoundedCornerShape(18.dp))
         .background(colors.surf)
         .border(1.dp, colors.bord, RoundedCornerShape(18.dp))
-        .padding(10.dp)
+        .padding(if (isCompact) 8.dp else 10.dp)
 
     AndroidView(
         modifier = cardModifier,
         factory = { ctx ->
-            val view = android.view.LayoutInflater.from(ctx).inflate(R.layout.native_ad_layout, null) as NativeAdView
+            val layoutRes = if (isCompact) R.layout.native_ad_compact_layout else R.layout.native_ad_layout
+            val view = android.view.LayoutInflater.from(ctx).inflate(layoutRes, null) as NativeAdView
             view.layoutParams = android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -178,15 +174,26 @@ private fun setupNativeAdView(
     view.iconView = iconView
 
     // Media container sizing & clipping (12dp rounded corners)
-    val sizePx = if (isCompact) {
-        // Dưới 120dp nên quảng cáo video không được phân phối cho vị trí này (chính sách AdMob)
-        (72f * view.resources.displayMetrics.density).toInt()
+    if (!isCompact) {
+        val sizePx = (120f * view.resources.displayMetrics.density).toInt()
+        mediaContainer?.let { container ->
+            val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
+            if (lp != null) {
+                lp.width = sizePx
+                lp.height = sizePx
+                lp.marginEnd = (12f * view.resources.displayMetrics.density).toInt()
+                container.layoutParams = lp
+            }
+        }
     } else {
-        (120f * view.resources.displayMetrics.density).toInt()
+        mediaContainer?.let { container ->
+            val lp = container.layoutParams as? android.widget.LinearLayout.LayoutParams
+            if (lp != null) {
+                lp.marginEnd = (8f * view.resources.displayMetrics.density).toInt()
+                container.layoutParams = lp
+            }
+        }
     }
-    mediaContainer?.layoutParams?.width = sizePx
-    mediaContainer?.layoutParams?.height = sizePx
-    mediaContainer?.requestLayout()
 
     val mediaBg = android.graphics.drawable.GradientDrawable().apply {
         shape = android.graphics.drawable.GradientDrawable.RECTANGLE
@@ -206,10 +213,25 @@ private fun setupNativeAdView(
     }
     advertiserView?.background = pillDrawable
     advertiserView?.setTextColor(colors.adPillText.toArgb())
+    advertiserView?.let { adv ->
+        val lp = adv.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (lp != null) {
+            lp.bottomMargin = ((if (isCompact) 2 else 4) * view.resources.displayMetrics.density).toInt()
+            adv.layoutParams = lp
+        }
+    }
 
     // Headline styling
     headlineView?.text = ad.headline
     headlineView?.setTextColor(colors.tx1.toArgb())
+    val headlineContainer = headlineView?.parent as? android.widget.LinearLayout
+    headlineContainer?.let { hc ->
+        val lp = hc.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (lp != null) {
+            lp.bottomMargin = ((if (isCompact) 1 else 3) * view.resources.displayMetrics.density).toInt()
+            hc.layoutParams = lp
+        }
+    }
 
     // Icon handling
     if (ad.icon != null && ad.icon?.drawable != null) {
@@ -220,25 +242,41 @@ private fun setupNativeAdView(
     }
 
     // Body styling & visibility
-    if (!ad.body.isNullOrEmpty()) {
-        bodyView?.text = ad.body
-        bodyView?.setTextColor(colors.tx2.toArgb())
-        bodyView?.visibility = android.view.View.VISIBLE
+    if (isCompact) {
+        bodyView?.visibility = android.view.View.GONE
+    } else if (bodyView != null && !ad.body.isNullOrEmpty()) {
+        bodyView.text = ad.body
+        bodyView.setTextColor(colors.tx2.toArgb())
+        bodyView.visibility = android.view.View.VISIBLE
     } else {
         bodyView?.visibility = android.view.View.GONE
     }
 
     // CTA Button styling & visibility
-    if (!ad.callToAction.isNullOrEmpty()) {
-        ctaView?.visibility = android.view.View.VISIBLE
-        ctaView?.text = ad.callToAction
+    if (!ad.callToAction.isNullOrEmpty() && ctaView != null) {
+        ctaView.visibility = android.view.View.VISIBLE
+        ctaView.text = ad.callToAction
         val ctaDrawable = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            cornerRadius = 18f * view.resources.displayMetrics.density
+            cornerRadius = (if (isCompact) 14f else 18f) * view.resources.displayMetrics.density
             setColor(colors.acc.toArgb())
         }
-        ctaView?.background = ctaDrawable
-        ctaView?.setTextColor(android.graphics.Color.WHITE)
+        ctaView.background = ctaDrawable
+        ctaView.setTextColor(android.graphics.Color.WHITE)
+        val ctaLp = ctaView.layoutParams as? android.widget.LinearLayout.LayoutParams
+        if (!isCompact && ctaLp != null) {
+            ctaLp.height = (36f * view.resources.displayMetrics.density).toInt()
+            ctaView.layoutParams = ctaLp
+        }
+        if (!isCompact) {
+            ctaView.textSize = 13f
+            ctaView.setPadding(
+                (16f * view.resources.displayMetrics.density).toInt(),
+                0,
+                (16f * view.resources.displayMetrics.density).toInt(),
+                0
+            )
+        }
     } else {
         ctaView?.visibility = android.view.View.GONE
     }

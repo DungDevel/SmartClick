@@ -107,6 +107,7 @@
     <string name="cast_action_retry">Retry</string>
     <string name="cast_action_repair">Remove TV and pair again</string>
     <string name="cast_action_choose">Choose media</string>
+    <string name="cast_next">Suivant</string>
     <string name="cast_error_device_not_found">Téléviseur introuvable. Vérifiez la connexion et réessayez.</string>
     <string name="cast_error_invalid_source">Cette source multimédia n est pas prise en charge. Choisissez-la dans Photos ou Vidéos.</string>
     <string name="cast_error_network">Erreur réseau. Vérifiez votre Wi-Fi et réessayez.</string>
@@ -302,7 +303,7 @@ Facilement
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Diaporama (%1$d)</string>
+    <string name="cast_slideshow_count">Diaporama (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -411,4 +412,19 @@ Facilement
     <string name="screenshot_support_unsupported">Non pris en charge</string>
     <string name="screenshot_support_unknown">Inconnu</string>
     <string name="btn_favorites">Favoris</string>
+    <string name="cast_permission_explanation">SmartClick a besoin d\'accéder aux photos et vidéos de votre téléphone pour que vous puissiez choisir le contenu à diffuser sur votre téléviseur. Vos photos restent sur votre appareil sauf si vous les diffusez.</string>
+    <string name="cast_permission_grant">Autoriser l\'accès</string>
+    <string name="cast_permission_settings">Ouvrir les paramètres</string>
+    <string name="cast_permission_denied_title">Autorisation multimédia requise</string>
+    <string name="cast_permission_denied_desc">L\'autorisation est requise pour parcourir vos photos et vidéos.</string>
+    <string name="cast_permission_partial_desc">Vous avez accordé un accès partiel à vos photos et vidéos.</string>
+    <string name="cast_permission_select_more">Sélectionner plus de photos</string>
+    <string name="cast_permission_picker_fallback">Choisir via le sélecteur de photos</string>
+    <string name="cast_thumbnail_description">Miniature du média</string>
+    <string name="cast_slideshow_settings">Réglages du diaporama</string>
+    <string name="cast_slideshow_photo_duration">Durée par photo</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Les vidéos passent à la suite une fois terminées.</string>
+    <string name="cast_slideshow_start">Lancer</string>
+    <string name="language_arabic">العربية</string>
 </resources>

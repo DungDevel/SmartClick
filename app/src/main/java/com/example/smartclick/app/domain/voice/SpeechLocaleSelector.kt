@@ -21,7 +21,8 @@ internal object SpeechLocaleSelector {
         "tr" to "tr-TR",
         "nl" to "nl-NL",
         "pl" to "pl-PL",
-        "hi" to "hi-IN"
+        "hi" to "hi-IN",
+        "ar" to "ar-SA"
     )
 
     fun forDefault(appLanguageTag: String?, deviceLocaleTag: String): String {

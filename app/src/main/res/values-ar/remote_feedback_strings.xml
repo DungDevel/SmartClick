@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="command_failed">فشل الأمر</string>
+    <string name="wol_unavailable">لا يوجد عنوان MAC صالح؛ قد لا يدعم هذا التلفاز التشغيل عن بُعد.</string>
+    <string name="wol_failed_retry">فشل Wake-on-LAN. تحقق من الشبكة وحاول مرة أخرى.</string>
+</resources>

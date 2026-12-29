@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -374,7 +375,7 @@ class CastViewModelTest {
     @Test
     fun `play calls controlCast Play on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.play()
@@ -385,7 +386,7 @@ class CastViewModelTest {
     @Test
     fun `pause calls controlCast Pause on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.pause()
@@ -396,12 +397,59 @@ class CastViewModelTest {
     @Test
     fun `seekTo calls controlCast SeekTo on active controller`() = runTest {
         val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
-        every { activeTvSession.currentController } returns MutableStateFlow(mockController as ITvController)
+        castControllerFlow.value = mockController
         coEvery { mockController.controlCast(any()) } returns Result.success(Unit)
 
         viewModel.seekTo(30000L)
 
         coVerify { mockController.controlCast(CastCommand.SeekTo(30000L)) }
+    }
+
+    @Test
+    fun `controlCast Pause failure resets userPaused to false`() = runTest {
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Pause) } returns Result.failure(Exception("Fail"))
+
+        viewModel.pause()
+
+        assertEquals(false, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `controlCast Play failure sets userPaused to true`() = runTest {
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Play) } returns Result.failure(Exception("Fail"))
+
+        viewModel.play()
+
+        assertEquals(true, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `pause sets userPaused true and play sets userPaused false`() = runTest {
+        viewModel.pause()
+        assertEquals(true, viewModel.uiState.value.userPaused)
+
+        val mockController = mockk<ICastController>(moreInterfaces = arrayOf(ITvController::class), relaxed = true)
+        castControllerFlow.value = mockController
+        coEvery { mockController.controlCast(CastCommand.Play) } returns Result.success(Unit)
+
+        viewModel.play()
+        assertEquals(false, viewModel.uiState.value.userPaused)
+    }
+
+    @Test
+    fun `playing item change clears userPaused`() = runTest {
+        viewModel.pause()
+        assertEquals(true, viewModel.uiState.value.userPaused)
+
+        val playlistState = playlistController.playlistState as MutableStateFlow
+        playlistState.value = CastPlaylist(currentIndex = 1)
+        runCurrent()
+
+        assertEquals(false, viewModel.uiState.value.userPaused)
     }
 
     @Test
@@ -440,5 +488,82 @@ class CastViewModelTest {
         runCurrent()
 
         coVerify { playlistController.start(match { it.size == 1 && it.first() == photo }) }
+    }
+
+    @Test
+    fun `single item casting failure keeps selection and sets errorAction, retry keeps errorAction on repeated failure, stop and success clear errorAction and selection`() = runTest {
+        coEvery { castMediaUseCase(any()) } returns Result.failure(CastError.NetworkError(Exception("Network error")))
+        viewModel.toggleSelection(media.id)
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+
+        viewModel.startCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+        assertEquals(CastErrorAction.RETRY, viewModel.uiState.value.errorAction)
+
+        viewModel.retry()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.contains(media.id))
+        assertEquals(CastErrorAction.RETRY, viewModel.uiState.value.errorAction)
+
+        viewModel.stopCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.isEmpty())
+        assertNull(viewModel.uiState.value.errorAction)
+
+        viewModel.toggleSelection(media.id)
+        coEvery { castMediaUseCase(any()) } returns Result.success(Unit)
+        viewModel.startCasting()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.selectedMediaIds.isEmpty())
+        assertNull(viewModel.uiState.value.errorAction)
+    }
+
+    @Test
+    fun `toggleSelection maintains selection order and re-selecting unselected item moves it to end`() = runTest {
+        val m1 = MediaItem("1", "M1", "url1", "image/jpeg")
+        val m2 = MediaItem("2", "M2", "url2", "image/jpeg")
+        val m3 = MediaItem("3", "M3", "url3", "image/jpeg")
+        every { mediaRepository.getLocalMedia() } returns MutableStateFlow(listOf(m1, m2, m3))
+        val vm = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
+
+        vm.toggleSelection("1")
+        vm.toggleSelection("3")
+        vm.toggleSelection("2")
+        assertEquals(listOf("1", "3", "2"), vm.uiState.value.selectedMediaIds.toList())
+
+        // Unselect "3"
+        vm.toggleSelection("3")
+        assertEquals(listOf("1", "2"), vm.uiState.value.selectedMediaIds.toList())
+
+        // Select "3" again -> should move to end
+        vm.toggleSelection("3")
+        assertEquals(listOf("1", "2", "3"), vm.uiState.value.selectedMediaIds.toList())
+    }
+
+    @Test
+    fun `startMultiItemCast passes items in selection order`() = runTest {
+        val m1 = MediaItem("1", "M1", "url1", "image/jpeg")
+        val m2 = MediaItem("2", "M2", "url2", "image/jpeg")
+        val m3 = MediaItem("3", "M3", "url3", "image/jpeg")
+        every { mediaRepository.getLocalMedia() } returns MutableStateFlow(listOf(m1, m2, m3))
+        val vm = CastViewModel(mediaRepository, activeTvSession, castMediaUseCase, featureGate, subscriptionRepository, playlistController, FakeSettingsRepository())
+
+        vm.toggleSelection("3")
+        vm.toggleSelection("1")
+        vm.toggleSelection("2")
+
+        vm.startMultiItemCast()
+        runCurrent()
+
+        coVerify {
+            playlistController.start(match { list ->
+                list.map { it.id } == listOf("3", "1", "2")
+            }, autoAdvancePhotos = false, autoAdvanceVideos = false)
+        }
     }
 }

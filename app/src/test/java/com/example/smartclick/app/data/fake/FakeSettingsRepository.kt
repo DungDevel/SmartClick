@@ -51,6 +51,8 @@ class FakeSettingsRepository(
     override suspend fun setScreenshotAfterCapture(mode: String) { _settings.value = _settings.value.copy(screenshotAfterCapture = mode) }
     override suspend fun setScreenshotFeedback(enabled: Boolean) { _settings.value = _settings.value.copy(screenshotFeedback = enabled) }
 
+    override suspend fun setSlideshowImageSeconds(seconds: Int) { _settings.value = _settings.value.copy(slideshowImageSeconds = seconds) }
+
     override suspend fun setMuteState(deviceId: String, state: Int) {
         muteMap[deviceId] = state
     }

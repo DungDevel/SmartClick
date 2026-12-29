@@ -120,7 +120,7 @@
     <string name="cast_playlist_not_supported">Phát danh sách không được hỗ trợ trên TV này.</string>
     <string name="cast_state_idle">Sẵn sàng</string><string name="cast_state_preparing">Đang chuẩn bị</string><string name="cast_state_sent">Đã gửi tới TV</string><string name="cast_state_playing">Đang phát</string><string name="cast_state_error">Lỗi</string>
     <string name="cast_error_no_lan">Không có địa chỉ mạng Wi-Fi riêng để chia sẻ nội dung này.</string>
-    <string name="cast_action_retry">Thử lại</string><string name="cast_action_repair">Gỡ TV và ghép nối lại</string><string name="cast_action_choose">Chọn nội dung</string>
+    <string name="cast_action_retry">Thử lại</string><string name="cast_action_repair">Gỡ TV và ghép nối lại</string><string name="cast_action_choose">Chọn nội dung</string><string name="cast_next">Tiếp</string>
     <string name="cast_error_device_not_found">Không tìm thấy TV. Kiểm tra kết nối rồi thử lại.</string><string name="cast_error_invalid_source">Nguồn media này không được hỗ trợ. Hãy chọn từ Ảnh hoặc Video.</string><string name="cast_error_network">Lỗi mạng. Kiểm tra Wi-Fi rồi thử lại.</string><string name="cast_error_discovery">TV hết thời gian phản hồi. Hãy thử truyền lại.</string><string name="cast_error_unsupported_device">TV này không hỗ trợ nhận nội dung.</string><string name="cast_error_unsupported_command">TV từ chối lệnh truyền này.</string><string name="cast_error_media_registration">Không đăng ký được media với TV. Hãy thử lại.</string><string name="cast_error_device_rejected">TV từ chối yêu cầu media.</string><string name="cast_error_invalid_credentials">Thông tin TV không hợp lệ. Hãy gỡ TV và ghép nối lại.</string><string name="cast_error_certificate_changed">Chứng chỉ TV đã đổi. Hãy gỡ TV và ghép nối lại.</string><string name="cast_error_protocol">Yêu cầu giao thức TV thất bại. Hãy thử lại.</string>
     <string name="casting_to_tv">Đang truyền tới %1$s</string>
 
@@ -317,7 +317,7 @@ một cách dễ dàng</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Tiếng Hindi</string>
-    <string name="cast_slideshow_count">▶ Trình chiếu (%1$d)</string>
+    <string name="cast_slideshow_count">Trình chiếu (%1$d)</string>
     <string name="voice_permission_dialog_title">Yêu cầu quyền Micro</string>
     <string name="voice_permission_dialog_message">SmartClick cần quyền truy cập micro để sử dụng tính năng điều khiển bằng giọng nói. Vui lòng cấp quyền micro trong Cài đặt ứng dụng.</string>
     <string name="open_settings">Mở Cài đặt</string>
@@ -423,4 +423,19 @@ một cách dễ dàng</string>
     <string name="screenshot_support_unsupported">Không được hỗ trợ</string>
     <string name="screenshot_support_unknown">Chưa rõ</string>
     <string name="btn_favorites">Yêu thích</string>
+    <string name="cast_permission_explanation">SmartClick cần quyền truy cập ảnh và video trên điện thoại để bạn chọn nội dung truyền lên TV. Ảnh của bạn được giữ trên thiết bị trừ khi bạn truyền đi.</string>
+    <string name="cast_permission_grant">Cho phép truy cập</string>
+    <string name="cast_permission_settings">Mở Cài đặt</string>
+    <string name="cast_permission_denied_title">Cần quyền truy cập phương tiện</string>
+    <string name="cast_permission_denied_desc">Cần có quyền để duyệt ảnh và video của bạn.</string>
+    <string name="cast_permission_partial_desc">Bạn đã cấp quyền truy cập một phần vào ảnh và video.</string>
+    <string name="cast_permission_select_more">Chọn thêm ảnh</string>
+    <string name="cast_permission_picker_fallback">Chọn bằng bộ chọn ảnh</string>
+    <string name="cast_thumbnail_description">Ảnh thu nhỏ của phương tiện</string>
+    <string name="cast_slideshow_settings">Cài đặt trình chiếu</string>
+    <string name="cast_slideshow_photo_duration">Thời gian mỗi ảnh</string>
+    <string name="cast_seconds">%1$d giây</string>
+    <string name="cast_slideshow_video_note">Video chuyển tiếp khi phát hết.</string>
+    <string name="cast_slideshow_start">Bắt đầu</string>
+    <string name="language_arabic">العربية</string>
 </resources>

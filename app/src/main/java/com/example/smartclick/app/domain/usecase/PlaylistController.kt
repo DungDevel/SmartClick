@@ -39,13 +39,17 @@ class PlaylistController(
 
     private var playbackJob: Job? = null
     private var scope: CoroutineScope? = null
+    private var autoAdvancePhotos: Boolean = true
+    private var autoAdvanceVideos: Boolean = true
 
     fun bindScope(coroutineScope: CoroutineScope) {
         scope = coroutineScope
     }
 
-    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false) {
+    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false, autoAdvancePhotos: Boolean = true, autoAdvanceVideos: Boolean = true) {
         if (items.isEmpty()) return
+        this.autoAdvancePhotos = autoAdvancePhotos
+        this.autoAdvanceVideos = autoAdvanceVideos
         playbackJob?.cancel()
         _playlistState.value = CastPlaylist(
             items = items,
@@ -108,6 +112,15 @@ class PlaylistController(
         }
     }
 
+    fun resetErrors() {
+        val current = _playlistState.value
+        if (current.status == PlaylistStatus.ERROR) {
+            _playlistState.value = current.copy(status = PlaylistStatus.PREPARING, errorCount = 0, errorMessage = null)
+        } else {
+            _playlistState.value = current.copy(errorCount = 0)
+        }
+    }
+
     fun stop() {
         playbackJob?.cancel()
         playbackJob = null
@@ -139,7 +152,8 @@ class PlaylistController(
             if (!resume) {
                 val result = castMediaUseCase(item)
                 if (result.isFailure) {
-                    handleItemError(result.exceptionOrNull()?.message ?: "Cast failed")
+                    val ex = result.exceptionOrNull()
+                    handleItemError(ex?.message ?: "Cast failed", ex)
                     return@launch
                 }
             }
@@ -150,7 +164,7 @@ class PlaylistController(
             if (isVideo) {
                 val controller = castMediaUseCase.activeCastController.value
                 if (controller == null) {
-                    handleItemError("No active cast controller")
+                    handleItemError("No active cast controller", IllegalStateException("No active cast controller"))
                     return@launch
                 }
 
@@ -175,17 +189,17 @@ class PlaylistController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    handleItemError(e.message ?: "Video start error")
+                    handleItemError(e.message ?: "Video start error", e)
                     return@launch
                 }
 
                 if (started == null || started == CastPlaybackState.ERROR) {
-                    handleItemError("Video failed to start playing")
+                    handleItemError("Video failed to start playing", Exception("Video failed to start playing"))
                     return@launch
                 }
                 if (started == CastPlaybackState.COMPLETED) {
                     logWarn("Video completed before playing")
-                    handleItemError("Video completed before playing")
+                    handleItemError("Video completed before playing", Exception("Video completed before playing"))
                     return@launch
                 }
 
@@ -204,34 +218,40 @@ class PlaylistController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    handleItemError(e.message ?: "Video completion error")
+                    handleItemError(e.message ?: "Video completion error", e)
                     return@launch
                 }
 
                 if (ended == null) {
                     logWarn("Video playback timed out after ${completionTimeoutMs}ms; advancing playlist")
-                    if (isActive) next()
+                    if (isActive && autoAdvanceVideos) next()
                     return@launch
                 }
                 if (ended == CastPlaybackState.ERROR) {
-                    handleItemError("Video playback error state")
+                    handleItemError("Video playback error state", Exception("Video playback error state"))
                     return@launch
                 }
 
-                if (isActive) {
+                if (isActive && autoAdvanceVideos) {
                     next()
                 }
             } else {
-                // Photo: wait for imageDurationSeconds
-                delay(state.imageDurationSeconds * 1000L)
-                if (isActive) {
-                    next()
+                // Photo: wait for imageDurationSeconds if autoAdvancePhotos is true
+                if (autoAdvancePhotos) {
+                    delay(state.imageDurationSeconds * 1000L)
+                    if (isActive) {
+                        next()
+                    }
                 }
             }
         }
     }
 
-    private fun handleItemError(errorMsg: String) {
+    private fun handleItemError(errorMsg: String, exception: Throwable? = null) {
+        runCatching {
+            val exName = exception?.javaClass?.simpleName ?: "CastError"
+            Log.w("CastError", "$exName: $errorMsg")
+        }
         val current = _playlistState.value
         val newErrors = current.errorCount + 1
         if (newErrors >= 3 || current.currentIndex >= current.items.size - 1) {

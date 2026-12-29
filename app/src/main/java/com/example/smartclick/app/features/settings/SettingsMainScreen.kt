@@ -38,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.smartclick.app.domain.model.ThemeMode
 import androidx.compose.ui.res.stringResource
 import com.example.smartclick.R
+import com.example.smartclick.app.features.onboarding.LANGUAGES
 
 @Composable
 fun SettingsMainScreen(
@@ -51,6 +52,13 @@ fun SettingsMainScreen(
     val user = uiState.user
     val isPremium = uiState.isPremium
     val settings = uiState.settings
+    val currentLanguageTag = settings?.languageTag ?: "sys"
+
+    val currentLanguageName = LANGUAGES
+        .firstOrNull { it.code == currentLanguageTag }
+        ?.nameRes
+        ?.let { stringResource(it) }
+        ?: stringResource(R.string.system_default)
 
     Column(
         modifier = Modifier
@@ -140,7 +148,7 @@ fun SettingsMainScreen(
             SettingsRowItem(
                 icon = painterResource(R.drawable.language),
                 label = stringResource(R.string.language),
-                sub = settings?.languageTag ?: stringResource(R.string.system_default),
+                sub = currentLanguageName,
                 onClick = { onNavigate("language") }
             )
             HorizontalDivider(color = colors.bord, modifier = Modifier.padding(start = 64.dp))
