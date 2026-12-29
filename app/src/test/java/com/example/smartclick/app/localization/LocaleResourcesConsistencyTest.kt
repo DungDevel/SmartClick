@@ -29,7 +29,7 @@ class LocaleResourcesConsistencyTest {
             "nl" to "values-nl", "pl" to "values-pl", "pt-BR" to "values-pt-rBR", "ru" to "values-ru",
             "th" to "values-th", "tr" to "values-tr", "zh-CN" to "values-zh-rCN",
             "vi" to "values-vi", "de" to "values-de", "es" to "values-es", "fr" to "values-fr",
-            "hi" to "values-hi"
+            "hi" to "values-hi", "ar" to "values-ar"
         )
         localeFolders.forEach { (locale, folder) ->
             val translated = readResources(File(resRoot, folder))
@@ -61,7 +61,7 @@ class LocaleResourcesConsistencyTest {
             "in" to "values-in", "it" to "values-it", "ja" to "values-ja", "ko" to "values-ko",
             "nl" to "values-nl", "pl" to "values-pl", "pt-BR" to "values-pt-rBR", "ru" to "values-ru",
             "th" to "values-th", "tr" to "values-tr", "zh-CN" to "values-zh-rCN",
-            "hi" to "values-hi"
+            "hi" to "values-hi", "ar" to "values-ar"
         )
         localeFolders.forEach { (locale, folder) ->
             val translated = readResources(File(resRoot, folder))
@@ -123,6 +123,9 @@ class LocaleResourcesConsistencyTest {
     @Test
     fun `hindi resources match the default resource set`() = assertLocale("hi")
 
+    @Test
+    fun `arabic resources match the default resource set`() = assertLocale("ar")
+
     private fun assertLocale(languageTag: String) {
         val resRoot = File("src/main/res")
         assertTrue("Expected test working directory to contain src/main/res", resRoot.isDirectory)
@@ -155,7 +158,7 @@ class LocaleResourcesConsistencyTest {
             val localized = translated[key]
             assertTrue("Missing original-language legal resource $key in $languageTag", localized != null)
             assertEquals("Legal text should remain in its source language for $languageTag: $key", source.values, localized!!.values)
-            if (languageTag in setOf("es", "pt-BR", "de", "fr", "it", "ru", "tr", "nl", "pl", "ja", "th", "in", "zh-CN", "hi")) {
+            if (languageTag in setOf("es", "pt-BR", "de", "fr", "it", "ru", "tr", "nl", "pl", "ja", "th", "in", "zh-CN", "hi", "ar")) {
                 assertEquals("tools:ignore must be local to legal resource $key", "MissingTranslation", localized.toolsIgnore)
             }
         }
@@ -188,6 +191,7 @@ class LocaleResourcesConsistencyTest {
             "it" -> setOf("one", "many", "other")
             "ru", "pl" -> setOf("one", "few", "many", "other")
             "tr", "nl" -> setOf("one", "other")
+            "ar" -> setOf("one", "two", "few", "many", "other")
             else -> setOf("one", "other")
         }
         base.filterValues { it.type == "plurals" }.forEach { (key, _) ->
