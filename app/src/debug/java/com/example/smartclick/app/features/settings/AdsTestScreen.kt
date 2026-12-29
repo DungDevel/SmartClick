@@ -102,6 +102,17 @@ fun AdsTestScreen(
                         })
                     }
                 }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.surf), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Short fake videos (5 s)", color = colors.tx1, modifier = Modifier.weight(1f))
+                        val flag = com.example.smartclick.app.tvconnection.FakeTvDebugFlags.videoDurationMs
+                        var shortVideos by remember { mutableStateOf(flag.get() == 5_000L) }
+                        Switch(checked = shortVideos, onCheckedChange = {
+                            shortVideos = it
+                            flag.set(if (it) 5_000L else 0L)
+                        })
+                    }
+                }
             }
             // Status Card
             Card(

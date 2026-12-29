@@ -300,7 +300,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">印地语</string>
-    <string name="cast_slideshow_count">▶ 幻灯片放映 (%1$d)</string>
+    <string name="cast_slideshow_count">幻灯片放映 (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -412,4 +412,10 @@
     <string name="cast_permission_select_more">选择更多照片</string>
     <string name="cast_permission_picker_fallback">通过照片选择器选择</string>
     <string name="cast_thumbnail_description">媒体缩略图</string>
+    <string name="cast_slideshow_settings">幻灯片设置</string>
+    <string name="cast_slideshow_photo_duration">每张照片时长</string>
+    <string name="cast_seconds">%1$d 秒</string>
+    <string name="cast_slideshow_video_note">视频播放完后切换到下一项。</string>
+    <string name="cast_slideshow_start">开始</string>
+    <string name="language_arabic">العربية</string>
 </resources>

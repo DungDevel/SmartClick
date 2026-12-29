@@ -341,7 +341,7 @@ Effortlessly
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Slideshow (%1$d)</string>
+    <string name="cast_slideshow_count">Slideshow (%1$d)</string>
     <string name="pro_badge" translatable="false">PRO</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
@@ -449,4 +449,10 @@ Effortlessly
     <string name="cast_permission_select_more">Select More Photos</string>
     <string name="cast_permission_picker_fallback">Choose via Photo Picker</string>
     <string name="cast_thumbnail_description">Media thumbnail</string>
+    <string name="cast_slideshow_settings">Slideshow settings</string>
+    <string name="cast_slideshow_photo_duration">Time per photo</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Videos move on when they finish.</string>
+    <string name="cast_slideshow_start">Start</string>
+    <string name="language_arabic">العربية</string>
 </resources>

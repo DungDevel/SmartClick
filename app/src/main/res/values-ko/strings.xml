@@ -300,7 +300,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">힌디어</string>
-    <string name="cast_slideshow_count">▶ 슬라이드쇼 (%1$d)</string>
+    <string name="cast_slideshow_count">슬라이드쇼 (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -412,4 +412,10 @@
     <string name="cast_permission_select_more">사진 더 선택</string>
     <string name="cast_permission_picker_fallback">사진 선택기로 선택</string>
     <string name="cast_thumbnail_description">미디어 썸네일</string>
+    <string name="cast_slideshow_settings">슬라이드쇼 설정</string>
+    <string name="cast_slideshow_photo_duration">사진당 표시 시간</string>
+    <string name="cast_seconds">%1$d초</string>
+    <string name="cast_slideshow_video_note">동영상은 끝나면 다음으로 넘어갑니다.</string>
+    <string name="cast_slideshow_start">시작</string>
+    <string name="language_arabic">العربية</string>
 </resources>

@@ -58,6 +58,17 @@ fun CastScreen(
     val isPremium by viewModel.isPremium.collectAsState()
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
+    var showSlideshowDialog by remember { mutableStateOf(false) }
+    if (showSlideshowDialog) {
+        SlideshowStartDialog(
+            initialSeconds = viewModel.slideshowImageSeconds.value,
+            onConfirm = { seconds ->
+                showSlideshowDialog = false
+                viewModel.startSlideshow(seconds)
+            },
+            onDismiss = { showSlideshowDialog = false }
+        )
+    }
     val currentHasRequested = rememberUpdatedState(uiState.hasRequestedPermission)
 
     val sessionActive = remember(uiState.isCasting, uiState.requestState, uiState.playlist.status, uiState.playbackState) {
@@ -207,163 +218,15 @@ fun CastScreen(
             NoActiveDeviceState(onNavigateToDevices = onNavigateToDevices)
         } else {
             // Casting Banner & Playback Controls
-            if (uiState.isCasting || uiState.requestState == CastRequestState.ERROR || uiState.playbackState != com.example.smartclick.app.domain.cast.CastPlaybackState.IDLE) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(colors.acDim)
-                        .border(1.dp, colors.acc.copy(alpha = 0.26f))
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .scale(pulseScale)
-                                .background(
-                                    when (uiState.playbackState) {
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING -> colors.green
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.PAUSED -> Color(0xFFFF9800)
-                                        com.example.smartclick.app.domain.cast.CastPlaybackState.ERROR -> colors.red
-                                        else -> colors.acc
-                                    },
-                                    CircleShape
-                                )
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.casting_to_tv, uiState.activeTvName ?: "TV") + " • " + stringResource(
-                                when {
-                                    uiState.playbackState == com.example.smartclick.app.domain.cast.CastPlaybackState.PLAYING -> R.string.cast_state_playing
-                                    uiState.requestState == CastRequestState.PREPARING -> R.string.cast_state_preparing
-                                    uiState.requestState == CastRequestState.SENT -> R.string.cast_state_sent
-                                    uiState.requestState == CastRequestState.ERROR -> R.string.cast_state_error
-                                    else -> R.string.cast_state_idle
-                                }
-                            ),
-                            color = colors.tx1,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (uiState.errorAction != null && uiState.errorAction != CastErrorAction.NONE) {
-                                Box(
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .clickable {
-                                            when (uiState.errorAction) {
-                                                CastErrorAction.RETRY -> viewModel.retry()
-                                                CastErrorAction.REPAIR_DEVICE -> onNavigateToDevices()
-                                                CastErrorAction.CHOOSE_MEDIA -> viewModel.requestMediaPicker()
-                                                else -> Unit
-                                            }
-                                        }
-                                        .padding(horizontal = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = stringResource(
-                                            when (uiState.errorAction) {
-                                                CastErrorAction.RETRY -> R.string.cast_action_retry
-                                                CastErrorAction.REPAIR_DEVICE -> R.string.cast_action_repair
-                                                CastErrorAction.CHOOSE_MEDIA -> R.string.cast_action_choose
-                                                else -> R.string.cast_action_retry
-                                            }
-                                        ),
-                                        color = colors.acc,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .clickable {
-                                        viewModel.stopCasting()
-                                        showCastStopAd()
-                                    }
-                                    .padding(horizontal = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.stop),
-                                    color = colors.red,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-
-                    val isError = uiState.requestState == CastRequestState.ERROR || uiState.playlist.status == PlaylistStatus.ERROR || uiState.playbackState == com.example.smartclick.app.domain.cast.CastPlaybackState.ERROR
-                    val currentMime = uiState.playlist.currentItem?.mimeType ?: uiState.mediaItems.firstOrNull { it.id == uiState.castingMediaId }?.mimeType
-                    val totalItems = if (uiState.playlist.items.isNotEmpty()) uiState.playlist.items.size else 1
-                    val currentIndex = uiState.playlist.currentIndex
-                    val controls = CastControlsLogic.computeControls(
-                        mimeType = currentMime,
-                        totalItems = totalItems,
-                        currentIndex = currentIndex,
-                        playbackState = uiState.playbackState,
-                        playlistStatus = uiState.playlist.status,
-                        userPaused = uiState.userPaused,
-                        isError = isError
-                    )
-
-                    if (controls.showPlayPause || controls.showNext) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (controls.showPlayPause) {
-                                Button(
-                                    onClick = {
-                                        if (controls.isPlaying) viewModel.pause() else viewModel.play()
-                                    },
-                                    modifier = Modifier.height(36.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
-                                ) {
-                                    Text(
-                                        text = if (controls.isPlaying) "⏸ " + stringResource(R.string.cast_pause) else "▶ " + stringResource(R.string.cast_play),
-                                        color = Color.White,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                            if (controls.showPlayPause && controls.showNext) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                            }
-                            if (controls.showNext) {
-                                Button(
-                                    onClick = { viewModel.nextPlaylist() },
-                                    enabled = controls.nextEnabled,
-                                    modifier = Modifier.height(36.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = colors.acc)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.cast_next),
-                                        color = Color.White,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
+            CastControlBar(
+                viewModel = viewModel,
+                pulseScale = pulseScale,
+                onNavigateToDevices = onNavigateToDevices,
+                onStop = {
+                    viewModel.stopCasting()
+                    showCastStopAd()
                 }
-            }
+            )
 
             // Main Content Area: Permission states or Media Grid
             when (uiState.permissionState) {
@@ -520,18 +383,6 @@ fun CastScreen(
                                     }
 
                                     if (media.mimeType.startsWith("video")) {
-                                        Row(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomStart)
-                                                .padding(5.dp)
-                                                .background(Color.Black.copy(alpha = 0.65f), CircleShape)
-                                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                        ) {
-                                            Text("▶", color = Color.White, fontSize = 8.sp)
-                                        }
-
                                         val formattedDuration = remember(media.durationMs) {
                                             CastSelectionLogic.formatDuration(media.durationMs)
                                         }
@@ -603,10 +454,11 @@ fun CastScreen(
                 ) {
                     if (CastSelectionLogic.canStartSlideshow(uiState.selectedMediaIds) && !sessionActive) {
                         Button(
-                            onClick = viewModel::startPlaylist,
+                            onClick = { showSlideshowDialog = true },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.acc),
                             shape = RoundedCornerShape(14.dp)
                         ) {

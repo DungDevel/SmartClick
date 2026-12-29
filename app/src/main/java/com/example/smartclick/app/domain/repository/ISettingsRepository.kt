@@ -18,6 +18,7 @@ interface ISettingsRepository {
     suspend fun setScreenshotJpegQuality(quality: String)
     suspend fun setScreenshotAfterCapture(mode: String)
     suspend fun setScreenshotFeedback(enabled: Boolean)
+    suspend fun setSlideshowImageSeconds(seconds: Int)
     suspend fun setMuteState(deviceId: String, state: Int)
     suspend fun getMuteState(deviceId: String): Int?
 }

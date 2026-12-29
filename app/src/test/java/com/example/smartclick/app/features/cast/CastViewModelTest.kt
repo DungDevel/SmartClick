@@ -563,7 +563,7 @@ class CastViewModelTest {
         coVerify {
             playlistController.start(match { list ->
                 list.map { it.id } == listOf("3", "1", "2")
-            }, autoAdvancePhotos = false)
+            }, autoAdvancePhotos = false, autoAdvanceVideos = false)
         }
     }
 }

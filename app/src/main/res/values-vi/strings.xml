@@ -317,7 +317,7 @@ một cách dễ dàng</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Tiếng Hindi</string>
-    <string name="cast_slideshow_count">▶ Trình chiếu (%1$d)</string>
+    <string name="cast_slideshow_count">Trình chiếu (%1$d)</string>
     <string name="voice_permission_dialog_title">Yêu cầu quyền Micro</string>
     <string name="voice_permission_dialog_message">SmartClick cần quyền truy cập micro để sử dụng tính năng điều khiển bằng giọng nói. Vui lòng cấp quyền micro trong Cài đặt ứng dụng.</string>
     <string name="open_settings">Mở Cài đặt</string>
@@ -432,4 +432,10 @@ một cách dễ dàng</string>
     <string name="cast_permission_select_more">Chọn thêm ảnh</string>
     <string name="cast_permission_picker_fallback">Chọn bằng bộ chọn ảnh</string>
     <string name="cast_thumbnail_description">Ảnh thu nhỏ của phương tiện</string>
+    <string name="cast_slideshow_settings">Cài đặt trình chiếu</string>
+    <string name="cast_slideshow_photo_duration">Thời gian mỗi ảnh</string>
+    <string name="cast_seconds">%1$d giây</string>
+    <string name="cast_slideshow_video_note">Video chuyển tiếp khi phát hết.</string>
+    <string name="cast_slideshow_start">Bắt đầu</string>
+    <string name="language_arabic">العربية</string>
 </resources>

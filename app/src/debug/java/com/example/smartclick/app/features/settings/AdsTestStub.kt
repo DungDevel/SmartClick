@@ -14,6 +14,7 @@ import com.example.smartclick.app.core.ui.theme.SmartClickThemeTokens
 
 @Composable
 fun DebugAdsTestRow(onNavigate: (String) -> Unit) {
+    if (!SHOW_ADS_TEST_ROW) return
     val colors = SmartClickThemeTokens.colors
     HorizontalDivider(color = colors.bord, modifier = Modifier.padding(start = 64.dp))
     SettingsRowItem(
@@ -28,3 +29,6 @@ fun DebugAdsTestRow(onNavigate: (String) -> Unit) {
 fun DebugAdsTestNavGraph(onBack: () -> Unit) {
     AdsTestScreen(onBack = onBack)
 }
+
+// Set to true to show the Ads Debug row in Settings (debug builds only)
+private const val SHOW_ADS_TEST_ROW = false

@@ -196,6 +196,25 @@ class PlaylistControllerTest {
     }
 
     @Test
+    fun `manual playlist stays on a finished video`() = runTest {
+        val stateFlow = MutableStateFlow(CastPlaybackState.IDLE)
+        every { castController.castPlaybackState } returns stateFlow
+        playlistController = PlaylistController(castMediaUseCase, StandardTestDispatcher(testScheduler))
+        playlistController.bindScope(this)
+        playlistController.start(listOf(video1, video2), autoAdvancePhotos = false, autoAdvanceVideos = false)
+        runCurrent()
+
+        stateFlow.value = CastPlaybackState.PLAYING
+        runCurrent()
+        stateFlow.value = CastPlaybackState.COMPLETED
+        runCurrent()
+
+        assertEquals(0, playlistController.playlistState.value.currentIndex)
+        assertEquals(PlaylistStatus.PLAYING, playlistController.playlistState.value.status)
+        playlistController.stop()
+    }
+
+    @Test
     fun `video playing for 60 seconds completes normally and auto next`() = runTest {
         val stateFlow = MutableStateFlow(CastPlaybackState.IDLE)
         every { castController.castPlaybackState } returns stateFlow

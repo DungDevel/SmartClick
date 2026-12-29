@@ -15,7 +15,10 @@ object CastSelectionLogic {
             requestState != CastRequestState.ERROR &&
             playlistStatus != PlaylistStatus.FINISHED &&
             playlistStatus != PlaylistStatus.ERROR &&
-            playbackState != CastPlaybackState.COMPLETED &&
+            // A finished video inside a loaded playlist keeps the session: the TV still holds it
+            (playbackState != CastPlaybackState.COMPLETED ||
+                playlistStatus == PlaylistStatus.PLAYING ||
+                playlistStatus == PlaylistStatus.PAUSED) &&
             playbackState != CastPlaybackState.ERROR
     }
 

@@ -300,7 +300,7 @@ Dengan Mudah</string>
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Tayangan slide (%1$d)</string>
+    <string name="cast_slideshow_count">Tayangan slide (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -412,4 +412,10 @@ Dengan Mudah</string>
     <string name="cast_permission_select_more">Pilih Lebih Banyak Foto</string>
     <string name="cast_permission_picker_fallback">Pilih melalui Pemilih Foto</string>
     <string name="cast_thumbnail_description">Thumbnail media</string>
+    <string name="cast_slideshow_settings">Setelan tayangan slide</string>
+    <string name="cast_slideshow_photo_duration">Waktu per foto</string>
+    <string name="cast_seconds">%1$d dtk</string>
+    <string name="cast_slideshow_video_note">Video berlanjut setelah selesai.</string>
+    <string name="cast_slideshow_start">Mulai</string>
+    <string name="language_arabic">العربية</string>
 </resources>

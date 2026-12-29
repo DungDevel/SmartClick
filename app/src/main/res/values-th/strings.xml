@@ -300,7 +300,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">ฮินดี</string>
-    <string name="cast_slideshow_count">▶ สไลด์โชว์ (%1$d)</string>
+    <string name="cast_slideshow_count">สไลด์โชว์ (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -412,4 +412,10 @@
     <string name="cast_permission_select_more">เลือกรูปภาพเพิ่มเติม</string>
     <string name="cast_permission_picker_fallback">เลือกผ่านตัวเลือกรูปภาพ</string>
     <string name="cast_thumbnail_description">รูปขนาดย่อของสื่อ</string>
+    <string name="cast_slideshow_settings">การตั้งค่าสไลด์โชว์</string>
+    <string name="cast_slideshow_photo_duration">เวลาต่อรูป</string>
+    <string name="cast_seconds">%1$d วินาที</string>
+    <string name="cast_slideshow_video_note">วิดีโอจะเลื่อนไปต่อเมื่อเล่นจบ</string>
+    <string name="cast_slideshow_start">เริ่ม</string>
+    <string name="language_arabic">العربية</string>
 </resources>

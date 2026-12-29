@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -42,6 +43,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val SCREENSHOT_JPEG_QUALITY = stringPreferencesKey("screenshot_jpeg_quality")
         val SCREENSHOT_AFTER_CAPTURE = stringPreferencesKey("screenshot_after_capture")
         val SCREENSHOT_FEEDBACK = booleanPreferencesKey("screenshot_feedback")
+        val SLIDESHOW_IMAGE_SECONDS = intPreferencesKey("slideshow_image_seconds")
     }
 
     override val settings: Flow<AppSettings> = context.dataStore.data
@@ -53,11 +55,11 @@ class DataStoreSettingsRepository @Inject constructor(
             }
         }
         .map { preferences ->
-            val themeModeString = preferences[PreferencesKeys.THEME_MODE] ?: ThemeMode.DARK.name
+            val themeModeString = preferences[PreferencesKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name
             val themeMode = try {
                 ThemeMode.valueOf(themeModeString)
             } catch (e: Exception) {
-                ThemeMode.DARK
+                ThemeMode.SYSTEM
             }
 
             AppSettings(
@@ -72,7 +74,8 @@ class DataStoreSettingsRepository @Inject constructor(
                 screenshotFormat = preferences[PreferencesKeys.SCREENSHOT_FORMAT] ?: "PNG",
                 screenshotJpegQuality = preferences[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] ?: "HIGH",
                 screenshotAfterCapture = preferences[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] ?: "ASK",
-                screenshotFeedback = preferences[PreferencesKeys.SCREENSHOT_FEEDBACK] ?: true
+                screenshotFeedback = preferences[PreferencesKeys.SCREENSHOT_FEEDBACK] ?: true,
+                slideshowImageSeconds = preferences[PreferencesKeys.SLIDESHOW_IMAGE_SECONDS] ?: 5
             )
         }
 
@@ -132,6 +135,8 @@ class DataStoreSettingsRepository @Inject constructor(
     override suspend fun setScreenshotJpegQuality(quality: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_JPEG_QUALITY] = quality } }
     override suspend fun setScreenshotAfterCapture(mode: String) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_AFTER_CAPTURE] = mode } }
     override suspend fun setScreenshotFeedback(enabled: Boolean) { context.dataStore.edit { it[PreferencesKeys.SCREENSHOT_FEEDBACK] = enabled } }
+
+    override suspend fun setSlideshowImageSeconds(seconds: Int) { context.dataStore.edit { it[PreferencesKeys.SLIDESHOW_IMAGE_SECONDS] = seconds } }
 
     override suspend fun setMuteState(deviceId: String, state: Int) {
         muteStateStore.setMuteState(deviceId, state)

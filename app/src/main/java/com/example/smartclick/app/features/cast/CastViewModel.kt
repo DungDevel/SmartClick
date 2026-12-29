@@ -318,7 +318,7 @@ class CastViewModel @Inject constructor(
         initialValue = CastUiState()
     )
 
-    fun startPlaylist() {
+    fun startPlaylist(imageSeconds: Int = slideshowImageSeconds.value) {
         _userPaused.value = false
         val selectedIds = _selectedMediaIds.value
         if (!CastSelectionLogic.canStartSlideshow(selectedIds)) return
@@ -347,7 +347,40 @@ class CastViewModel @Inject constructor(
                 return
             }
             _isCasting.value = true
-            playlistController.start(filteredItems)
+            playlistController.start(filteredItems, imageDurationSeconds = imageSeconds)
+        }
+    }
+
+    val slideshowImageSeconds: StateFlow<Int> = settingsRepository.settings
+        .map { it.slideshowImageSeconds }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 5)
+
+    fun startSlideshow(seconds: Int) {
+        setSlideshowImageSeconds(seconds)
+        startPlaylist(seconds)
+    }
+
+    fun setSlideshowImageSeconds(seconds: Int) {
+        viewModelScope.launch { settingsRepository.setSlideshowImageSeconds(seconds) }
+    }
+
+    /** Casts the finished video again, without moving to another item. */
+    private suspend fun replayCompleted() {
+        val playlist = uiState.value.playlist
+        if (playlist.items.isNotEmpty()) {
+            playlistController.moveToIndex(playlist.currentIndex)
+            return
+        }
+        val media = uiState.value.mediaItems.firstOrNull { it.id == _singleCastingMediaId.value } ?: return
+        _isCasting.value = true
+        val result = castMediaUseCase(media)
+        if (result.isFailure) {
+            _isCasting.value = false
+            _requestState.value = CastRequestState.ERROR
+            val error = result.exceptionOrNull()
+            val presentation = (error as? CastError ?: CastError.ProtocolCommandFailed(error?.message ?: "Cast failed")).toPresentation()
+            _errorAction.value = presentation.action
+            _uiEvents.emit(CastUiEvent.CastFailed(presentation))
         }
     }
 
@@ -572,7 +605,7 @@ class CastViewModel @Inject constructor(
                 _singleCastingMediaId.value = null
                 _isCasting.value = true
                 _requestState.value = CastRequestState.SENT
-                playlistController.start(filteredItems, autoAdvancePhotos = false)
+                playlistController.start(filteredItems, autoAdvancePhotos = false, autoAdvanceVideos = false)
                 _selectedMediaIds.value = emptySet()
             }
         }
@@ -658,6 +691,10 @@ class CastViewModel @Inject constructor(
     fun play() {
         viewModelScope.launch {
             _userPaused.value = false
+            if (playbackState.value == CastPlaybackState.COMPLETED) {
+                replayCompleted()
+                return@launch
+            }
             val playlistStatus = uiState.value.playlist.status
             if (playlistStatus == PlaylistStatus.PAUSED) {
                 playlistController.resume()

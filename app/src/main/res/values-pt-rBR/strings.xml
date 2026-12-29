@@ -282,7 +282,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">Hindi</string>
-    <string name="cast_slideshow_count">▶ Apresentação de slides (%1$d)</string>
+    <string name="cast_slideshow_count">Apresentação de slides (%1$d)</string>
     <string name="voice_permission_dialog_title">Microphone Permission Required</string>
     <string name="voice_permission_dialog_message">SmartClick needs microphone access to use voice commands. Please enable microphone permission in App Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -400,4 +400,10 @@
     <string name="cast_permission_select_more">Selecionar mais fotos</string>
     <string name="cast_permission_picker_fallback">Escolher pelo seletor de fotos</string>
     <string name="cast_thumbnail_description">Miniatura de mídia</string>
+    <string name="cast_slideshow_settings">Configurações da apresentação</string>
+    <string name="cast_slideshow_photo_duration">Tempo por foto</string>
+    <string name="cast_seconds">%1$d s</string>
+    <string name="cast_slideshow_video_note">Os vídeos avançam quando terminam.</string>
+    <string name="cast_slideshow_start">Iniciar</string>
+    <string name="language_arabic">العربية</string>
 </resources>

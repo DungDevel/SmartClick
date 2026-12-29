@@ -335,7 +335,7 @@
     <string name="language_dutch">Nederlands</string>
     <string name="language_polish">Polski</string>
     <string name="language_hindi">हिन्दी</string>
-    <string name="cast_slideshow_count">▶ स्लाइडशो (%1$d)</string>
+    <string name="cast_slideshow_count">स्लाइडशो (%1$d)</string>
     <string name="pro_badge" translatable="false">PRO</string>
     <string name="voice_permission_dialog_title">यूँ माइक्रोफ़ोन अनुमति आवश्यक है</string>
     <string name="voice_permission_dialog_message">SmartClick को वॉइस कमांड का उपयोग करने के लिए माइक्रोफ़ोन एक्सेस की आवश्यकता है। कृपया ऐप सेटिंग्ज़ में माइक्रोफ़ोन अनुमति सक्षम करें।</string>
@@ -462,4 +462,10 @@
     <string name="cast_permission_select_more">अधिक फोटो चुनें</string>
     <string name="cast_permission_picker_fallback">फोटो पिकर के माध्यम से चुनें</string>
     <string name="cast_thumbnail_description">मीडिया थंबनेल</string>
+    <string name="cast_slideshow_settings">स्लाइड शो सेटिंग</string>
+    <string name="cast_slideshow_photo_duration">हर फ़ोटो का समय</string>
+    <string name="cast_seconds">%1$d से॰</string>
+    <string name="cast_slideshow_video_note">वीडियो खत्म होने पर अगला चलता है।</string>
+    <string name="cast_slideshow_start">शुरू करें</string>
+    <string name="language_arabic">العربية</string>
 </resources>

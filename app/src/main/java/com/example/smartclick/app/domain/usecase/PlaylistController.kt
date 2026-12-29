@@ -40,14 +40,16 @@ class PlaylistController(
     private var playbackJob: Job? = null
     private var scope: CoroutineScope? = null
     private var autoAdvancePhotos: Boolean = true
+    private var autoAdvanceVideos: Boolean = true
 
     fun bindScope(coroutineScope: CoroutineScope) {
         scope = coroutineScope
     }
 
-    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false, autoAdvancePhotos: Boolean = true) {
+    fun start(items: List<MediaItem>, imageDurationSeconds: Int = 5, loop: Boolean = false, autoAdvancePhotos: Boolean = true, autoAdvanceVideos: Boolean = true) {
         if (items.isEmpty()) return
         this.autoAdvancePhotos = autoAdvancePhotos
+        this.autoAdvanceVideos = autoAdvanceVideos
         playbackJob?.cancel()
         _playlistState.value = CastPlaylist(
             items = items,
@@ -222,7 +224,7 @@ class PlaylistController(
 
                 if (ended == null) {
                     logWarn("Video playback timed out after ${completionTimeoutMs}ms; advancing playlist")
-                    if (isActive) next()
+                    if (isActive && autoAdvanceVideos) next()
                     return@launch
                 }
                 if (ended == CastPlaybackState.ERROR) {
@@ -230,7 +232,7 @@ class PlaylistController(
                     return@launch
                 }
 
-                if (isActive) {
+                if (isActive && autoAdvanceVideos) {
                     next()
                 }
             } else {
