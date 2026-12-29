@@ -59,9 +59,10 @@ fun CastScreen(
     val lastPairedAt by viewModel.lastPairedAt.collectAsState()
     val context = LocalContext.current
     var showSlideshowDialog by remember { mutableStateOf(false) }
+    val slideshowSeconds by viewModel.slideshowImageSeconds.collectAsState()
     if (showSlideshowDialog) {
         SlideshowStartDialog(
-            initialSeconds = viewModel.slideshowImageSeconds.value,
+            initialSeconds = slideshowSeconds,
             onConfirm = { seconds ->
                 showSlideshowDialog = false
                 viewModel.startSlideshow(seconds)
